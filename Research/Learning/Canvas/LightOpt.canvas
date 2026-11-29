@@ -1,0 +1,29 @@
+{
+	"nodes":[
+		{"id":"f2bfa688b0b7aab0","type":"text","text":"计算原始辐照度场","x":-440,"y":-160,"width":250,"height":60},
+		{"id":"24d671261e6a994c","type":"text","text":"第一步：固定光源数量，求解公式2来调整光源参数，以保留原辐照度场","x":-525,"y":-40,"width":421,"height":60},
+		{"id":"b711009c67ee7a23","type":"text","text":"我们用辐照 度驱动的可微渲染框架求解此问题","x":-20,"y":-40,"width":250,"height":60},
+		{"id":"7c33d1011760096a","type":"text","text":"第二步：更新光源数量，删除不重要的光源、合并冗余光源，并为照明不足的区域添加光源。","x":-525,"y":80,"width":421,"height":60},
+		{"id":"ed02975034b5da78","type":"text","text":"> 算法 1 优化流程 \n> 1 构建采样集合 S_all（第 3.2 节）。 \n> 2 计算每个采样点的原始辐照度 E(x)。 \n> 3 对每次迭代，执行以下步骤： \n> 4 利用可微渲染最小化式（2），直至收敛（第 3.3、3.4 节）。\n> 5 删除不重要的光源（第 3.5 节）。 \n> 6 合并光源（第 3.6 节）。 \n> 7 添加新光源（第 3.7 节）。 \n> 8 结束循环。\n\n[[LightOpt-中文全译.pdf#page=4&selection=344,0,408,1|LightOpt-中文全译, 页面 4]]","x":-584,"y":220,"width":540,"height":300},
+		{"id":"c1a2d62a33034f71","type":"text","text":"用**辐照度场**作为目标，近似描述外观。\n==🔴场景表面一点的辐照度是该点单位面积接收的总辐射功率，通过对表面上方半球内所有入射方向积分得到==。","x":-502,"y":-340,"width":375,"height":154,"color":"1"},
+		{"id":"3dd45e88b37f3286","type":"text","text":"对场景进行**离散化采样** ： 柏松采样（均匀随机）","x":-523,"y":606,"width":250,"height":60},
+		{"id":"8deb084dbdd7ccf9","type":"text","text":"把每盏灯的作用半径扩大到原来的两倍","x":-229,"y":606,"width":250,"height":60},
+		{"id":"0c30f69c7856c91b","type":"text","text":"将能覆盖到的所 有采样点记为 **S_all**","x":100,"y":606,"width":250,"height":60},
+		{"id":"c174c0248fe4f36e","type":"text","text":"其中既有原本照亮的点，也有原本未照亮的点。优化有两个目标：准确保留亮处的辐 照度，并让暗处继续保持黑暗。\n本文只考虑直接 照明","x":100,"y":360,"width":250,"height":190},
+		{"id":"91e54e62213a9482","type":"file","file":"Research/Files/Pictures/LightOpt-采样点.png","x":460,"y":523,"width":400,"height":227},
+		{"id":"832b60bc49de1a9b","x":-582,"y":750,"width":618,"height":110,"type":"text","text":"> 每个图块的计算开销大致正比于块内像素数与相应光源列表长度的乘积\n\n[[LightOpt-中文全译.pdf#page=6&selection=41,2,58,2|LightOpt-中文全译, 页面 6]]"},
+		{"id":"dca36657e350612d","x":-523,"y":920,"width":323,"height":144,"type":"text","text":"我们引入近似重叠损失，对表面采样点处的过度光照重叠施加惩罚。 实践中，这能缩短图块光源列表的平均长度，提高渲染效率。"}
+	],
+	"edges":[
+		{"id":"8d5906496de3e147","fromNode":"f2bfa688b0b7aab0","fromSide":"bottom","toNode":"24d671261e6a994c","toSide":"top"},
+		{"id":"650fe42e252c75ca","fromNode":"b711009c67ee7a23","fromSide":"left","toNode":"24d671261e6a994c","toSide":"right"},
+		{"id":"91d8ba3ab04abb17","fromNode":"24d671261e6a994c","fromSide":"bottom","toNode":"7c33d1011760096a","toSide":"top"},
+		{"id":"b1b6d04ee21e9981","fromNode":"7c33d1011760096a","fromSide":"bottom","toNode":"ed02975034b5da78","toSide":"top"},
+		{"id":"f85cb3ff37e2b9ab","fromNode":"c1a2d62a33034f71","fromSide":"bottom","toNode":"f2bfa688b0b7aab0","toSide":"top"},
+		{"id":"eb7640be7f11226c","fromNode":"ed02975034b5da78","fromSide":"bottom","toNode":"3dd45e88b37f3286","toSide":"top"},
+		{"id":"b5fb5fbe4ca3b80e","fromNode":"3dd45e88b37f3286","fromSide":"right","toNode":"8deb084dbdd7ccf9","toSide":"left"},
+		{"id":"926b732a60ac39fd","fromNode":"8deb084dbdd7ccf9","fromSide":"right","toNode":"0c30f69c7856c91b","toSide":"left"},
+		{"id":"07cad18efebf9362","fromNode":"c174c0248fe4f36e","fromSide":"bottom","toNode":"0c30f69c7856c91b","toSide":"top"},
+		{"id":"a1f1b229f0953f37","fromNode":"0c30f69c7856c91b","fromSide":"right","toNode":"91e54e62213a9482","toSide":"left"}
+	]
+}
