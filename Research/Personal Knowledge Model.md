@@ -1,7 +1,7 @@
 ---
 type: personal-knowledge-model
 created: 2026-09-07
-updated: 2026-11-28
+updated: 2026-11-29
 status: calibrated-from-reading
 reading_checkpoint: 2026-09-18
 read_paper_count: 46
@@ -314,6 +314,18 @@ read_paper_count: 46
 
 **Hard 两处**：多约束下 $k$ 为什么改的是**不动点**而不只是收敛速度（单约束时 $k<1$ 仍收敛到 $C=0$，多约束时每个约束推一部分、下一个又推回来，平衡点是折中）；XPBD 的 $K\approx M$ 为什么**不改解**（只丢约束 Hessian，改收敛路径不改不动点）。**⚠️ 时代错置更正**："XPBD + 小步长"里的多子步单迭代是 **2019 Small Steps**，不在 2016 那篇里。**已读账本仍 46 篇**（连续第 **13** 日无动作）；253 篇 frontmatter 实测 `read` **50**，差 4 篇，**只标注不代改**。
 
+**2026-11-29 更新（资料侧；阅读状态无变化）**：**"软"的第三个来源——你解的那条方程本身就是软的**。今日无新批次（周日）；整天还的是**昨天自己写下的账**：[[Position Based Dynamics]] 的 Learning Gap 第 1 条原文即"Small Steps（2019）未入库"，且 11-28 的 Watchlist 首行就是它。**这是本库第一次由"昨天的笔记"直接指定"今天的选题"。**
+
+**经典一篇**：[[Macklin 2019 — Small Steps in Physics Simulation|Small Steps 2019]]（A 经典·历史重要性 4，NVIDIA 七人含 **PhysX 作者 Terdiman**，SCA '19 Article 39，7 页）——**把每帧切成 $n$ 个子步、每子步只做一次 XPBD 投影**；因果只有一条：$\tilde x=x+\Delta t\,v+\Delta t^2M^{-1}f_{\rm ext}$ ⇒ **位置截断误差 $\propto\Delta t^2$**，**迭代压不掉**；**Table 1 四列只有它全占**；硬数字：30 迭代 12.4 ms（拉伸）vs 30 子步 13.5 ms（+8.9%，拉伸消失）、一维链 322.1 m vs 3.2 m、刚体链 **500 迭代 17 ms 仍拉长 vs 100 子步 6 ms 又直又硬** ⇒ **4.25 倍的钱买不到 1.5 倍的钱**；**约束力单迭代仍准**（190 N）。
+
+**今日三条判据**：① **加迭代能变硬 ⇒ 收敛账；加迭代不变而减步长变硬 ⇒ 离散账**——开错药是实时物理里最常见的一次浪费；② **同一个数同时装着两笔账时，能调的那项在你写的代码里，调不动的那项在你选的离散化里**；③ **界面上的"迭代"与"子步"不是同一量纲**——引擎把两个不同单位的旋钮并排放了十七年。
+
+**新概念 [[Substepping]]（第 80）**：迭代把解推向"这一步的答案"，**子步把"这一步的答案"本身改对**。单独建页而不塞进 PBD，因为这条判据**与宿主无关**（刚体、流体、优化器都成立）。
+
+**回填 4 页**：[[Position Based Dynamics]]（"软"从两种定义升为**三种来源** + 判据改成两步验 + Learning Gap #1 结清）/ [[Cloth Simulation]]（刚度表加第四行 + 判据补"继续加子步看它收不收敛"）/ [[Contact Dynamics]]（子步进补**第二个与条件数无关的原因**）/ [[Budget Units]]（"迭代 ×2 ≈ 穿透 ÷2"这条汇率**有底**）。**另补 [[2026-W48]] 周报**（11-23~11-29，7/7 天）。
+
+**Hard 两处**：① 为什么"一次 XPBD 迭代 = 后向 Euler 的 Newton 首步"能推出"稳定性像隐式"——需要看清 Newton 首步与原方程残差的关系，不只是记住这句结论；② 为什么速度项只 $\propto\Delta t$ 而不是 $\Delta t^2$——要回到二阶方程降成一阶系统的那个写法，才能判断"高粘度材料该不该上子步"。**一处自我更正**：11-28 的"软 = 没解完"只对一半，今天补第三来源（方程软）。
+
 ## 工作背景与已有基础
 
 沿用原有背景：资深游戏技术美术，工作涉及材质、Houdini 过场特效与 PCG；Houdini、Maya、Unreal Engine、Substance 为熟悉工具。PBR 材质制作是强项；渲染底层、角色/体积/水体渲染、游戏动画系统和 PCG 算法仍需按具体主题判断。
@@ -351,6 +363,7 @@ read_paper_count: 46
 |---|---|
 | [[BRDF]]、[[Physically Based Rendering]]、[[Microfacet Theory]] | Cook–Torrance 框架已 Easy，Kajiya / Walter / Schlick 已读；[[Karis — Real Shading in Unreal Engine 4 (2013)]] 仍未读，工程链尚未完成 |
 | [[Metallic-Roughness Workflow]]（★ 2026-11-27 新增） | **PBR 的第四侧"参数化"**：三个通道的机制层（base color 是 sRGB、MR 是线性、metallic 是插值权重）是 **Easy 入口**——做材质的人每天都在画这三张图；**Normal 的核心是"同一张贴图的含义由 $M$ 决定"**（intended metalness $\mu_X$）——它把"贴图对不对"从**画的水平**问题换成了**语义**问题，而判据可观察：$\mu_C\neq M$ 时**偏暗**（漫反射图被当金属渲染）或**偏亮且平**（金属 albedo 被当漫反射 + 4% 白高光）。**"0.04 有两个来源"**（参数区间中点 + IOR 1.5 的精确 Fresnel）是今天最划算的一分钟。**Easy 到 Normal 的桥**：[[Burley 2012 — Physically Based Shading at Disney\|Burley 2012]] 的 §5 三行重映射（27 页讲义，只读 §5 + 图 16/19，≈30 分钟）+ 自己手画一次 $\alpha=r^2$ vs $\alpha=r$ 的 $D(\theta_h)$ 对照。**Hard 三处**：GTR 族与 HG·Berry·GGX 的等价关系、$F_{D90}$ 的漫反射回溯反射推导、通道打包在 BC7/ASTC 上的平台差异。**缺口**：**"金属覆盖率"与"金属度"在资产管线里是同一件事还是两件，本库没有原文**；0.04 在 roughness 两端的实测验证零篇 |
+| [[Substepping]]（★ 2026-11-29 新增） | **引擎面板上那两个滑块之一**："子步"是 **Easy 入口**——Vellum / Chaos / Blender 都把它和迭代数并排放着；**Normal 是机制**（截断误差 $\propto\Delta t^2$、碰撞检测必须摊销、显式阻尼是配套）；**Hard 是"多少步才够"**——没有任何误差-成本曲线，工程上仍靠试。**下一处缺口**：自己项目里那条"加迭代不再变硬"的拐点在哪。 |
 | [[Position Based Dynamics]]（★ 2026-11-28 新增） | 求解器开域（游戏里跑的那一个）：**三件套（约束 / 迭代 / 子步）是 Easy 的入口**——Vellum 与 Chaos 每天都在用；**Normal 的核心是"软由谁定义"**——PBD 的 $k\in[0,1]$ 是"每次迭代删掉多少残差"（**软 = 没解完**），XPBD 的 $\alpha$（m/N）是"约束允许被违反多少"（**软 = 材料**），两者之差就是"加迭代会变硬"与"降帧率会变硬"这两个现象的共同根；**配套两条可立刻用的判据**：① 0–1 滑块若**没单位 / 改别的设置会变 / 换引擎不能用** ⇒ 求解器参数；② 同资产只改迭代或帧率，形变变了 ⇒ 求解器账。**Easy 到 Normal 的桥**：[[Müller 2007 — Position Based Dynamics\|PBD 2006]] 的 §3.1–3.3（算法 + 投影 + 刚度，10 页里约 3 页，≈25 分钟）+ [[Macklin 2016 — XPBD Position-Based Simulation of Compliant Constrained Dynamics\|XPBD 2016]] 的式 (18) 与图 2/图 6（6 页，≈20 分钟）。**Hard 三处**：多约束下 $k$ 改不动点、$K\approx M$ 为何不改解、XPBD 的 Rayleigh 阻尼 $\gamma$ 系数。**缺口**：Small Steps 2019 / PBF 2013 / 刚体 XPBD 2020 三篇均未入库；**$\alpha$ 与真实材料（N/m、Pa）的标定流程零篇**；质量比极端时 $\nabla CM^{-1}\nabla C^{\mathsf T}$ 的条件数无实测 |
 | [[Rendering Equation]]、[[Global Illumination]] | Kajiya 与 Gaussian Light Transport 已读；可继续比较采样与函数表示，不能由此确认 GI 缓存族已掌握 |
 | [[Multiple Scattering and Energy Compensation]] | 四篇核心材料已读；工程补偿与精确输运的比较可以继续，Heitz / Dupuy 推导及实测结果未确认 |
