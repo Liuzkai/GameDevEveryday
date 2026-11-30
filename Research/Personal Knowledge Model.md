@@ -1,7 +1,7 @@
 ---
 type: personal-knowledge-model
 created: 2026-09-07
-updated: 2026-11-29
+updated: 2026-11-30
 status: calibrated-from-reading
 reading_checkpoint: 2026-09-18
 read_paper_count: 46
@@ -316,6 +316,8 @@ read_paper_count: 46
 
 **2026-11-29 更新（资料侧；阅读状态无变化）**：**"软"的第三个来源——你解的那条方程本身就是软的**。今日无新批次（周日）；整天还的是**昨天自己写下的账**：[[Position Based Dynamics]] 的 Learning Gap 第 1 条原文即"Small Steps（2019）未入库"，且 11-28 的 Watchlist 首行就是它。**这是本库第一次由"昨天的笔记"直接指定"今天的选题"。**
 
+**2026-11-30 更新（读者侧 + 资料侧；阅读状态无变化）**：**十四天静默结束，方式是两件产物，不是标记**。11-29 23:44 一个提交里出现 `Learning/Canvas/LightOpt.canvas`（****13 节点（12 文本 + 1 图）、10 条边**，按**执行顺序**而不是论文章节重建 [[LightOpt — Lights Optimization for Real-Time Rendering|LightOpt]] 的方法链：辐照度定义 → 固定灯数解参数 → 更新灯数 → 算法 1 → $S_{\rm all}$ 怎么来 → 布点图；2 个节点带译本页码引用（算法 1 全文 / 每图块成本句）+ 1 个不带引用地摘了重叠损失的目的句，**三处没有一处是定义句**）与 `Learning/Canvas/MeshSimplification.canvas`（**单节点、无边**，指向 [[Mesh Simplification]]）。**判断**：11-14 的整篇译本证明**读懂字面**，这张画布证明**读懂因果**；单节点不是"没做"，是"标下一个目标"——**今日选题即由此决定**。**经典一篇**：[[Schroeder 1992 — Decimation of Triangle Meshes|Schroeder, Zarge & Lorensen 1992]]（A 经典·历史重要性 5，GE CRD 同实验室，SIGGRAPH '92，5 页）——三步过滤器（分类 → 判据 → 重三角化）；**五类顶点分类的唯一用途是"选尺子"**（内部量到平均平面 / 边界与特征边量到边线）；**判据是布尔 ⇒ 没有价 ⇒ 不能排序 ⇒ 只能扫阈值多趟**，而原文对跨趟阈值调整**一字未写**；重三角化 = 递归劈分 + 半空间检验 + 长宽比 > 0.1 + **失败则不删**；**数字**：569K→57K（90%）、1.7M→170K（**原件超交换空间**）、**阈值 0 白拿 30%**、**火星 62K（简化）胜 68K（降采样）**。**三条判断进工具箱**：**QEM 的贡献不是更准，是可比较**；**顶点删除需要三角化器、边塌陷不需要**（引擎选后者是因为**少一个子问题**）；**"换尺子"比"加罚项"更早也更干净**（1992 vs 1997，汇率 ∞ vs 有限）。**一处更正**：本库原把"边界要单独处理"记成 1997 年的补丁——**1992 年就已经用换判据做过**。**已读账本维持 46 篇**（**产物 ≠ 标记**，`status` 与 `user_level` 均不代改）。
+
 **经典一篇**：[[Macklin 2019 — Small Steps in Physics Simulation|Small Steps 2019]]（A 经典·历史重要性 4，NVIDIA 七人含 **PhysX 作者 Terdiman**，SCA '19 Article 39，7 页）——**把每帧切成 $n$ 个子步、每子步只做一次 XPBD 投影**；因果只有一条：$\tilde x=x+\Delta t\,v+\Delta t^2M^{-1}f_{\rm ext}$ ⇒ **位置截断误差 $\propto\Delta t^2$**，**迭代压不掉**；**Table 1 四列只有它全占**；硬数字：30 迭代 12.4 ms（拉伸）vs 30 子步 13.5 ms（+8.9%，拉伸消失）、一维链 322.1 m vs 3.2 m、刚体链 **500 迭代 17 ms 仍拉长 vs 100 子步 6 ms 又直又硬** ⇒ **4.25 倍的钱买不到 1.5 倍的钱**；**约束力单迭代仍准**（190 N）。
 
 **今日三条判据**：① **加迭代能变硬 ⇒ 收敛账；加迭代不变而减步长变硬 ⇒ 离散账**——开错药是实时物理里最常见的一次浪费；② **同一个数同时装着两笔账时，能调的那项在你写的代码里，调不动的那项在你选的离散化里**；③ **界面上的"迭代"与"子步"不是同一量纲**——引擎把两个不同单位的旋钮并排放了十七年。
@@ -364,6 +366,7 @@ read_paper_count: 46
 | [[BRDF]]、[[Physically Based Rendering]]、[[Microfacet Theory]] | Cook–Torrance 框架已 Easy，Kajiya / Walter / Schlick 已读；[[Karis — Real Shading in Unreal Engine 4 (2013)]] 仍未读，工程链尚未完成 |
 | [[Metallic-Roughness Workflow]]（★ 2026-11-27 新增） | **PBR 的第四侧"参数化"**：三个通道的机制层（base color 是 sRGB、MR 是线性、metallic 是插值权重）是 **Easy 入口**——做材质的人每天都在画这三张图；**Normal 的核心是"同一张贴图的含义由 $M$ 决定"**（intended metalness $\mu_X$）——它把"贴图对不对"从**画的水平**问题换成了**语义**问题，而判据可观察：$\mu_C\neq M$ 时**偏暗**（漫反射图被当金属渲染）或**偏亮且平**（金属 albedo 被当漫反射 + 4% 白高光）。**"0.04 有两个来源"**（参数区间中点 + IOR 1.5 的精确 Fresnel）是今天最划算的一分钟。**Easy 到 Normal 的桥**：[[Burley 2012 — Physically Based Shading at Disney\|Burley 2012]] 的 §5 三行重映射（27 页讲义，只读 §5 + 图 16/19，≈30 分钟）+ 自己手画一次 $\alpha=r^2$ vs $\alpha=r$ 的 $D(\theta_h)$ 对照。**Hard 三处**：GTR 族与 HG·Berry·GGX 的等价关系、$F_{D90}$ 的漫反射回溯反射推导、通道打包在 BC7/ASTC 上的平台差异。**缺口**：**"金属覆盖率"与"金属度"在资产管线里是同一件事还是两件，本库没有原文**；0.04 在 roughness 两端的实测验证零篇 |
 | [[Substepping]]（★ 2026-11-29 新增） | **引擎面板上那两个滑块之一**："子步"是 **Easy 入口**——Vellum / Chaos / Blender 都把它和迭代数并排放着；**Normal 是机制**（截断误差 $\propto\Delta t^2$、碰撞检测必须摊销、显式阻尼是配套）；**Hard 是"多少步才够"**——没有任何误差-成本曲线，工程上仍靠试。**下一处缺口**：自己项目里那条"加迭代不再变硬"的拐点在哪。 |
+| [[Mesh Simplification]]（★ 2026-11-08 建页 / 2026-11-30 补一手） | **机制层 Easy**（边塌陷 + 二次误差 + 自动 LOD 按钮），**Normal 的是"代价的形态"**：三条路线 × 代价是否可加 × 停在哪；**今天补的 Normal 三条**——判据布尔 ⇒ 不能按预算停 / 顶点删除要三角化器而边塌陷不要 / 边界"换尺子"比"加罚项"更早。**下一处缺口**：属性误差没有统一语言（四类属性住在不同空间，合成一个标量可能本来就是错的）。 |
 | [[Position Based Dynamics]]（★ 2026-11-28 新增） | 求解器开域（游戏里跑的那一个）：**三件套（约束 / 迭代 / 子步）是 Easy 的入口**——Vellum 与 Chaos 每天都在用；**Normal 的核心是"软由谁定义"**——PBD 的 $k\in[0,1]$ 是"每次迭代删掉多少残差"（**软 = 没解完**），XPBD 的 $\alpha$（m/N）是"约束允许被违反多少"（**软 = 材料**），两者之差就是"加迭代会变硬"与"降帧率会变硬"这两个现象的共同根；**配套两条可立刻用的判据**：① 0–1 滑块若**没单位 / 改别的设置会变 / 换引擎不能用** ⇒ 求解器参数；② 同资产只改迭代或帧率，形变变了 ⇒ 求解器账。**Easy 到 Normal 的桥**：[[Müller 2007 — Position Based Dynamics\|PBD 2006]] 的 §3.1–3.3（算法 + 投影 + 刚度，10 页里约 3 页，≈25 分钟）+ [[Macklin 2016 — XPBD Position-Based Simulation of Compliant Constrained Dynamics\|XPBD 2016]] 的式 (18) 与图 2/图 6（6 页，≈20 分钟）。**Hard 三处**：多约束下 $k$ 改不动点、$K\approx M$ 为何不改解、XPBD 的 Rayleigh 阻尼 $\gamma$ 系数。**缺口**：Small Steps 2019 / PBF 2013 / 刚体 XPBD 2020 三篇均未入库；**$\alpha$ 与真实材料（N/m、Pa）的标定流程零篇**；质量比极端时 $\nabla CM^{-1}\nabla C^{\mathsf T}$ 的条件数无实测 |
 | [[Rendering Equation]]、[[Global Illumination]] | Kajiya 与 Gaussian Light Transport 已读；可继续比较采样与函数表示，不能由此确认 GI 缓存族已掌握 |
 | [[Multiple Scattering and Energy Compensation]] | 四篇核心材料已读；工程补偿与精确输运的比较可以继续，Heitz / Dupuy 推导及实测结果未确认 |
