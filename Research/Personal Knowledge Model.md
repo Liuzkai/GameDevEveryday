@@ -1,7 +1,7 @@
 ---
 type: personal-knowledge-model
 created: 2026-09-07
-updated: 2026-11-30
+updated: 2026-12-01
 status: calibrated-from-reading
 reading_checkpoint: 2026-09-18
 read_paper_count: 46
@@ -328,6 +328,16 @@ read_paper_count: 46
 
 **Hard 两处**：① 为什么"一次 XPBD 迭代 = 后向 Euler 的 Newton 首步"能推出"稳定性像隐式"——需要看清 Newton 首步与原方程残差的关系，不只是记住这句结论；② 为什么速度项只 $\propto\Delta t$ 而不是 $\Delta t^2$——要回到二阶方程降成一阶系统的那个写法，才能判断"高粘度材料该不该上子步"。**一处自我更正**：11-28 的"软 = 没解完"只对一半，今天补第三来源（方程软）。
 
+> **2026-12-01 更新（资料侧；阅读状态无变化）**：**本构层开域——"材料那一层"第一次有自己的页**。经典 **[[Müller 2002 — Stable Real-Time Deformations|Müller 2002 刚度扭曲]]**（A 经典·历史重要性 5，ETH Zürich + MIT LCS，SCA '02，7 页）入库：$\mathbf f_i=R_i\sum_jK_{ij}(R_i^{\mathsf T}\mathbf x_j-\mathbf x_j^0)$，**$K$ 只算一次**；诊断比方法更重要——线性弹性的病不是"大变形"而是"**旋转**"（纯拉伸 + 平移时它是对的），含旋转时体积 0.0113→**0.0178 m³（+57%）**；相对 Terzopoulos & Witkin 1988 的全部增量是"从**一个**刚体旋转到**每个顶点一个**"。数字：条 **5 / 6 / 12 ms**（+20% 买到非线性模型的体积保持）、管 **30/20/10/10/10 vs 5/5/2/1/1 ms（2–20×）**——**"同样的稳定性下能大 2–20 倍步长"比"同样的步长下快 2×"更值钱，因为帧率由"每步能迈多大"决定**。前沿 **[[Chitalu 2026 — On the Singularities of Corotated Elasticity|Chitalu 2026]]**（A·历史重要性 4，单作者，10 页，开放获取，无实验章节）：同一个 Hessian 里**两个分母性质相反**——差分母在等拉伸处有有限极限、应力装配后被**三阶差商**消掉（$S_m=p_m[\sigma_1,\sigma_2,\sigma_3]$，二次罚代回得 $P=2(F-R)$）；**和分母是真极点**，$\alpha:=P'(f)=8(\sigma_1+\sigma_2)(\sigma_1+\sigma_3)(\sigma_2+\sigma_3)$，为零当且仅当 $\operatorname{rank}F\le1$ 或 **$J<0$ 且 $s_2=s_3$**（反相 + 两个最小奇异值相等），而那里"最近的旋转"不唯一、能量是**折角**（能量仍连续 ⇒ 症状是 Newton 乱跳/线搜索失败/偶发 nan，不是力爆炸）。**新概念 [[Corotated Elasticity]]（第 81）**：R 是"到 $SO(3)$ 的最近点"，$\varepsilon_R=\operatorname{sym}(R^{\mathsf T}F-I)$ 把刚体转动精确除掉；静止姿态**不是**奇异点（$P'(3)=64$），Hessian 在静止处的零特征值是**规范自由度**不是极点——**"奇异"与"没有定义"必须分开**。
+
+> **今日三条判据**：① **同一个 `1/x`，乘插值基则可去、乘导数则是极点**——代码里长得一样，数学上两回事；② **"奇异"（零特征值，可投影/正则）与"没有定义"（无梯度，只能换能量或退回去）不是一件事**；③ **"补丁的定义域 = 下一个病的定义域"**——2002 年引入 $R$ 修旋转，2026 年证明病长在 $R$ 不唯一处。
+
+> **回填 2 页**：[[Cloth Simulation]]（新增「本构那一格」整节 + 时间线 2002 行 + Important Papers 一行 + Learning Gap 第 6 条「反相怎么办四格全空」）/ [[Position Based Dynamics]]（Related 加对照：那条路把本构层整层删掉，换来拓扑自由与"每帧可改的旋钮"，代价是刚度不是材料参数）。**新增一条面板判据**：**单位是 Pa / 泊松比 ⇒ 在本构层；是"刚度 0–1 / 迭代 / 子步" ⇒ 在求解器层——两层不同构、参数不可互搬。**
+
+> **Hard 一处**：**"迹四次 ↔ 四个驻定旋转"**（$Q_k=RH_k$，$H_k=2v_kv_k^{\mathsf T}-I$ 是绕第 $k$ 主轴转 180°）——"保留一个拉伸、把另外两个取负"为什么等于"绕那个轴转半圈"，是全篇唯一需要想一下的几何事实。
+
+> **已读账本维持 40 篇**（今日无读者新 `read`；`fetch origin main` 与本地 `HEAD` 相同）。动作清单不变；**今日新增一个 40 分钟零成本动作**：用 numpy 沿 $\Sigma=\mathrm{diag}(2,1,-(1-\delta))$ 扫 $\delta$，看 $\alpha$ 是否线性趋零（应为 $24\delta$）、极分解出的 $R$ 在 $\delta<10^{-6}$ 时是否开始抖。
+
 ## 工作背景与已有基础
 
 沿用原有背景：资深游戏技术美术，工作涉及材质、Houdini 过场特效与 PCG；Houdini、Maya、Unreal Engine、Substance 为熟悉工具。PBR 材质制作是强项；渲染底层、角色/体积/水体渲染、游戏动画系统和 PCG 算法仍需按具体主题判断。
@@ -366,6 +376,7 @@ read_paper_count: 46
 | [[BRDF]]、[[Physically Based Rendering]]、[[Microfacet Theory]] | Cook–Torrance 框架已 Easy，Kajiya / Walter / Schlick 已读；[[Karis — Real Shading in Unreal Engine 4 (2013)]] 仍未读，工程链尚未完成 |
 | [[Metallic-Roughness Workflow]]（★ 2026-11-27 新增） | **PBR 的第四侧"参数化"**：三个通道的机制层（base color 是 sRGB、MR 是线性、metallic 是插值权重）是 **Easy 入口**——做材质的人每天都在画这三张图；**Normal 的核心是"同一张贴图的含义由 $M$ 决定"**（intended metalness $\mu_X$）——它把"贴图对不对"从**画的水平**问题换成了**语义**问题，而判据可观察：$\mu_C\neq M$ 时**偏暗**（漫反射图被当金属渲染）或**偏亮且平**（金属 albedo 被当漫反射 + 4% 白高光）。**"0.04 有两个来源"**（参数区间中点 + IOR 1.5 的精确 Fresnel）是今天最划算的一分钟。**Easy 到 Normal 的桥**：[[Burley 2012 — Physically Based Shading at Disney\|Burley 2012]] 的 §5 三行重映射（27 页讲义，只读 §5 + 图 16/19，≈30 分钟）+ 自己手画一次 $\alpha=r^2$ vs $\alpha=r$ 的 $D(\theta_h)$ 对照。**Hard 三处**：GTR 族与 HG·Berry·GGX 的等价关系、$F_{D90}$ 的漫反射回溯反射推导、通道打包在 BC7/ASTC 上的平台差异。**缺口**：**"金属覆盖率"与"金属度"在资产管线里是同一件事还是两件，本库没有原文**；0.04 在 roughness 两端的实测验证零篇 |
 | [[Substepping]]（★ 2026-11-29 新增） | **引擎面板上那两个滑块之一**："子步"是 **Easy 入口**——Vellum / Chaos / Blender 都把它和迭代数并排放着；**Normal 是机制**（截断误差 $\propto\Delta t^2$、碰撞检测必须摊销、显式阻尼是配套）；**Hard 是"多少步才够"**——没有任何误差-成本曲线，工程上仍靠试。**下一处缺口**：自己项目里那条"加迭代不再变硬"的拐点在哪。 |
+| [[Corotated Elasticity]]（★ 2026-12-01 新增） | **"面板上有 Pa 就是它"是 Easy 入口**——做材质/软体的人都知道杨氏模量与泊松比；**Normal 的是"它在哪儿坏"**：差分母可去（差商插值消掉）、和分母是真折角（$\alpha=0$ 当且仅当 $\operatorname{rank}F\le1$ 或 $J<0,s_2=s_3$）、**静止处 $\alpha=64\neq0$**、Hessian 的零特征值是规范自由度不是极点；**Hard 是"迹四次 ↔ 四个驻定旋转"与 Danskin 那一步**。与 [[Position Based Dynamics]] 的分界：资产存的是一个物理量（Pa）还是一个可调的手感（0–1） |
 | [[Mesh Simplification]]（★ 2026-11-08 建页 / 2026-11-30 补一手） | **机制层 Easy**（边塌陷 + 二次误差 + 自动 LOD 按钮），**Normal 的是"代价的形态"**：三条路线 × 代价是否可加 × 停在哪；**今天补的 Normal 三条**——判据布尔 ⇒ 不能按预算停 / 顶点删除要三角化器而边塌陷不要 / 边界"换尺子"比"加罚项"更早。**下一处缺口**：属性误差没有统一语言（四类属性住在不同空间，合成一个标量可能本来就是错的）。 |
 | [[Position Based Dynamics]]（★ 2026-11-28 新增） | 求解器开域（游戏里跑的那一个）：**三件套（约束 / 迭代 / 子步）是 Easy 的入口**——Vellum 与 Chaos 每天都在用；**Normal 的核心是"软由谁定义"**——PBD 的 $k\in[0,1]$ 是"每次迭代删掉多少残差"（**软 = 没解完**），XPBD 的 $\alpha$（m/N）是"约束允许被违反多少"（**软 = 材料**），两者之差就是"加迭代会变硬"与"降帧率会变硬"这两个现象的共同根；**配套两条可立刻用的判据**：① 0–1 滑块若**没单位 / 改别的设置会变 / 换引擎不能用** ⇒ 求解器参数；② 同资产只改迭代或帧率，形变变了 ⇒ 求解器账。**Easy 到 Normal 的桥**：[[Müller 2007 — Position Based Dynamics\|PBD 2006]] 的 §3.1–3.3（算法 + 投影 + 刚度，10 页里约 3 页，≈25 分钟）+ [[Macklin 2016 — XPBD Position-Based Simulation of Compliant Constrained Dynamics\|XPBD 2016]] 的式 (18) 与图 2/图 6（6 页，≈20 分钟）。**Hard 三处**：多约束下 $k$ 改不动点、$K\approx M$ 为何不改解、XPBD 的 Rayleigh 阻尼 $\gamma$ 系数。**缺口**：Small Steps 2019 / PBF 2013 / 刚体 XPBD 2020 三篇均未入库；**$\alpha$ 与真实材料（N/m、Pa）的标定流程零篇**；质量比极端时 $\nabla CM^{-1}\nabla C^{\mathsf T}$ 的条件数无实测 |
 | [[Rendering Equation]]、[[Global Illumination]] | Kajiya 与 Gaussian Light Transport 已读；可继续比较采样与函数表示，不能由此确认 GI 缓存族已掌握 |

@@ -113,6 +113,7 @@ $$\text{每帧成本}\ \approx\ \underbrace{N_{\rm constraints}}_{\text{规模}}
 - [[Substepping]] —— 本页"三本账"的后两项怎么分配。**一个诊断一个名字**：本页讲"软由什么定义"，那一页讲"预算是买收敛还是买离散"。判据在那边：加迭代能变硬 ⇒ 收敛账；加迭代不变而减步长变硬 ⇒ 离散账。
 - [[Baraff-Witkin — Large Steps in Cloth Simulation (1998)]] / [[Shewchuk 1994 — An Introduction to the Conjugate Gradient Method Without the Agonizing Pain]] —— 隐式路线的两端：刚度是材料属性、成本在解方程。**本页是它们的反面。**
 - [[Fluid Simulation]] —— PBF 是本页在流体侧的实例（密度约束 + 人工压力），库内只有转述。
+- [[Corotated Elasticity]] —— **本页的对立面，也是理解本页最好的参照**：那条路有本构层（杨氏模量 + 泊松比），每步要极分解、要装配 Hessian、要解稀疏系统，代价是拓扑不能变、且能量在"反相 + 二重最小奇异值"处有折角（[[Chitalu 2026 — On the Singularities of Corotated Elasticity|Chitalu 2026]]）。**本页把这一整层删掉，换来拓扑自由与"每帧可改的旋钮"，代价是刚度不再是材料参数。** 两条路的判据只有一个：**资产要存的是一个物理量，还是一个可调的手感。**
 
 ## Technologies
 
