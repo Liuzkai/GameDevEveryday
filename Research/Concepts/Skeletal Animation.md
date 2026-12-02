@@ -56,7 +56,7 @@ $$M_j = M_{\text{parent}(j)}\cdot T_j^{\text{rest}}\cdot R_j$$
 
 | 维度 | 压缩什么 | 代表 |
 |---|---|---|
-| **时间** | 关键帧密度（曲线拟合、误差界） | [[2026-10-03-CurveCodec 2 — Skeleton-agnostic Animation Compression with a Learned Entropy Model|CurveCodec 2]] |
+| **时间** | 关键帧密度（曲线拟合、误差界） | [[2026-10-03-CurveCodec 2 — Skeleton-agnostic Animation Compression with a Learned Entropy Model\|CurveCodec 2]] |
 | **空间** | 关节数（骨骼 LOD：把手指并到手掌） | 引擎内置 |
 | **表示** | 从"逐关节曲线"换成"参数化/基" | 主成分、运动匹配的数据库 |
 
@@ -102,10 +102,10 @@ $$M_j = M_{\text{parent}(j)}\cdot T_j^{\text{rest}}\cdot R_j$$
 | [[Kovar — Motion Graphs (2002)]] | 从"手 K"到"检索"的分水岭 |
 | [[Learned Motion Matching (Holden 2020)]] | 检索的连续化，本库的 MM 基准 |
 | [[Kavan — Geometric Skinning with Approximate Dual Quaternion Blending (2008)]] | 蒙皮数学的关键一步（详见 [[Skinning]]） |
-| [[2026-10-03-CurveCodec 2 — Skeleton-agnostic Animation Compression with a Learned Entropy Model|CurveCodec 2]] | "误差界即档位"：压缩的验收标准 |
-| [[UniMate — One Unified Model to Animate Diverse Skeletons|UniMate]] | 零样本跨骨架（谱编码 + SignNet） |
-| [[2026-10-25-Sun — TopX Text-to-Motion for Unseen Skeletons from the Skeleton File Alone|TopX]] | 骨架文件即接口（热核 RoPE + rest 归一化） |
-| [[2026-10-19-PhysSkin++ — Real-Time and Generalizable Physics-Based Animation via Self-Supervised Neural Skinning|PhysSkin++]] | 物理化蒙皮 |
+| [[2026-10-03-CurveCodec 2 — Skeleton-agnostic Animation Compression with a Learned Entropy Model\|CurveCodec 2]] | "误差界即档位"：压缩的验收标准 |
+| [[UniMate — One Unified Model to Animate Diverse Skeletons\|UniMate]] | 零样本跨骨架（谱编码 + SignNet） |
+| [[2026-10-25-Sun — TopX Text-to-Motion for Unseen Skeletons from the Skeleton File Alone\|TopX]] | 骨架文件即接口（热核 RoPE + rest 归一化） |
+| [[2026-10-19-PhysSkin++ — Real-Time and Generalizable Physics-Based Animation via Self-Supervised Neural Skinning\|PhysSkin++]] | 物理化蒙皮 |
 
 ## Related Concepts
 

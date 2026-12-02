@@ -63,12 +63,23 @@ $$\hat C=\sum_i T_i\big(1-e^{-\sigma_i\delta_i}\big)L_i,\qquad \alpha_i=1-e^{-\s
 
 | 形态 | 存什么 | 改什么不用重算 | 代表 |
 |---|---|---|---|
-| **答案** | 辐照度 / lightmap | 改视角 | [[Ward — A Ray Tracing Solution for Diffuse Interreflection (1988)|Ward 1988]]、DDGI |
-| **证据** | 光子 / 事件记录 / 多视角图 | 改 BRDF、改吸收、改融合权重 | [[Jensen — Global Illumination using Photon Maps (1996)|Jensen 1996]]、[[2026-10-30-Liao — Walk on Multiscale Media Compiling Editable and Composable Transport Medium Prefabs|WoMM]] |
-| **算子** | 传输矩阵 / SH 系数 | 改光照 | [[Sloan — Precomputed Radiance Transfer for Real-Time Rendering (2002)|PRT 2002]]、RADIANT |
-| **场** | 一个可查询的函数 | **改视角、改分辨率** | [[Mildenhall 2020 — NeRF Representing Scenes as Neural Radiance Fields|NeRF 2020]]、3DGS、L3G |
+| **答案** | 辐照度 / lightmap | 改视角 | [[Ward — A Ray Tracing Solution for Diffuse Interreflection (1988)\|Ward 1988]]、DDGI |
+| **证据** | 光子 / 事件记录 / 多视角图 | 改 BRDF、改吸收、改融合权重 | [[Jensen — Global Illumination using Photon Maps (1996)\|Jensen 1996]]、[[2026-10-30-Liao — Walk on Multiscale Media Compiling Editable and Composable Transport Medium Prefabs\|WoMM]] |
+| **算子** | 传输矩阵 / SH 系数 | 改光照 | [[Sloan — Precomputed Radiance Transfer for Real-Time Rendering (2002)\|PRT 2002]]、RADIANT |
+| **场** | 一个可查询的函数 | **改视角、改分辨率** | [[Mildenhall 2020 — NeRF Representing Scenes as Neural Radiance Fields\|NeRF 2020]]、3DGS、L3G |
+| **参数 / 介质** | **物质本身**（$\sigma_t$、$g$、albedo） | **改光、改视角、改材质都只要重解一次** | [[2026-12-02-Figueroa-Araneda — JADE Translucency Needs a Medium\|JADE 2026]] |
 
-**判据**：**先问"下游要问几个问题"，再问"哪个问题最贵"。** 只问一个（这一点多亮）⇒ 存答案；要问无穷多个（任意视角）⇒ 存场；要问"如果换成另一个 BRDF 呢" ⇒ 存证据；要问"换一盏灯呢" ⇒ 存算子。
+**判据**：**先问"下游要问几个问题"，再问"哪个问题最贵"。** 只问一个（这一点多亮）⇒ 存答案；要问无穷多个（任意视角）⇒ 存场；要问"如果换成另一个 BRDF 呢" ⇒ 存证据；要问"换一盏灯呢" ⇒ 存算子；要问"**把这块蜡换成琥珀呢**" ⇒ **存参数**。
+
+#### 第五种形态是 2026-12-02 才补上的（随 [[2026-12-02-Figueroa-Araneda — JADE Translucency Needs a Medium\|JADE]] 入库）
+
+前四种形态的共同点是：**它们存的都是"光的信息"**——答案存辐照度、证据存光子、算子存传输、场存"哪条视线有多亮"。
+
+**JADE 存的不是光，是"光在里面怎么走"的那组系数。** 一共只有 5 个数（$\sigma_t$ 三通道 + $g$ + 扩散增益），却让"换光 / 换视角 / 换材质"三件事都变成"重解一次线性系统"（0.12–0.34 s/灯），而不是重训（4.7–6.1 h）。
+
+> **这条能成立，是因为渲染方程对光源线性、而对介质参数是"换一个算子"。** 换光只换右端项；换材质只换算子——**两者都不需要重新观测。**
+>
+> **所以第五种形态的代价与前面四种都不同**：前四种的存储量随"要回答多少问题"增长，第五种的存储量**几乎是常数**，代价搬到了"**这组参数能不能被解出来**"——JADE 的 Table S4 用 −2.18 dB 说明：逐格解不出来，逐物体可以。
 
 > **场的独特之处**：它是唯一一种"**查询次数不影响存储**"的形态。代价是**每次查询都要付钱**——这正是 NeRF 30 秒一帧、3DGS 能实时的全部原因。
 
@@ -113,11 +124,11 @@ $$\hat C=\sum_i T_i\big(1-e^{-\sigma_i\delta_i}\big)L_i,\qquad \alpha_i=1-e^{-\s
 
 | 论文 | 角色 |
 |---|---|
-| [[Mildenhall 2020 — NeRF Representing Scenes as Neural Radiance Fields|NeRF 2020]] | 定义者：5D 函数 + 体渲染 + 位置编码 |
+| [[Mildenhall 2020 — NeRF Representing Scenes as Neural Radiance Fields\|NeRF 2020]] | 定义者：5D 函数 + 体渲染 + 位置编码 |
 | [[Gaussian Splatting]]（概念页） | 显式化：把场采样成图元，用光栅化替代查询 |
-| [[2026-10-29-Choi — L3G-World Real-Time Infinite World Generation with Latent 3D Gaussian Memory|L3G-World 2026]] | 接口化：场里存的不再是颜色，而是下游模型要的 latent |
-| [[Zwicker — Surface Splatting (2001)|Surface Splatting 2001]] | 史前史：屏幕空间 EWA 核，splat 的数学源头 |
-| [[2026-10-27-Kaushik — Hexels Compact Hexagonal Primitives for Scene Rendering|Hexels 2026]] | 原语形状的选择：六边形 vs 高斯 |
+| [[2026-10-29-Choi — L3G-World Real-Time Infinite World Generation with Latent 3D Gaussian Memory\|L3G-World 2026]] | 接口化：场里存的不再是颜色，而是下游模型要的 latent |
+| [[Zwicker — Surface Splatting (2001)\|Surface Splatting 2001]] | 史前史：屏幕空间 EWA 核，splat 的数学源头 |
+| [[2026-10-27-Kaushik — Hexels Compact Hexagonal Primitives for Scene Rendering\|Hexels 2026]] | 原语形状的选择：六边形 vs 高斯 |
 
 ## Related Concepts
 

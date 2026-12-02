@@ -135,11 +135,11 @@ DOOM-GS 的处理是把块变成**时空单位**，并且给"紧凑性"配了一
 
 | 论文 | 它把哪一条推了一步 |
 |---|---|
-| [[2026-10-26-Liu — WorldPager Zero-Stall Tiered Memory for Long-Horizon World Models|WorldPager 2026]] | **两个条件的完整量化**：访问集可先验（位姿是输入）+ 搬运可隐藏（1.25 s 窗口藏 276 ms）；给出零停顿的带宽下界公式；并诚实报告"预取的 P99 可能比按需更差" |
-| [[2026-10-26-Zhang — UniWorld A Unified World Model for Real-Time Visual World Simulation|UniWorld 2026]] | **"定长化"这条路**：把滚动状态设计成定长，显存上界与时长解耦（19.05 MiB 与时长无关）。**它不是流式，是"让流式不必要"** |
-| [[2026-10-20-Ma — WorldStream Streaming Interactive 3D Worlds with Hierarchical Planning and Persistent State|WorldStream 2026]] | **"重算"这条路**：几何可再生（$X_i=\mathrm{Compile}(R_i)$），持久的是记录。双前沿 = 两个不同速率的流 |
-| [[2026-10-26-Liu — PASPA Past as State Present as Attention|PASPA 2026]] | **"定长化"的另一个样本**：历史进定长状态，长时程不靠记忆靠状态 |
-| [[2026-10-26-Wu — BoxWorld Let World Engines Control and Video Generators Render|BoxWorld 2026]] | **状态缓冲的异步解耦**：引擎与渲染器异步、跨一个 buffer 通信——流式的"生产者/消费者"形态 |
+| [[2026-10-26-Liu — WorldPager Zero-Stall Tiered Memory for Long-Horizon World Models\|WorldPager 2026]] | **两个条件的完整量化**：访问集可先验（位姿是输入）+ 搬运可隐藏（1.25 s 窗口藏 276 ms）；给出零停顿的带宽下界公式；并诚实报告"预取的 P99 可能比按需更差" |
+| [[2026-10-26-Zhang — UniWorld A Unified World Model for Real-Time Visual World Simulation\|UniWorld 2026]] | **"定长化"这条路**：把滚动状态设计成定长，显存上界与时长解耦（19.05 MiB 与时长无关）。**它不是流式，是"让流式不必要"** |
+| [[2026-10-20-Ma — WorldStream Streaming Interactive 3D Worlds with Hierarchical Planning and Persistent State\|WorldStream 2026]] | **"重算"这条路**：几何可再生（$X_i=\mathrm{Compile}(R_i)$），持久的是记录。双前沿 = 两个不同速率的流 |
+| [[2026-10-26-Liu — PASPA Past as State Present as Attention\|PASPA 2026]] | **"定长化"的另一个样本**：历史进定长状态，长时程不靠记忆靠状态 |
+| [[2026-10-26-Wu — BoxWorld Let World Engines Control and Video Generators Render\|BoxWorld 2026]] | **状态缓冲的异步解耦**：引擎与渲染器异步、跨一个 buffer 通信——流式的"生产者/消费者"形态 |
 
 ## Related Concepts
 

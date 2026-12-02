@@ -118,6 +118,23 @@ $$
 
 **大部分"多重网格论文"只优化最后一项。** 而在"系数每步都变、要解四万次"的场景里，前三项才是大头——[[2026-11-24-Lyu — ParaBMG A Parallel Block Multigrid Framework for Large-Scale Evolving Sparse Systems on Unstructured Meshes|ParaBMG 2026]] 的全部工作就是压这三项（层级复用 + 就地块逆 + 预备粗解）。
 
+### ⑧ 一个反例：当"只解一次"时，多重网格输给了换基（2026-12-02 补）
+
+[[Stam 1995 — Multiple Scattering as a Diffusion Process|Stam 1995]] 把扩散方程第一次带进图形学，用的是多重网格：$512	imes512$、v-cycle 深 5、每层 3 次松弛、**30 秒**（SGI Indigo / RS4000）。
+
+**但这个场景不满足 ⑦ 的前提**：光只解**一次**（每盏灯一次），$T_{m setup}$ 没法摊薄，$N_{m 解}=1$。于是作者做了一件和多重网格正相反的事——**不优化层级，改掉未知量**：把 $\phi$ 展开成 **76 个高斯 blob**，在 blob 中心配点。
+
+| 解法 | 未知量 | 时间 |
+|---|---|---|
+| 多重网格 FD | $512^2=262{,}144$ | 30 s |
+| blob 有限元 | **76** | **0.2 s** |
+
+**存储少 3450×，时间快 150×**，代价是精度"fairly good"（原文措辞）。
+
+> **两条判据**：
+> 1. **多重网格省的是"迭代次数"，不是"未知量个数"。** 当解只做一次、且未知量本身可以换基时，**换基比换层级划算得多**；
+> 2. **但换基要求你有一个"好基"**——Stam 的高斯基是**为求解临时造的**，JADE 2026 的高斯基是**渲染本来就在用的 Voronoi 格子**。前者要论证"这个基够用"，后者不用——**这是三十一年里真正的进步**。
+
 ## Prerequisites
 
 - **稀疏线性系统与 SPD**：$A$ 对称正定，二次型是碗。
@@ -164,6 +181,7 @@ $$
 
 - [[Level of Detail]]、[[Scalability and Quality Tiers]] —— **结构同构但目的不同**：LOD 用不同精度省**渲染**，MG 用不同精度省**迭代**。共同点是"不同尺度用不同表示"，差别是 MG 的每一层处理的是**上一层明确没处理的那段误差**（LOD 没有这个承诺）。
 - [[Mesh Simplification]]、[[Subdivision Surfaces]] —— 粗化/细化的几何侧亲戚；MG 的层级构造本质上是一次"保结构的简化"。
+- [[Stam 1995 — Multiple Scattering as a Diffusion Process|Stam 1995]] —— **扩散型问题的第一个实例**：方程是扩散，解用多重网格（$512^2$，30 s），并被 blob FEM 以 150× 反超（见 ⑧）。
 - [[Contact Dynamics]] —— 同一个引擎里的另一层：那边解 LCP（非凸、可无解），这边解 SPD（凸、唯一）。**两层用两套数学，别混。**
 - [[Profiling and Measurement]] —— $T_{\text{setup}}$ 算不算进时间里，是判断一个求解器数字能不能比的前提。
 

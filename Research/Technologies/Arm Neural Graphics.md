@@ -23,7 +23,7 @@ Arm 首款 **AI-native 移动 GPU：Mali G2-Ultra NX**（随 CSS for Mobile 2 �
 
 ## 与 DLSS 5 的路线对立（最重要的认知）
 
-| | Arm Neural Graphics | [[DLSS 5 — Generative Neural Rendering|DLSS 5]] |
+| | Arm Neural Graphics | [[DLSS 5 — Generative Neural Rendering\|DLSS 5]] |
 |---|---|---|
 | 网络类型 | **卷积网络**（"不想象、不创造"） | 生成式扩散（注入学到的外观先验） |
 | 开放性 | **网络权重公开**（GitHub/HuggingFace），可用自家游戏数据重训匹配美术风格 | 闭源黑盒，不可重训 |

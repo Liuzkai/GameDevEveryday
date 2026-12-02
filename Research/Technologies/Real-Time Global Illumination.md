@@ -140,7 +140,7 @@ Arm × Sumo Digital 的《Neural Dawn》（UE 5.6.1）是**全球首款在移动
 | **光追变为强制项** | 游戏**必须有硬件光追 GPU 才能运行**（GTX 10/16、RX 5000- 及更早无路可走） | "最低档"的硬件底线被抬高——**档位矩阵多了一条"不可降"的轴** |
 | **4K 原生** | 需 5090 级；4090 原生 4K 达不到 60 | 与 DLSS/FSR 捆绑成为事实必需 |
 | **CPU 侧** | 罕见 CPU-heavy UE5 游戏：80–90% 利用率、随核数扩展（9800X3D 比 7600X 快 42%） | "引擎升级 ≠ 只考 GPU"——帧预算的 CPU 半边值得单独记账 |
-| **Advanced Shader Delivery** | 云侧预编译着色器随游戏分发；启动 15–20 s 验证、首启无编译卡顿 | 着色器编译卡顿的"平台级"解法（与 [[Temporal Stability and Artistic Intent|时域稳定性]] 相关） |
+| **Advanced Shader Delivery** | 云侧预编译着色器随游戏分发；启动 15–20 s 验证、首启无编译卡顿 | 着色器编译卡顿的"平台级"解法（与 [[Temporal Stability and Artistic Intent\|时域稳定性]] 相关） |
 
 > **对"动态灯光维度复审"的含义**：MegaLights 从 Experimental→Beta→Production 的路径已走到"有上市样本"——**复审材料 100% 到位**（含成本函数口径："随机采样 + 固定每像素射线数"——即"每像素预算"，不是"每灯成本"）。对 VFX 侧的边界提醒：**MegaLights 不覆盖半透明/特效（仍为二手，未变）**——1978 的成本法则在特效侧照旧。
 > 〔口径留痕：DSOGaming 记引擎为 UE 5.6.1，与"MegaLights 进 UE 5.7"的官方口径并列存疑（疑为定制分支或媒体报道误差）；RTX Mega Geometry 的"10%"为 Tom's Hardware 汇总口径。〕
