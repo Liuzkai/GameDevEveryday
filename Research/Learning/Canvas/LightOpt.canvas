@@ -11,8 +11,8 @@
 		{"id":"0c30f69c7856c91b","type":"text","text":"将能覆盖到的所 有采样点记为 **S_all**","x":100,"y":606,"width":250,"height":60},
 		{"id":"c174c0248fe4f36e","type":"text","text":"其中既有原本照亮的点，也有原本未照亮的点。优化有两个目标：准确保留亮处的辐 照度，并让暗处继续保持黑暗。\n本文只考虑直接 照明","x":100,"y":360,"width":250,"height":190},
 		{"id":"91e54e62213a9482","type":"file","file":"Research/Files/Pictures/LightOpt-采样点.png","x":460,"y":523,"width":400,"height":227},
-		{"id":"832b60bc49de1a9b","x":-582,"y":750,"width":618,"height":110,"type":"text","text":"> 每个图块的计算开销大致正比于块内像素数与相应光源列表长度的乘积\n\n[[LightOpt-中文全译.pdf#page=6&selection=41,2,58,2|LightOpt-中文全译, 页面 6]]"},
-		{"id":"dca36657e350612d","x":-523,"y":920,"width":323,"height":144,"type":"text","text":"我们引入近似重叠损失，对表面采样点处的过度光照重叠施加惩罚。 实践中，这能缩短图块光源列表的平均长度，提高渲染效率。"}
+		{"id":"832b60bc49de1a9b","type":"text","text":"> 每个图块的计算开销大致正比于块内像素数与相应光源列表长度的乘积\n\n[[LightOpt-中文全译.pdf#page=6&selection=41,2,58,2|LightOpt-中文全译, 页面 6]]","x":-582,"y":750,"width":618,"height":110},
+		{"id":"dca36657e350612d","type":"text","text":"我们引入近似重叠损失，对表面采样点处的过度光照重叠施加惩罚。 实践中，这能缩短图块光源列表的平均长度，提高渲染效率。","x":-523,"y":920,"width":323,"height":144}
 	],
 	"edges":[
 		{"id":"8d5906496de3e147","fromNode":"f2bfa688b0b7aab0","fromSide":"bottom","toNode":"24d671261e6a994c","toSide":"top"},
