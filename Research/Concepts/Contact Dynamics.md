@@ -175,12 +175,13 @@ $$C(p)=(p-q_c)\cdot n_c\ \ge\ 0,\qquad k=1\ (\text{XPBD 里 }\alpha=0)$$
 | [[Baraff 1991 — Coping with Friction for Non-penetrating Rigid Body Simulation]] | 边界 | 证明"精确"不可行；定义 inconsistent / indeterminate；放弃 principle of constraints |
 | [[Baraff 1994 — Fast Contact Force Computation for Nonpenetrating Rigid Bodies]] | 算法 | 枢轴式精确求解的巅峰；"不解 QP，维护索引集合"这个动作影响了后来所有迭代法 |
 | [[2026-11-21-Beker — A Tutorial on Complementarity-Based Contact Models for Robotics]] | 地图 | 把五种精确转写、四种松弛、十四个算法收进一张分类表；给出 proximal blueprint |
+| [[Baraff 1996 — Linear-Time Dynamics using Lagrange Multipliers]] | 骨架 | 乘子法的两种写法（$A$ vs $H$）：$A=JM^{-1}J^{\mathsf T}$ **是 $H$ 的 Schur 补** ⇒ 消元把稀疏性吃掉。关节（主约束）成树时 $O(n)$，$k$ 个接触/限位（辅助约束）$O(nk)+O(k^3)$ 且 **$O(nk)$ 主导**——**这就是"接触为什么贵"的定量答案**：贵在 $n\times k$ 这个乘积，不在"约束条数" |
 
 ## Related Concepts
 
 - [[Friction]] — 切向的那一半；$\mu$ 的模型选择（Coulomb / 各向异性 / 扭转）在这里。
 - [[Rigid Body Dynamics]] — 提供 $M$、$J$ 与半隐式积分。
-- [[Constraint Solving]] — 接触是"不等式约束"，与等式约束（关节）共享求解器骨架。
+- [[Constraint Solving]] — 接触是"不等式约束"，与等式约束（关节）共享求解器骨架。**2026-12-04 建页**：两种表述（降维 vs 乘子）、成本由**约束图的形状**而非条数决定、四条路线（直接 / 迭代 / LCP / 投影）、**漂移 ≠ 不收敛**（前者是乘子法，修法是稳定化或子步；后者是迭代法，修法是加迭代或预条件——两者修法相反，别用错药）。
 - [[Position Based Dynamics]] — **本页的"第八格"**：把接触降级成又一条不等式约束、进同一个 Gauss-Seidel 循环，于是没有 Delassus 矩阵也没有转写选择（见本页第六节之后的「八」）。**两个页面的分工：本页讲"力怎么定义"，那页讲"约束怎么被满足"。**
 - [[Cloth Simulation]] — 布料的接触是同一套理论，但 $n$ 更大、需要自碰撞。
 - [[Physics-based Character Animation]] — 角色与环境的接触是这套理论在游戏里最常现形的场合。
