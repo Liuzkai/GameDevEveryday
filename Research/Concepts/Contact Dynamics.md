@@ -114,6 +114,10 @@ $$v_n^+=\mu\|v_t^+\|\quad(\text{滑移升离，dilatancy})$$
 
 工程含义：**别指望"换个求解器结果一样"**。要可复现，就得固定迭代顺序 + warm start 策略 + 随机种子。
 
+**2026-12-06 补一个更锋利的样本**：连"换求解器"都不需要——**同一个求解器、同一组参数、同一份代码，只把 warm start 关掉**，1% 密度比的两箱堆叠就从"顶箱滑落"变成"顶箱陷进底箱"（[[Catto 2005 — Iterative Dynamics with Temporal Coherence|Catto 2005]] 图 7 与 §9.2）。
+
+> **这不是"精度高低"，是两种不同的失败模式。** 一旦求解器带记忆，**你选的不是迭代次数，是这台机器记得多少历史**——而"哪一种是错的"取决于你问的是哪个问题（穿模 vs 站不住）。
+
 ### 八、第八格：PBD 把接触降级成"又一条约束"（2026-11-28 补）
 
 上面七节默认"接触是一个需要被求解的子问题"——要有 Delassus 矩阵、要选转写、要一个专门的求解器。**PBD 系不这么干**：碰撞就是每帧现生成的一条不等式约束
@@ -153,8 +157,9 @@ $$C(p)=(p-q_c)\cdot n_c\ \ge\ 0,\qquad k=1\ (\text{XPBD 里 }\alpha=0)$$
                          ★ 静摩擦两近似：ε 正则 / 盒式锥
 1994  Baraff             ★ Dantzig 枢轴：不解 QP，维护 C/NC 索引集合
                          ★ 无摩擦可证终止；静摩擦终止性未证（至今未证）
-1995  Anitescu–Potra     松弛成凸的（法向变软、静摩擦消失）→ 工程界赢家
+1995  Anitescu–Potra     松弛成凸的（法向变软、静摩擦消失）→ 工程界赢家　※年份待核：Catto 2005 参考文献 [1] 作 Nonlinear Dynamics 14:231–247, **1997**
 1996  Stewart–Trinkle    时间步进 + LCP 的完整形式
+2005  ★ Catto            顺序冲量：界=字段、每迭代 O(1)、**warm start 把收敛摊到帧间**
 2000s PhysX/Bullet/ODE   PGS + 盒式锥 + ERP → 1991 的两个近似成为行业默认
 2012  Todorov (MuJoCo)   reg. QCQP + NLS；soft contact 做到极致
 2019  Macklin (TGS)      小步进 + 每步少迭代，把条件数问题转成步数问题
@@ -176,6 +181,7 @@ $$C(p)=(p-q_c)\cdot n_c\ \ge\ 0,\qquad k=1\ (\text{XPBD 里 }\alpha=0)$$
 | [[Baraff 1994 — Fast Contact Force Computation for Nonpenetrating Rigid Bodies]] | 算法 | 枢轴式精确求解的巅峰；"不解 QP，维护索引集合"这个动作影响了后来所有迭代法 |
 | [[2026-11-21-Beker — A Tutorial on Complementarity-Based Contact Models for Robotics]] | 地图 | 把五种精确转写、四种松弛、十四个算法收进一张分类表；给出 proximal blueprint |
 | [[Baraff 1996 — Linear-Time Dynamics using Lagrange Multipliers]] | 骨架 | 乘子法的两种写法（$A$ vs $H$）：$A=JM^{-1}J^{\mathsf T}$ **是 $H$ 的 Schur 补** ⇒ 消元把稀疏性吃掉。关节（主约束）成树时 $O(n)$，$k$ 个接触/限位（辅助约束）$O(nk)+O(k^3)$ 且 **$O(nk)$ 主导**——**这就是"接触为什么贵"的定量答案**：贵在 $n\times k$ 这个乘积，不在"约束条数" |
+| [[Catto 2005 — Iterative Dynamics with Temporal Coherence]] | 落地 | **"PGS + 盒式摩擦 + Baumgarte + warm start"这套行业默认的原始说明书**：不等式退化成 $\lambda$ 的界（$(0,\infty)$）、每次迭代 $O(1)$、上一帧的 $\lambda$ 当初值。**它把摩擦上界从 $\mu\lambda_n$ 换成常数 $\mu m_c g$——等于删掉"摩擦 ∝ 正压力"，作者自陈堆叠摩擦因此不真实** |
 
 ## Related Concepts
 
@@ -183,6 +189,7 @@ $$C(p)=(p-q_c)\cdot n_c\ \ge\ 0,\qquad k=1\ (\text{XPBD 里 }\alpha=0)$$
 - [[Rigid Body Dynamics]] — 提供 $M$、$J$ 与半隐式积分。
 - [[Constraint Solving]] — 接触是"不等式约束"，与等式约束（关节）共享求解器骨架。**2026-12-04 建页**：两种表述（降维 vs 乘子）、成本由**约束图的形状**而非条数决定、四条路线（直接 / 迭代 / LCP / 投影）、**漂移 ≠ 不收敛**（前者是乘子法，修法是稳定化或子步；后者是迭代法，修法是加迭代或预条件——两者修法相反，别用错药）。
 - [[Position Based Dynamics]] — **本页的"第八格"**：把接触降级成又一条不等式约束、进同一个 Gauss-Seidel 循环，于是没有 Delassus 矩阵也没有转写选择（见本页第六节之后的「八」）。**两个页面的分工：本页讲"力怎么定义"，那页讲"约束怎么被满足"。**
+- [[Sequential Impulses]] — **第六节"无线性求解"那一族在游戏里的具体形态**：界即字段、盒约束投影 $O(1)$、warm start 让求解器有状态。
 - [[Cloth Simulation]] — 布料的接触是同一套理论，但 $n$ 更大、需要自碰撞。
 - [[Physics-based Character Animation]] — 角色与环境的接触是这套理论在游戏里最常现形的场合。
 - [[Budget Units]] — "把 NP-完全的东西塞进 16.6 ms"是预算思维的极端案例。

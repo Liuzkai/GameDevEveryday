@@ -68,16 +68,17 @@ first_introduced: "降维坐标（Featherstone 1987）→ 乘子 + 迭代（Glei
 
 **所以"接触多了会慢"不是 LCP 的错，是 $O(nk)$ 的错**——每一个接触都要问一次"整棵树会怎么让"。这条解释了引擎里的分层：**关节走直接法，接触走小系统 / 迭代。**
 
-### ④ 四条路线，按"什么时候决定答案"分
+### ④ 五条路线，按"什么时候决定答案"分
 
 | 路线 | 代表 | 什么时候定答案 | 典型失效 |
 |---|---|---|---|
 | **直接分解** | 带状 Cholesky / 树消元（Baraff 1996） | 一次算完 | 有环就退化；串行、不好并行 |
 | **迭代**（Krylov） | 共轭梯度（Gleicher 1994） | 收敛到够准为止 | 条件数差时慢（大质量比） |
-| **LCP / QP** | PGS、Baraff 1994、MuJoCo | 一次算完（含不等式） | $k$ 大时 $O(k^3)$；PGS 收敛慢 |
+| **LCP / QP** | Baraff 1994、MuJoCo、PGS（精确形式） | 一次算完（含不等式） | $k$ 大时 $O(k^3)$；PGS 收敛慢 |
+| **增量迭代**（顺序冲量） | **[[Sequential Impulses\|Catto 2005]] / 现代实时引擎** | **拖到下一帧**（warm start） | **有状态**：复现性要额外买；摩擦与角动量被改坏 |
 | **投影** | [[Position Based Dynamics\|PBD]] / XPBD | **每步把位置拉回约束集** | 软 = 没解完；迭代数改手感 |
 
-> **第四行是游戏的主流**，原因不在数学，在**产品**：它没有漂移（投影消掉了）、能并行、加一种约束只要写一个函数。代价是"软"没有物理单位（直到 XPBD 把柔度 $\alpha$ 引进来的）。
+> **后两行是游戏的主流**，原因不在数学，在**产品**：投影没有漂移（位置永远合法）、顺序冲量没有矩阵（每迭代 $O(1)$ 且与拓扑无关）、加一种约束只要写一个函数/加一个 $\lambda$。代价分别是"软没有物理单位"（直到 XPBD 引进 $\alpha$）与"求解器有状态"。
 
 ### ⑤ 漂移与不收敛是两种病
 
@@ -87,6 +88,19 @@ first_introduced: "降维坐标（Featherstone 1987）→ 乘子 + 迭代（Glei
 - **不收敛**（迭代法特有）：约束在这一步就没解够 ⇒ 修法是**加迭代 / 换预条件 / 减质量比**。
 
 **两者的修法相反**：漂移加迭代没用（每步都解得挺准，是积分走偏了）；不收敛加子步只会更慢（每步都解不够）。
+
+### ⑥ 精度可以分期付款（2026-12-06 补）
+
+第五条路线（[[Sequential Impulses|顺序冲量]]）只做了一件事就把这一页的前五节全部绕开：**它不在这一帧算完。**
+
+- **不算矩阵**：不形成 $JB$，每次迭代只改两个 6-向量 ⇒ **每约束 $O(1)$，与约束图的形状无关**；
+- **不算对也没关系**：把上一帧的 $\lambda$ 当这一帧的初值（warm start），**收敛的钱摊到几帧里去付**。
+
+于是本页第 ② 条的那个"成本由图的形状决定"在这里降级成了一句弱话：**图的形状不再决定成本，只决定要迭代多少次。** 同一张图，Baraff 拿它换复杂度，Catto 把它变成一个收敛系数。
+
+**代价立刻出现，而且不是"精度低一点"那种代价**：求解器从**函数**变成**有状态的系统**。同一个 1% 密度比的两箱堆叠，缓存**关**时顶箱**陷进**底箱，缓存**开**时顶箱**滑落**——**两种不同的失败模式**。所以：
+
+> **一旦允许跨帧摊销，"可复现"就不再是默认属性，而是一件需要额外购买的东西**（固定迭代顺序 + 固定缓存策略 + 固定时间步）。见 [[Contact Dynamics]] 第七节。
 
 ## Prerequisites
 
@@ -105,6 +119,8 @@ first_introduced: "降维坐标（Featherstone 1987）→ 乘子 + 迭代（Glei
 1994  Baraff          接触 LCP O(k³)（不等式做通）
 1996  ★ Baraff        不形成 A，解 H，按树消元 ⇒ 等式链 O(n)
 2001  Jakobsen        Verlet + 位置修正（游戏侧源头，GDC 讲义）
+2004  Smith / ODE     速度级 + 近似摩擦（引擎侧形式来源）
+2005  ★ Catto         顺序冲量：界=字段、每迭代 O(1)、warm start 把收敛摊到帧间
 2007  Müller et al.   PBD：把约束写成位置的函数，迭代投影
 2013  Macklin & Müller  PBF：密度约束 + 人工压力
 2016  Macklin et al.  XPBD：柔度 α（m/N）把"软"变成材料参数
@@ -118,6 +134,7 @@ first_introduced: "降维坐标（Featherstone 1987）→ 乘子 + 迭代（Glei
 
 - [[Baraff 1996 — Linear-Time Dynamics using Lagrange Multipliers|Baraff 1996]] — **本页主节点**：两种表述的对照、$A$ vs $H$、树的完美消元序、辅助约束 $O(nk)+O(k^3)$、漂移。
 - [[Baraff 1994 — Fast Contact Force Computation for Nonpenetrating Rigid Bodies|Baraff 1994]] / [[Baraff 1991 — Coping with Friction for Non-penetrating Rigid Body Simulation|Baraff 1991]] — 不等式（接触 + 摩擦）的那一半。
+- [[Catto 2005 — Iterative Dynamics with Temporal Coherence|Catto 2005]] — **第五条路线的说明书**：界即字段、$s\times12+s\times2$ 稀疏存储、warm start、Baumgarte 稳定域。**它把"成本由图形状决定"降级成"由迭代次数决定"。**
 - [[Müller 2007 — Position Based Dynamics|PBD 2007]] / [[Macklin 2016 — XPBD Position-Based Simulation of Compliant Constrained Dynamics|XPBD 2016]] / [[Macklin 2019 — Small Steps in Physics Simulation|Small Steps 2019]] — 投影路线三代（本库均已入库）。
 - [[Müller 2002 — Stable Real-Time Deformations|Müller 2002]] — 共转弹性：**约束不一定是"关系"，也可以是"材料"**。
 - [[2026-12-04-Jauhri — SimSure Behavior Guarantees for Interactive 3D Assets|SimSure 2026]] — **反向的一篇**：不研究怎么解，研究"喂进去的树、质量、碰撞体写对没有"。
@@ -126,6 +143,7 @@ first_introduced: "降维坐标（Featherstone 1987）→ 乘子 + 迭代（Glei
 
 - [[Contact Dynamics]] — 不等式那一半的展开（Delassus 矩阵、LCP、PGS 收敛）。
 - [[Position Based Dynamics]] — 投影路线；**与乘子法最该对照的一页**（软 = 没解完 vs 软 = 材料）。
+- [[Sequential Impulses]] — 第五条路线的展开：盒约束为何让投影 $O(1)$、warm start 为何让系统有状态、缓存开/关的两种失败。
 - [[Substepping]] — 漂移与截断的另一半账。
 - [[Multigrid]] — 同一个"用结构换复杂度"的思路（那里换的是频率，这里换的是约束图）。
 - [[Simulation Readiness]] — 求解器的**输入端**：树、质量、碰撞体、关节限位。
@@ -135,7 +153,7 @@ first_introduced: "降维坐标（Featherstone 1987）→ 乘子 + 迭代（Glei
 
 - **Featherstone / 铰接体算法**：开链 $O(n)$，引擎的 articulation 用的就是它。
 - **树消元（Baraff 1996）**：不形成 $A$，按图消元；现代"matrix-free"求解器的早期样本。
-- **PGS（projected Gauss-Seidel）**：接触的工业默认；收敛速度由 Delassus 矩阵的条件数决定。
+- **PGS（projected Gauss-Seidel）**：接触的工业默认；收敛速度由 Delassus 矩阵的条件数决定；工程形态见 [[Sequential Impulses]]。
 - **PBD / XPBD**：游戏里布料、毛发、软体、破碎的默认；**软化是设计参数**。
 - **约束稳定化（Baumgarte）**：给漂移打的补丁；参数选择是工程经验。
 
