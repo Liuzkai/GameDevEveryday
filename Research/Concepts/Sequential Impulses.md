@@ -95,6 +95,8 @@ $$\lambda_i\leftarrow \mathrm{clamp}\left(\lambda_i+\Delta\lambda_i,\ \lambda_i^
 - **可复现性**从默认属性变成需要额外购买的东西（固定迭代顺序 + 固定缓存策略 + 固定时间步）；
 - **多解**（冗余约束、四腿支撑、六腿桌子）下，**你解出来的是哪一个 $\lambda$，由历史决定**——见 [[Contact Dynamics]] 第七节"求解器是模型的一部分"。
 
+**2026-12-07 补一层区分**：本页缓存的 $\boldsymbol\lambda$ 是**对偶量**——它没法被廉价验证（验证 = 重解），所以它错了只会静默地表现为"这一帧没解完"。而 [[Baraff 1990 — Curved Surfaces and Coherence for Non-penetrating Rigid Body Simulation|Baraff 1990]] 缓存的分离平面/极值点是**几何证书**——拿它验一次 $O(n)$ 就知道真伪，错了当场回落重算（miss 率 0.4–0.8%）。**同一个词 "coherence"，两种风险结构**：前者是"有根据的猜测"，后者是"能查票的证书"。三层完整划分见 [[Contact Caching]]。
+
 ## 与其它四条路线的关系
 
 | 路线 | 代表 | 什么时候定答案 | 精度欠在哪 | 顺序冲量相对它的位置 |
@@ -120,6 +122,7 @@ $$\lambda_i\leftarrow \mathrm{clamp}\left(\lambda_i+\Delta\lambda_i,\ \lambda_i^
 ## Historical Evolution
 
 ```text
+1990  Baraff         ★ 见证者缓存：几何层第一次"跨帧复用"（可验证，miss 0.4–0.8%）
 2001  Jakobsen          Verlet + 位置修正（不算力，游戏侧源头）
 2003  Guendelman       先积分、再按重叠补冲量
 2004  Smith / ODE      速度级 + 近似摩擦（形式来源）
@@ -137,6 +140,7 @@ $$\lambda_i\leftarrow \mathrm{clamp}\left(\lambda_i+\Delta\lambda_i,\ \lambda_i^
 ## Important Papers
 
 - [[Catto 2005 — Iterative Dynamics with Temporal Coherence|Catto 2005]] — **本页主节点**：算法 4（PGS 循环）、稀疏存储、接触缓存与标识符、$\beta$ 的稳定域、以及三处自陈的"改物理"。
+- [[Baraff 1990 — Curved Surfaces and Coherence for Non-penetrating Rigid Body Simulation|Baraff 1990]] — **前史（1990）**：几何层的缓存从这里开始，而且它缓存的证书能查票；本页缓存的对偶量不能。**两篇标题都含 coherence，含义差一层。**
 - [[Baraff 1996 — Linear-Time Dynamics using Lagrange Multipliers|Baraff 1996]] — 对照组：**同一张约束图，另一种用法**。
 - [[Baraff 1994 — Fast Contact Force Computation for Nonpenetrating Rigid Bodies|Baraff 1994]] — 精确枢轴法（"一次算完"的巅峰）。
 - [[Macklin 2019 — Small Steps in Physics Simulation|Small Steps 2019]] — 把"分期"推到子步级。
@@ -145,6 +149,7 @@ $$\lambda_i\leftarrow \mathrm{clamp}\left(\lambda_i+\Delta\lambda_i,\ \lambda_i^
 ## Related Concepts
 
 - [[Constraint Solving]] — 上位页面：五条路线、漂移 vs 不收敛、成本由图形状决定。
+- [[Contact Caching]] — **本页的"缓存"只是三层里最难验证的那一层**：几何 / 拓扑 / 对偶。**本页讲"λ 怎么迭代"，那页讲"什么跨过了帧边界"。**
 - [[Contact Dynamics]] — 不等式那一半：Delassus 矩阵、转写光谱、$\Gamma$、多解。
 - [[Position Based Dynamics]] — 投影路线；**最该对照的一页**（投 $\lambda$ vs 投 $p$）。
 - [[Substepping]] — 同一笔"精度账"的另一种付法（减 $\Delta t$ 而不是摊帧）。

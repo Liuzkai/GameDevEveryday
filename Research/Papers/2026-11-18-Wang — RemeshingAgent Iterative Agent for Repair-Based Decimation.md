@@ -39,7 +39,7 @@ AI 生成的建筑网格处在一个荒唐状态：**表面看起来完整、几
 
 | 已有理论 | 覆盖 | 不覆盖 |
 |---|---|---|
-| 经典逼近论（Fejes Tóth 1948 / Glasauer–Schneider 1996 / Ludwig 1994） | 光滑凸体、平面曲线：$\Theta(\sqrt{\int|K|\,dA/\varepsilon})$ | **碎片化的分段光滑曲面**——恰恰是生成资产的样子 |
+| 经典逼近论（Fejes Tóth 1948 / Glasauer–Schneider 1996 / Ludwig 1994） | 光滑凸体、平面曲线：$\Theta(\sqrt{\int\lvert K\rvert\,dA/\varepsilon})$ | **碎片化的分段光滑曲面**——恰恰是生成资产的样子 |
 | 保拓扑简化器（QEM 1997 / 渐进网格 1996 / 顶点聚类） | 保持输入连通性 | 输入本身就连通性破碎时，"保持"等于保持破碎 |
 | 重建式（voxel hull / alpha wrap / 生成式 remesher） | 从采样重建 | 预算律不同（契约 B），且先验会在地板处封顶 |
 | 城市级 LOD 框架（Biljecki 2015 等） | 规定每层放什么 | **不规定"最低能做多低"** |

@@ -169,7 +169,7 @@ $$F^{w}_\kappa(x,b)=\frac{w_{\beta(b)}}{h_w(x)}F_\kappa(x,b).$$
 | 算子估计 | 只在**邻接边界的内部节点**采样即可装配 $\hat S_K$（不需要基函数梯度/法向导数） | 64 路径/节点：基函数误差 **12.08%**，**输运误差 0.330%**，构建 1.45 s；256：6.10% / **0.126%** / 5.57 s；1024：3.03% / 0.083% / 23.09 s |
 | 入口相关出口 | 稀疏锚点 + 三线性权重插值 $F_\kappa(x,\cdot)=\sum_a\omega_a(x)F_\kappa(x_a,\cdot)$ | 锚点间距 1/2/4 网格步 |
 | 事件库 | Poisson 标记（速率 $\mu$），记录 $(Y,\Pi)$ | 64/128/256 条/节点（**注意：误差不随库增大单调下降**，见 Limitation） |
-| 编辑更新 | resolvent identity + 二阶 U-统计量 | 成本 $O(|S|[N(1+M)+p^2])$，**不产生新轨迹** |
+| 编辑更新 | resolvent identity + 二阶 U-统计量 | 成本 $O(\lvert S\rvert[N(1+M)+p^2])$，**不产生新轨迹** |
 | 方向 | 调和 Doob $h$（端口权重延拓）⇒ 端点重加权 | $w_\beta=\exp(\theta\,\mathbf d\cdot(\mathbf p_\beta-\mathbf p_K))$，只需 $p-1$ 个比值 |
 | 时间 | Laplace 域：$\kappa_\sigma=\lambda^0+v+\sigma m_K$ | 同一事件库，零新轨迹 |
 | 求解 | 连续 WoS + 内部骨架 + 细出口还原 | 内触发/外出口分离防抖 |

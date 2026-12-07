@@ -325,6 +325,7 @@ $m_c$ = **每个接触点分到的质量**（"通常把刚体质量在当前接�
 ### Related
 
 - [[Constraint Solving]] — 五条路线里的第四条；"精度可以分期"是它相对直接法的唯一优势。
+- [[Contact Caching]] — **本文的 warm start 只是三层缓存里最难验证的那一层**。Baraff 1990 缓存的几何证书能 $O(n)$ 验伪；本文缓存的 $\lambda$ 验证 = 重解 ⇒ **它错的方式是静默的**。**"temporal coherence" 这个词两篇都用，风险结构不同。**
 - [[Position Based Dynamics]] — **最容易混的一对**：PBD 投影**位置**（无 $\lambda$ 的物理单位），本文投影**乘子**（$\lambda$ 就是力）。**两者都用 Gauss-Seidel 循环，但欠的账不同：PBD 欠"软"，本文欠"摩擦"与"角动量"。**
 - [[Substepping]] — 同一笔账的另一个付法：减 $\Delta t$ 而不是摊帧。
 - [[Simulation Readiness]] — 本文的质量比阈值（3%）正是"资产规格"里最容易被忽略的一条。

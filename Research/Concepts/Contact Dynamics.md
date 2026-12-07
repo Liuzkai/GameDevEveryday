@@ -151,8 +151,11 @@ $$C(p)=(p-q_c)\cdot n_c\ \ge\ 0,\qquad k=1\ (\text{XPBD 里 }\alpha=0)$$
 1987  Wang & Mason       单接触点带摩擦碰撞的冲量
 1988  Mason & Wang       "不一致构型该上冲量"——但先得判定它是不一致
 1989  Baraff             无摩擦接触 QP 流程成熟（问题看起来已解决）
+1990  Baraff             ★ 一致性判定 NP-完全（**TR 90-1112，1990**；1991 才正式发表）
+                         ★ 见证者缓存：缓存的不是中间量，是**能验证的证书**
+                         ★ 曲面改用极值距离（穿透后取最大距离）；平面贴平面处 0/0 退化
 ────────────────────────────────────────────────────────────────
-1991  Baraff             ★ 一致性判定 NP-完全；放弃 principle of constraints
+1991  Baraff             ★ 一致性判定 NP-完全；放弃 principle of constraints　※该结论以 TR 90-1112 形式 **1990** 已有（见 [[Baraff 1990 — Curved Surfaces and Coherence for Non-penetrating Rigid Body Simulation|Baraff 1990]] §3 引用 [2]）
                          ★ 力 或 冲量（Lemke 无界射线 = 合法冲量）
                          ★ 静摩擦两近似：ε 正则 / 盒式锥
 1994  Baraff             ★ Dantzig 枢轴：不解 QP，维护 C/NC 索引集合
@@ -177,6 +180,7 @@ $$C(p)=(p-q_c)\cdot n_c\ \ge\ 0,\qquad k=1\ (\text{XPBD 里 }\alpha=0)$$
 
 | 论文 | 位置 | 为什么重要 |
 |---|---|---|
+| [[Baraff 1990 — Curved Surfaces and Coherence for Non-penetrating Rigid Body Simulation\|Baraff 1990]] | 转向 | **第一次系统性地说"精确不该是目标"**：无摩擦 ⇒ 撤回自己 1989 的启发式改用 Lemke/QP；有摩擦 ⇒ NP-hard ⇒ *heuristic solution methods may indeed be necessary*。**工程界后来十五年的做法，在这里拿到第一份内部授权。** 另：曲面接触改用**极值距离**（穿透后取最大距离），代价是平面贴平面处 0/0 退化 |
 | [[Baraff 1991 — Coping with Friction for Non-penetrating Rigid Body Simulation]] | 边界 | 证明"精确"不可行；定义 inconsistent / indeterminate；放弃 principle of constraints |
 | [[Baraff 1994 — Fast Contact Force Computation for Nonpenetrating Rigid Bodies]] | 算法 | 枢轴式精确求解的巅峰；"不解 QP，维护索引集合"这个动作影响了后来所有迭代法 |
 | [[2026-11-21-Beker — A Tutorial on Complementarity-Based Contact Models for Robotics]] | 地图 | 把五种精确转写、四种松弛、十四个算法收进一张分类表；给出 proximal blueprint |
@@ -190,6 +194,7 @@ $$C(p)=(p-q_c)\cdot n_c\ \ge\ 0,\qquad k=1\ (\text{XPBD 里 }\alpha=0)$$
 - [[Constraint Solving]] — 接触是"不等式约束"，与等式约束（关节）共享求解器骨架。**2026-12-04 建页**：两种表述（降维 vs 乘子）、成本由**约束图的形状**而非条数决定、四条路线（直接 / 迭代 / LCP / 投影）、**漂移 ≠ 不收敛**（前者是乘子法，修法是稳定化或子步；后者是迭代法，修法是加迭代或预条件——两者修法相反，别用错药）。
 - [[Position Based Dynamics]] — **本页的"第八格"**：把接触降级成又一条不等式约束、进同一个 Gauss-Seidel 循环，于是没有 Delassus 矩阵也没有转写选择（见本页第六节之后的「八」）。**两个页面的分工：本页讲"力怎么定义"，那页讲"约束怎么被满足"。**
 - [[Sequential Impulses]] — **第六节"无线性求解"那一族在游戏里的具体形态**：界即字段、盒约束投影 $O(1)$、warm start 让求解器有状态。
+- [[Contact Caching]] — **本页全部求解器之上的那一层**：什么东西跨过帧边界。分三层（几何 / 拓扑 / 对偶），判据是"验证代价 < 重算代价"。**本页讲"力怎么定义"、那页讲"什么东西被记住"**；Baraff 1990 缓存证书（可验证），Catto 2005 缓存 $\lambda$（不可验证）。
 - [[Cloth Simulation]] — 布料的接触是同一套理论，但 $n$ 更大、需要自碰撞。
 - [[Physics-based Character Animation]] — 角色与环境的接触是这套理论在游戏里最常现形的场合。
 - [[Budget Units]] — "把 NP-完全的东西塞进 16.6 ms"是预算思维的极端案例。
@@ -243,4 +248,5 @@ $$C(p)=(p-q_c)\cdot n_c\ \ge\ 0,\qquad k=1\ (\text{XPBD 里 }\alpha=0)$$
 - **建立于 2026-11-21**，由当日前沿（Beker 2026 教程）与两篇经典（Baraff 1991 / 1994）三方开域。此前库内 `complementarity` / `LCP` / `frictional contact` 只在 [[Cloth Simulation]] 与 MPM 相关页里作为邻域提及，**零页承载**；`Baraff` 全库零命中。
 - **术语**：contact dynamics（动力学层面：力与运动）与 contact resolution（求解层面：算法）在工程语境里常混用；本页以动力学为主，算法作为转写光谱处理。
 - **未入库的历史节点**（1995 Anitescu–Potra / 1996 Stewart–Trinkle / 2012 Todorov / 2019 TGS）在此只作时间线占位，**没有读过原文，不写具体数字**；日后入库需回来替换为一手结论。
+- **2026-12-07 补**：上述占位中，**1989/1990 两格已有一手结论**（[[Baraff 1990 — Curved Surfaces and Coherence for Non-penetrating Rigid Body Simulation|Baraff 1990]] 一次读取）。同时更正一处年份：**"一致性判定 NP-完全"的出处是 Cornell TR 90-1112（1990）**，1991 只是正式发表；本页 1991 行已就地加注、不改写原行，保留可追溯的差异。**Stewart–Trinkle 1996 / Anitescu–Potra 1997 仍为零篇**——2026-12-07 试过 Wiley / Springer / HAL / OpenAlex 四条路，均不可得（详见当日 Daily）。
 - **一个容易混的点**：$\Gamma$（de Saxcé 的锥修正项）与 $\gamma_n$（约束稳定化/Baumgarte 项）是两个完全不同的东西，符号像、作用完全不同——前者修物理，后者修数值穿透。见 [[Baraff 1991 — Coping with Friction for Non-penetrating Rigid Body Simulation]] 与 Beker 2026 §8 的对照。

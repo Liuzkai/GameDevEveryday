@@ -156,7 +156,7 @@ $$F_{\min}\asymp\max\Big(c_1A_{\text{curv}}/\varepsilon_{\text{abs}},\ c_2A_{\te
 
 | 主导项 | 判据（怎么估） | "再降一档"会发生什么 |
 |---|---|---|
-| 曲率项 $\propto\varepsilon^{-1}$ | 曲面积分 $\int\sqrt{|K|}dA$ ÷ 目标边长 | 平滑地变糙，**正常降档** |
+| 曲率项 $\propto\varepsilon^{-1}$ | 曲面积分 $\int\sqrt{\lvert K\rvert}\,dA$ ÷ 目标边长 | 平滑地变糙，**正常降档** |
 | 折痕项 $\propto\varepsilon^{-1/2}$ | 硬边总长 ÷ $\sqrt\varepsilon$ | 硬边先圆掉，**可接受** |
 | **分量项 $4n_{\text{sig}}$** | **数连通分量**（30 秒） | **掉件**——不是变糙，是少了一个东西 |
 | 亏格项 $c_4g$ | 数洞 | 洞被填死 |
