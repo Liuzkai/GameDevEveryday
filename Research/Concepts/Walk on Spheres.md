@@ -89,7 +89,7 @@ $$K_B(p,z)=\frac{1}{|\partial B|}\cdot\frac{R^2-\|p-c\|^2}{R\,\|p-z\|^3}\quad(\t
 1960s-2000s  零星使用（主要在统计物理与工程），图形学几乎不知道
 2020  ★★ Sawhney & Crane《Monte Carlo Geometry Processing》
         —— 把它带进几何处理：强调"无网格 / 点求值 / 渐进 / 可并行"，
-           并给出与网格法对比的完整论证（这就是本库 2026-09-15 那篇的前身）
+           并给出与网格法对比的完整论证（2026-12-08 入库，见 Important Papers）
 2022  Sawhney et al.：空间变系数（$\nabla\cdot(a\nabla u)=0$）—— 步长要按系数调
 2022  Qi et al.《A Bidirectional Formulation for Walk on Spheres》
         —— 反向 Green 输运：可以从"源"侧采，补正向采不到的贡献
@@ -107,16 +107,21 @@ $$K_B(p,z)=\frac{1}{|\partial B|}\cdot\frac{R^2-\|p-c\|^2}{R\,\|p-z\|^3}\quad(\t
 2026  Zhou / d'Eon / Sawhney / Jarosz：**时间依赖**（每步带时间预算，见 2026-09-15 那篇）
 2026  ★★ Liao & Li《WoMM：Walk on Multiscale Media》—— 把**介质本身**编译成带端口的预制件；
         MsFEM 基函数 = 首达概率 ⇒ Schur 补 = 次随机转移矩阵
+2026  ★★ Liao & Li《WoGLS / WoGSt》—— **换算子**：位置被速度拖着走（动理学扩散），
+        等值面从球变成相空间椭球；截断项必须解伴随 ODE（见 [[Kernel Truncation]]）
 ```
 
-> WoMM 见 [[2026-10-30-Liao — Walk on Multiscale Media Compiling Editable and Composable Transport Medium Prefabs|Walk on Multiscale Media]]（2026-11-01 入库）。
+> WoMM 见 [[2026-10-30-Liao — Walk on Multiscale Media Compiling Editable and Composable Transport Medium Prefabs|Walk on Multiscale Media]]（2026-11-01 入库）；WoGLS 见 [[2026-12-08-Liao — Beyond Spheres and Stars Unified Gaussian Level-Set Walks for Higher-Order Kinetic Diffusion|Beyond Spheres and Stars]]（2026-12-08 入库）。
 
 **两条演化轴，值得分开记**：
 
 ```text
-轴一：能解什么      Laplace → 变系数 → Neumann（WoSt）→ 时间依赖（热方程）→ 可微
+轴一：能解什么      Laplace → 变系数 → Neumann（WoSt）→ 时间依赖（热方程）→ 可微 → 动理学（相空间）
 轴二：怎么变便宜    纯采样 → 缓存值（2023）→ 缓存展开（2025）→ 缓存轨迹图（2026）→ 缓存介质（2026）
+轴三：几何查询      最近点 → 最近点 → 射线求交 → 时间预算 → 三次曲线求交（2026）
 ```
+
+**轴三（2026-12-08 补）是这三年才显形的一条**：每一步的边界形状变了，找它所需的查询就升一阶——**最近点（2020）→ 射线（2023）→ 三次曲线（2026）**。**算法的通用性与查询的阶数是同一件事的两个说法。**
 
 **轴二的方向极其清楚：粒度一路上移（值 → 函数 → 邻域 → 图 → 被查询的对象本身）。而每一次上移都在做同一个交易——用"构建成本前置"换"后续查询变便宜"。**
 
@@ -142,7 +147,8 @@ $$K_B(p,z)=\frac{1}{|\partial B|}\cdot\frac{R^2-\|p-c\|^2}{R\,\|p-z\|^3}\quad(\t
 | [[2026-09-15-Grid-Free Monte Carlo for Time-Dependent Diffusion]] | 轴一：加时间 | **给每条游走一个时间预算**，把 WoS 推到瞬态热方程；一次估计多个时刻 |
 | [[2026-10-30-Liao — From Walks to Skeletons A Reusable Transport Architecture\|Walks to Skeletons]] | 轴二：加记忆 | **轨迹 → DAG**；改边界值只换叶子（$O(V+E)$），几何编辑局部修复；累计 8.1×（8 次求解） |
 | [[2026-10-30-Liao — Walk on Multiscale Media Compiling Editable and Composable Transport Medium Prefabs\|WoMM]] | 轴二/轴三：存介质 | **异质介质 → 带端口预制件**；MsFEM 基函数 = 首达概率 ⇒ **Schur 补 = 次随机转移矩阵**；在线 22.4–28.2×，编辑面积 <5% 时局部更新快 25.9–42.9× |
-| Sawhney & Crane 2020（库外） | 轴一：奠基 | 把这套方法带进几何处理，建立"无网格 MC 几何处理"这个方向 |
+| [[Sawhney 2020 — Monte Carlo Geometry Processing A Grid-Free Approach to PDE-Based Methods on Volumetric Domains\|Sawhney & Crane 2020]] | 轴一：奠基 | 把这套方法带进几何处理，建立"无网格 MC 几何处理"这个方向；**$\varepsilon$ 是唯一偏差、代价 $O(\log\frac1\varepsilon)$**（2026-12-08 入库） |
+| [[2026-12-08-Liao — Beyond Spheres and Stars Unified Gaussian Level-Set Walks for Higher-Order Kinetic Diffusion\|Liao & Li 2026《WoGLS/WoGSt》]] | 轴一：换算子 | 动理学扩散（相空间）；等值面 = 椭球；**截断项解伴随 ODE**；$\chi^2$ 时钟 + 各向异性方向；三条散射边界证书 |
 | Sawhney et al. 2023《Walk on Stars》（库外） | 轴一：边界条件 | Neumann 边界（星形域） |
 | Qi et al. 2022（库外） | 轴一：方向 | 双向形式（反向 Green 输运） |
 | Miller et al. 2023 / Bakbouk 2023 / Zhou 2025（库外） | 轴二：前身 | 三类缓存（边界值 / 体积均值 / 局部展开） |
@@ -155,6 +161,7 @@ $$K_B(p,z)=\frac{1}{|\partial B|}\cdot\frac{R^2-\|p-c\|^2}{R\,\|p-z\|^3}\quad(\t
 - [[ReSTIR]] — **"复用"的另一个域**（像素/光源样本），与 WoS 的轨迹复用共享同一套合法性论证（重要性权重 + 上界）；
 - [[Neural Physics Simulation]] — **对照路线**：学一个解算子代替采样。**WoS 的优势是"任意几何、任意精度、无需训练"，劣势是"每点独立、无摊销"——而学习路线的优劣正好相反**；
 - [[Differentiable Rendering]] — 同一件事在 PDE 侧的对应：**Differential Walk on Spheres**（2025）让几何/边界可微。
+- [[Kernel Truncation]]（★ 2026-12-08 新建）—— **本页的"为什么合法"**：截断项必须落在伴随算子的零空间里。**2020 年"减一个调和常数"是 Laplace 的特权；2026 年换算子之后要解一个 ODE。**
 
 ## Technologies
 
@@ -201,3 +208,4 @@ $$K_B(p,z)=\frac{1}{|\partial B|}\cdot\frac{R^2-\|p-c\|^2}{R\,\|p-z\|^3}\quad(\t
 - **与渲染的关系要写准**：WoS 与路径追踪**结构同构但不等价**——路径追踪的"步"由 BSDF 决定方向（重要性采样），WoS 的"步"由几何决定（最大内切球）。**前者是"跟着材质走"，后者是"跟着边界走"**；
 - **一个常见误解**：WoS 只能解 Laplace。**不对**——加源项就是 Poisson（球内多采几个点算 Green 函数加权），变系数、Neumann、时间依赖都有对应扩展，代价是每一步更贵；
 - **这条线在 2026 年的状态**：从"能不能解"转向"能不能交互"。**判据已经从"精度"变成了"改一次输入要多久"**——这正是今天那篇论文的位置。
+- **2026-12-08 补一句更根本的**：**"球"不是几何对象，是热核的等值面。** Laplace 算子的各向同性让等值面恰好是球，于是"球面均匀采样"免费；换成动理学算子（位置被速度拖着走），等值面变成相空间椭球，**同一句话就变成"$\chi^2$ 时钟 × 各向异性方向"**。**本页讲的是"怎么走"，[[Kernel Truncation]] 讲的是"为什么这一步合法"——两页要一起读。**

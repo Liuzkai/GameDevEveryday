@@ -1,7 +1,7 @@
 ---
 type: personal-knowledge-model
 created: 2026-09-07
-updated: 2026-12-07
+updated: 2026-12-08
 status: calibrated-from-reading
 reading_checkpoint: 2026-09-18
 read_paper_count: 46
@@ -354,6 +354,24 @@ read_paper_count: 46
 
 > **已读账本维持 46 篇**（今日无读者新 `read`，`fetch origin main` 与本地 `HEAD` 相同；读者侧最后一次动作仍是 **11-29 23:44** 的 `Learning/Canvas/LightOpt.canvas`，今日为**产物后第 3 天**）。
 
+> **2026-12-08 更新（资料侧；阅读状态无变化）**：**「球不是形状，是核的等值面」**——周末后第一批到了（`cs.GR/recent` 顶部 `Mon, 7 Dec 2026 (showing 6 of 6 entries)`，6 条：`2612.06718` / `2612.06344` / `2612.07983` / `2612.07945` / `2612.07147` / `2612.07108`；5 条 `published=2026-12-04`、1 条 `2026-11-14`）。**本库第六次"由账本而不是由批次决定选题"**：12-07 待办第一条 + [[Walk on Spheres]] 页上挂了三个月的"库外"标记，在批次里撞上了对应论文。
+>
+> **前沿**：[[2026-12-08-Liao — Beyond Spheres and Stars Unified Gaussian Level-Set Walks for Higher-Order Kinetic Diffusion|WoGLS 2026]]（A-·历史重要性 2·游戏相关 3，哈工大深圳，Liao & Li，`arXiv:2612.06344`，16 页 5 图 4 表，**没有一张方法示意图**）——把 WoS 的"最大内切球"与 WoSt 的"星形域"统一成同一个动作：**采一个落在核等值面上的相空间点**。方程从 $\Delta u=0$ 换成**动理学扩散** $(\partial_t+v\cdot\nabla_x+\kappa\Delta_v-\sigma)u=-f$；等值面从球升级成**相空间椭球**，等值条件给出**单调时钟** $\Theta_T(t)=4d\log(T/t)$（球版是 $\log(R/r)$，同一个角色）；时钟用 **$\chi^2_{n+2}$** 而不是高斯（要采的是"到等值面为止"的首达时间，高斯会给错测度）；方向按 $\propto\omega^{\mathsf T}M_t\omega$ 偏置；**三条散射边界证书**（镜面 / 非弹 $e$ / 麦克斯韦 $\alpha_M$）对应 WoSt 的星条件 $n\cdot(z-x)\ge0$；漂移让通量中心**移动** $c^*(s)=x+\frac{s}{3}v$——这是与纯扩散最实质的差别。
+>
+> **经典**：[[Sawhney 2020 — Monte Carlo Geometry Processing A Grid-Free Approach to PDE-Based Methods on Volumetric Domains|Sawhney 2020]]（A·历史重要性 5·游戏相关 4，CMU，TOG 39(4) Article 123，18 页，开源 `zombie`）——**无网格 PDE 的出生地**。全篇最值钱的一格是"**减一个调和常数**"：截断项必须落在伴随算子零空间里，Laplace 下 $\Delta H=0$ 白送 ⇒ **零残差** ⇒ 跳一大步合法。成本：FEM 预处理 **14 h / 30 GB** + 求解 **13 s**（500k 顶点 / 47k 内部节点）vs MC **0.4 s 建 BVH + 57 s**（23k 像素切片）/ 约 **1 GB**——⚠️ 两者覆盖范围不同，不能把"14 h vs 1 分钟"说成"FEM 要算 14 小时"。$\varepsilon$ 是**唯一**偏差源（其余全是方差），代价 $O(\log\frac1\varepsilon)$；梯度几乎是白送的 $\widehat{\nabla u}(x_0)=\frac{n}{R}\hat u(x_1)\nu(x_1)$；控制变量互喂 **5× / 7×**；tree walking 把 biharmonic 从 $O(SN^2)$ 拉到 $O(SN)$；**两处自我设限恰好是后来十年的全部起点**：不做 Neumann（→ 2023 WoSt）、不做曲面（→ Walk on Boundary）。
+>
+> **两篇的合流点 ⇒ 新建 [[Kernel Truncation]]（第 88 个）**——**截断项必须落在伴随算子零空间**：Laplace 下"减常数"白送，动理学下必须解标量 ODE，**这是 1956→2026 唯一真正变难的地方**。判据一句话：**不满足 $(\partial_t-\mathcal L^*)H=0$，支撑内部就留体积残差，那一步就必须做体积采样，加速比立刻归零**。依据：`grep -ril "truncat"` 全库仅 **3 处**且全是别的意思（LOD 截断 / 搜索截断 / $P_1$ 球谐截断），`零残差` 唯一存量是 Zhu 2026 的一条快路径。
+>
+> **回填 2 页 + 同步 2 页**：[[Walk on Spheres]]（时间线补 2020 入库注记与 2026 WoGLS 行 / **三轴补"轴三：几何查询"**——最近点 2020 → 射线求交 2023 → **三次曲线求交 2026** / Important Papers 两行改链接 / Notes 补"球不是几何对象，是热核的等值面"）、[[Linear Transport Theory]]（"输运 vs 椭圆 PDE"两列表扩成**三列**，新增"相空间退化抛物"——**三类方程、同一套"随机游走 + 边界贡献"语法**，五个槽位排布完全一致）；另同步 [[Index]] 与本页。
+>
+> **⚠️ 本轮修正一条自己用错的方法**：12-05/06/07 三轮把"listing 顶部日期"与"API 最新 `published`"当成**两条独立证据**判"无新批次"，但 **arXiv API 只收录已公告论文**——5 篇 12-04 提交的论文在 12-07 的 API 里查不到。**判新批次只看 listing 顶部日期**；API 只用来读摘要与 `published`，不能当第二张票。
+>
+> **今日三条判据**：① **截断值不是自由参数**（丢掉的质量必须精确补在截断面上 ⇒ 尺度参数同时是"步长"与"补质量的位置"）；② **换算子就得解伴随方程**（Laplace 的零空间含常数，这是 Laplace 的特权不是通例）；③ **形状决定采样器**（球 / 星形 / 相空间椭球，是同一个等值面在三族方程下的三张脸）。
+>
+> **Hard 两处**：① $\chi^2_{n+2}$ 时钟的推导——为什么"到等值面为止的首达时间"必须用 $\chi^2$ 而不是高斯（桥从这里走：采的不是 $t$ 的边缘分布，是**给定路径穿过等值面这一事件的条件下**的分布）；② 动量空间椭球 $\Sigma_t$ 的矩阵 ODE 与 $\Theta_T$ 的单调性（$\Theta_T'=-2\operatorname{Tr}(D\Sigma_t^{-1})<0$——保号才保证"时钟"这个说法成立）。
+>
+> **已读账本维持 46 篇**（今日无读者新 `read`；读者侧零动作 **第 9 天**）。
+>
 > **2026-12-07 更新（资料侧；阅读状态无变化）**：**「缓存有两种：一种能查票，一种只能被相信」**——连续第二日无新批次（`cs.GR/recent` 顶部仍 `Fri, 4 Dec 2026`；`cs.GR/new` 公告头同为 Friday 4 December；API `published` 停在 `2026-12-03T18:58Z`），按 §36 只做经典线。**经典 [[Baraff 1990 — Curved Surfaces and Coherence for Non-penetrating Rigid Body Simulation|Baraff 1990]]**（SIGGRAPH '90，10 页）——**标题有两半，活下来的是后一半**：曲面解析力公式在最常见的接触上**除以零**（附录 E：两个高斯曲率都趋零 ⇒ 雅可比奇异 ⇒ 导数发散，而那就是平面贴平面），**见证者缓存**则成了三十六年窄相的骨架。
 >
 > **今天真正带走的是三层区分**：几何缓存（分离平面 / 极值点，$O(n)$ 可验）/ 拓扑缓存（接触 id，id 在即验）/ 对偶缓存（$\lambda$，**验证 = 重解**）。判据一句：**验证代价 ≥ 重算代价的东西，不是缓存，是赌博**。于是 [[Catto 2005 — Iterative Dynamics with Temporal Coherence|Catto 2005]] 的 warm start 与 Baraff 1990 的见证者，虽然共用 coherence 这个词，风险差一个量级——**前者错得静默，后者错得当场**。
@@ -451,6 +469,7 @@ read_paper_count: 46
 
 | 知识 | 阅读基础与下一处缺口 |
 |---|---|
+| [[Sawhney 2020 — Monte Carlo Geometry Processing A Grid-Free Approach to PDE-Based Methods on Volumetric Domains\|Sawhney 2020]]（★ 2026-12-08 新增） | **"解 PDE 先要有网格"是 Easy 入口**——每个做形状处理 / 烘焙的人都走过"导入网格 → 装配 → 解 → 插值"那条流水线；**Normal 的核心是"中值性质"那一句**：$u(x)$ 等于 $u$ 在**任意**包含于域内的球面上的平均值 ⇒ 可以从球面上采一点跳过去，**同一个递归写成 $u(x)=\mathbb E[u(x_1)]$**。布朗路径会无限折返，而"球面采一点"给出同一个量——**这就是"跳一大步"的全部合法性来源**（原文图 4 把 Kakutani 与中值性质并排画，是这一页最省时间的一张图）。**两条判据立刻可用**：① **$\varepsilon$ 是唯一的偏差源**（其余全是方差）⇒ 容差调小是"多花钱"、调大是"真错"，**两类不同的旋钮不能混着调**，代价 $O(\log\frac1\varepsilon)$；② **输出敏感**——只在你关心的点上求值，**这是 FEM 结构上做不到的事**（它必须先有全局解才能插值）。**一处必须分清的口径**：FEM **14 h** 是预处理、**13 s** 才是求解；MC **0.4 s** 是建 BVH、**57 s** 才是求解，且两者覆盖范围不同（47k 内部节点 vs 23k 像素切片）——**"14 h vs 1 分钟"是端到端账，不能说成"FEM 要算 14 小时"**。**两处自我设限恰好是后来十年的全部起点**：不做 Neumann（反射边界没有终止事件 ⇒ 2023 WoSt）、不做曲面（球心出发的退出点在曲面上不再均匀 ⇒ Walk on Boundary）。**Easy 到 Normal 的桥**：原文图 4 + 图 3（一串球），≈20 分钟。**Hard 三处**：tree walking 为什么把 biharmonic 的 $O(SN^2)$ 变成 $O(SN)$（相关性变强、同等算力下方差更低）、控制变量互喂（解 ↔ 梯度）为何能收敛到 5× / 7×、$\widehat{\nabla u}=\frac{n}{R}\hat u(x_1)\nu(x_1)$ 为什么只要一个样本。**缺口**：**没亲手跑过一条游走**——`zombie` 已开源，跑通一个 2D 例子是最近的一步（约 30 分钟）；此外 [[Kernel Truncation]] 那条"截断项必须在伴随零空间"的判据，目前只对着两类算子验过。 |
 | [[Contact Caching]]（★ 2026-12-07 新增） | **「缓存上一帧」是 Easy 入口**——每个物理 TA 都知道 warm starting 有个开关，也知道关掉之后堆叠会抖；**Normal 的核心是「缓存分三层，只有两层能查票」**：**几何**（分离平面所嵌的面/边、极值点，$O(n)$ 甚至次线性可验，错了当场失效）/ **拓扑**（接触 id、流形结构，id 在即验，错了 $λ$ 张冠李戴 ⇒ 抖）/ **对偶**（$λ$ 本身，**验证 = 再解一遍** ⇒ 错了静默）。**判据一句可立刻用**：**验证代价 ≥ 重算代价的东西不是缓存，是赌博**；工程上敢赌对偶层，前提是几何层已经把失效率压到 **0.4–0.8%**（Baraff 1990 Table 1）。**第二条判据**：**缓存与条件数是可以互换的预算**——2019 Small Steps 每子步 $λ$ 归零，等于主动拆掉对偶层、用子步数买条件数。**排障顺序（可操作）**：抖动 → 先看 id 是否每帧变（拓扑层）→ 再关 warm start 对比（对偶层）→ 都正常就上子步（条件数）。**Hard**：为什么几何证书的验证是 $O(n)$ 而对偶量的验证是 $O(k^3)$/迭代意义上的无穷（同一个矩阵，一个只需判符号、一个需求解）。**缺口**：**「id 抖动 ⇒ 抖动」这条因果链没亲手量过**；三层失效的分离实验（约 1 小时）待做。 |
 | [[Sequential Impulses]]（★ 2026-12-06 新增） | **「迭代求解器就是 PBD」是 Easy 入口**——引擎面板上的迭代次数、warm starting、Max Push Out 这几个滑块，几乎每个物理 TA 都调过；**Normal 的核心是「它不在这一帧算完」**：把上一帧的 $\lambda$ 当初值（warm start），**收敛的钱摊到几帧里去付**，于是 10 次迭代就能撑起 10 箱堆叠（无缓存时 3 箱就倒）。**三条判据立刻可用**：① **不等式是一个字段不是一套代码**（$\lambda$ 的界：接触 $(0,\infty)$、等式 $(\pm\infty)$），投影 = 逐坐标 clamp ⇒ **盒约束 $O(1)$，摩擦锥立刻失去 $O(1)$**（盒式摩擦赢在数学不在物理）；② **拓扑不进成本、只进收敛**（每迭代 $O(1)$，与约束图形状无关）——与 [[Baraff 1996 — Linear-Time Dynamics using Lagrange Multipliers\|Baraff 1996]] 正好相反；③ **分期之后答案属于历史**——1% 质量比下缓存开 ⇒ 顶箱滑落、关 ⇒ 顶箱陷入，**两种不同的失败**；要复现就得固定迭代顺序 + 缓存策略 + 时间步。**Hard**：$JB$ 的谱半径与 PGS 收敛因子的定量关系；质量比 → 条件数的换算。**缺口**：没写过那八行循环，也没量过「迭代次数 × 缓存」的二维表。 |
 | [[Perceptual Loss]]（★ 2026-12-05 新增） | **"用 VGG 特征算损失"是 Easy 入口**——每个训过超分 / 风格迁移 / NTC / 神经渲染的人都写过那一行 `vgg(feat(x))`，也知道 LPIPS 这个名字；**Normal 的核心是"同一个式子在两个岗位上的合格线不一样"**：**损失只需要方向**（参数空间里一个向量场，指错一点有别的项和数据先验拉回来），**指标需要全序**（对任意两个输出排先后，错一个就是错一个）。**三个要素缺一不可**（为别的任务训的 + 冻结 + 内部表示当距离）——缺任何一个都不再是感知损失。**两条判据可立刻用**：① **"PSNR 就是 $\ell_{\text{pixel}}$"** ⇒ 用一个指标去比"以它为目标的模型"与"不以它为目标的模型"是**循环论证**（Johnson 2016 §4.2 原文）；② **一个学习出来的读数在被允许当裁判之前必须跟人的排序对齐过一次**——LPIPS 用人的成对判断校过，2026 的两个唇读器一次都没校。**"目标从点变成片"**：特征距离的最优解是一**片**而不是一点，**糊掉的平均图在那片里面**（2016：$\ell_{\text{feat}}$ 越深越不管颜色纹理；2026：唇读损失在最吵的 timestep 最低 $0.52$ vs $0.72$，把嘴糊一下两个读者都读得更好）。**Easy 到 Normal 的桥**：[[Johnson 2016 — Perceptual Losses for Real-Time Style Transfer and Super-Resolution\|Johnson 2016]] 的 §4.2（就是那一页的败绩表 + 那段"PSNR ≡ $\ell_{\text{pixel}}$"，≈20 分钟）。**Hard 三处**：Gram 矩阵当作"未中心化协方差"为什么丢掉位置换到尺寸无关、$\ell_{\text{feat}}$ 深度的选择为何没有原则只有网格搜索、以及"独立裁判"的统计判据（共享数据分布 ⇒ 误差相关 ⇒ 需要的是分布层面的独立性，不是模型层面的）。**缺口**：**"方向 vs 全序"这个区分本库还没有一篇把它写成数学对象**（现在只有一句判据）；LPIPS 2018 原文未入库（本页引的是二手）；**"噪声底 vs 缺陷位移"的对照实验自己没做过一次**（30 分钟即可：同一段视频渲两遍量重渲噪声，再注入一个人眼可见的缺陷量位移）。 |
@@ -498,7 +517,8 @@ read_paper_count: 46
 | 神经 / 生成方法的训练层 | 渲染与动画方向已有多篇 Normal 材料 | 网络训练、扩散 / flow matching / 蒸馏推导与实现 |
 | [[Neural Global Illumination]] | Kajiya + Gaussian Light Transport 已读 | 神经缓存训练与更新；RSM / Instant Radiosity 仍未读；Gaussian Light Transport 是非神经对照，不等于神经 GI 已掌握；**（10-09 资料侧新增：NRC 镜面支线 NRC-Spec——"旧概念的新组合"，按需 15 分钟）** |
 | 微面多次散射与随机几何的推导层 | Heitz、Dupuy、GPIS 已读 | 随机输运、自由程 / 相位函数、水平穿越统计与闭式推导 |
-| 瞬态扩散 / Monte Carlo 数学 | Grid-Free Monte Carlo 已读 | 热核、exit time 采样、PDE 与方差分析 |
+| 瞬态扩散 / Monte Carlo 数学 | Grid-Free Monte Carlo 已读；**★ 12-08 补源头原文**（[[Sawhney 2020 — Monte Carlo Geometry Processing A Grid-Free Approach to PDE-Based Methods on Volumetric Domains\|Sawhney 2020]] 入库，18 页） | 热核、exit time 采样、PDE 与方差分析；**仍待桥接**：为何"中值性质 ⇒ 可跳过布朗折返"这一步在方差上是免费的 |
+| [[Kernel Truncation]]（★ 2026-12-08 新增） | **入口已齐**：[[Walk on Spheres]]（Laplace 那一格）、Sawhney 2020 原文（$\Gamma-H$ 的写法）、[[2026-12-08-Liao — Beyond Spheres and Stars Unified Gaussian Level-Set Walks for Higher-Order Kinetic Diffusion\|WoGLS 2026]]（换算子后的伴随 ODE） | **未确认**：一般判据 $(\partial_t-\mathcal L^*)H=0$ 只对着两族算子（$\Delta$ / 动理学扩散）验过，换算子怎么找 $H$ 没有方法论；相空间椭球的 $\Sigma_t$ 矩阵 ODE 与 $\Theta_T$ 的保号性未手推；正部截断 $(x)_+$ 产生的 $\delta$ 面测度与余面积公式未自己算过一遍 |
 | [[Physics-based Character Animation]] 的 RL / 生物力学层 | Athletic Sprinting 已读 | 奖励、控制策略训练与肌肉仿真实现；DSD / LYRIC 尚未读 |
 | [[Neural Physics Simulation]] | 粒子机制 Easy，ESG 提供场景与物理约束入口 | attention、学习式仿真与训练；不再断言“只缺一个 attention 词汇” |
 
