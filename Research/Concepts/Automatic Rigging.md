@@ -124,7 +124,12 @@ Pinocchio 2007 是**用中轴取骨架**的（在体内逼近可见性/距离，
   ↓
 2026  FlowRig：整段序列当一个样本 + 骨骼数当条件（1–128）+ 拓扑池化一次
         静态 1.1 s（GPU），24 帧 23.4 s
+2026  ★ 下游开始为这 10% 付钱：[[2026-12-09-Yin — PIS Pose-Interpolation Smoothness for Skinning Weight Refinement|PIS]]
+        · 不改骨架、不改关节数，只把预测出来的权重在姿态空间里洗一遍（30–60 s / 角色）
+        · 判据：**逐（顶点,骨）L1 对美术真值几乎不变，而形变质量大幅变好** ⇒ L1 不度量"动起来像不像"
 ```
+
+**三十年最值得记的一句**：前三层各自把"骨架和权重从哪来"往前推了一步，**而 2026 年第一次出现"承认上游产物是噪声、在下游修"这一步**——这是这条线从"生成"扩到"质检 + 返修"的标志。
 
 **三十年没有"取代"，只有"分层"**——和 [[Skinning]] 页的结论一致：
 
@@ -138,6 +143,8 @@ Pinocchio 2007 是**用中轴取骨架**的（在体内逼近可见性/距离，
 
 - [[Baran 2007 — Automatic Rigging and Animation of 3D Characters|Baran & Popović 2007（Pinocchio）]] — **本页主节点**：问题定义、"接口"立场、热平衡权重、max-margin 罚项学习，四件事一次做完
 - [[2026-11-02-Guo — FlowRig Unified Skeleton Generation for 3D and 4D Meshes via Flow Matching|FlowRig 2026]] — **把"骨骼数"变成输入**，并把 3D/4D 统一成一个任务
+- [[2026-12-09-Yin — PIS Pose-Interpolation Smoothness for Skinning Weight Refinement|Yin et al. 2026（PIS）]] — **本页第一个"下游返修"节点**：三件事值得记——① 预测器的输出**是噪声**，这个判断第一次被量化（只转头关节时躯干被拖走）；② **L1 对美术真值几乎不变而形变质量大幅变好** ⇒ "权重误差"与"动画质量"不是同一件事；③ 骨架侧的错误它**修不了**（只改权重），这条边界反过来定义了本页的职责范围
+- **[[2026-12-09-Mohr 2003 — Building Efficient, Accurate Character Skins from Examples|Mohr & Gleicher 2003]]** — **本页"影响集选择"那一步的前史**：用"局部坐标点云的直径"当刚性分数，选 top-k（3–8）根骨。**这是"不用网络、不用真值"的自动影响集**，今天被预测器整体取代，但那条判据（点云越紧致 ⇒ 关系越刚性）仍然成立
 - [[Xu 2020 — RigNet Neural Rigging for Articulated Characters|RigNet 2020]] — **学习路线的起点，本页时间线的中段**：无模板（对比 2007 的四套模板）、"离散结构交给算法"（mean-shift 取模态 + MST 保合法）、**第一个把权重质量单独列表并赢过 DCC 默认算法的工作**（L1 0.39 vs Maya GeoVoxel 0.65）；带宽滑杆 = 骨骼 LOD 的第一个旋钮
 - （库外对照）MagicArticulate / UniRig / RigAnything / Puppeteer —— 精度与速度的横向快照见 FlowRig 表 1
 

@@ -58,7 +58,7 @@ status: unread
 1882  Clifford：对偶四元数（数学本身，早于计算机一百年）
 1988  Magnenat-Thalmann et al.《Joint-dependent local deformations》：LBS 的工程起点（关节相关的局部形变）
 2000  Lewis et al.《Pose Space Deformation》：承认 LBS 不够，用"姿态 → 修正形状"补（corrective 路线）
-2003  Mohr & Gleicher：从样例中学蒙皮权重（example-based skins）
+2003  Mohr & Gleicher：**加关节而不是加权重**——插一根转了 90° 的中间关节，把一次大差拆成两次小差（[[2026-12-09-Mohr 2003 — Building Efficient, Accurate Character Skins from Examples|Mohr 2003]]）
 2004  Hejl：直接用四元数混合（有绑定约束）
 2004  Govindu：SE(3) 上的最优刚体混合（理论上对，迭代太慢）
 2005  Kavan & Žára：SBS（球面混合，要 SVD + 聚类）；Cordier & Magnenat-Thalmann：log-matrix
@@ -66,6 +66,7 @@ status: unread
 2010s 引擎把它做成开关（Unity 的 Skin Weights = Dual Quaternion 等）；影视/高端角色管线普遍采用
 2020s 学习路线接管"形变质量"：[[2026-10-19-PhysSkin++ — Real-Time and Generalizable Physics-Based Animation via Self-Supervised Neural Skinning|PhysSkin++]]（神经蒙皮）
 2026  [[2026-10-21-Li — RLMuscle Muscle-Driven Character Animation via Reinforcement Learning|RLMuscle]]：再往下一层——不解"骨骼怎么传"，而解"肌肉怎么收缩"
+2026  [[2026-12-09-Yin — PIS Pose-Interpolation Smoothness for Skinning Weight Refinement|PIS]]：**绕开算子这一层，回到权重**——不改混法，只把预测器给的噪声权重在姿态空间里洗干净（第四条轴，见 [[Skinning]]）
 ```
 
 **这条线的形状很清楚**：LBS 给了"**可算**"，DQS 给了"**算得对**"，PSD/corrective 给了"**算得像**"，神经蒙皮给了"**算得快且像**"。四者不是替代关系，是**四个不同的妥协点**。
@@ -74,8 +75,8 @@ status: unread
 
 - **LBS 家族**：1988 起成为事实标准；优点是**支持非刚体变换**（缩放/剪切/膨胀）且**零额外成本**——这是它二十年不倒的真正原因；
 - **正确的混合**：log-matrix（贵）、SBS（贵 + 要聚类）、SE(3) 内在方法（迭代）；
-- **数据驱动**：PSD（Lewis 2000）、example-based（Mohr & Gleicher 2003）——它们不改混合算子，改的是"每个姿态该长什么样"；
-- **本文的位置**：**只改混合算子**，不动权重、不动绑定、不动美术流程。
+- **数据驱动**：PSD（Lewis 2000）、example-based（[[2026-12-09-Mohr 2003 — Building Efficient, Accurate Character Skins from Examples|Mohr & Gleicher 2003]]）——它们不改混合算子，改的是"这套模型能表达什么"：PSD 用姿态 → 修正形状，Mohr 用额外的关节；
+- **本文的位置**：**只改混合算子**，不动权重、不动绑定、不动美术流程。**注意这条边界在 2026 年被反过来走了一遍**：[[2026-12-09-Yin — PIS Pose-Interpolation Smoothness for Skinning Weight Refinement|PIS]] 只改权重、不动算子，因为它的前提是"权重第一次不是人给的"。
 
 ## Core Idea
 

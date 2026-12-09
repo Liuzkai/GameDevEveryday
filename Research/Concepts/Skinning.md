@@ -83,7 +83,7 @@ $$-\Delta w^i+Hw^i=Hp^i$$
 ```text
 1988  Magnenat-Thalmann et al.：joint-dependent local deformation（LBS 的工程起点，为手部抓取而做）
 2000  Lewis et al.：Pose Space Deformation（承认 LBS 不足，用姿态 → 修正形状补）
-2003  Mohr & Gleicher：从样例中学权重（example-based skins）
+2003  Mohr & Gleicher：**不学权重，学"多几根关节"**——扭转折成两个 90°、肌肉鼓包交给缩放关节，权重照旧最小二乘（[[2026-12-09-Mohr 2003 — Building Efficient, Accurate Character Skins from Examples|Mohr 2003]]）
 2004  Hejl：直接四元数混合（有绑定约束）；Govindu：SE(3) 最优混合（迭代，太慢）
 2005  Kavan & Žára：SBS（球面 + SVD + 聚类）；Cordier & Magnenat-Thalmann：log-matrix
 ★2008 Kavan et al.：DLB（对偶四元数线性混合 + 归一化）——"+7 条指令"的正确性
@@ -93,6 +93,7 @@ $$-\Delta w^i+Hw^i=Hp^i$$
 2026  3DGS 时代：[[GradRig — Differentiable Weights for Skinned Gaussian Splat Deformation|GradRig]] 把蒙皮搬到高斯基元上（可微权重）
 2026  [[2026-10-29-Rohmer — Dynamic Skinning Kinematics-Driven Cartoon Effects for Articulated Characters|Dynamic Skinning]]：**分出一条新轴**——不换混法，在混完之后加一个"有时间维"的位移项（VS 2021 → AS 2022 → DS 2026 三级）
 2026  [[2026-11-10-Zhu — Real-Time Self-Penetration Repair for Skinned Characters|Zhu 2026]]：**承认"蒙皮不管碰撞"**——修复放到蒙皮之外：改姿态（<1.11 ms）+ 压皮肤（1.18 ms），中间一条静态汇率
+2026  [[2026-12-09-Yin — PIS Pose-Interpolation Smoothness for Skinning Weight Refinement|PIS 2026]]：**第四条轴**——不改混法、不加项、不加关节，只把权重在姿态空间里洗干净（见下"第四条轴"）
 ```
 
 **这四十年没有"取代"，只有"分层"**：LBS 仍是默认，DQS 是质量开关，PSD 是修形，神经蒙皮是快而像，肌肉层是慢而真。**它们各自守住一个成本档位**。
@@ -150,6 +151,42 @@ $$v'=\sum_i w_iT_iv\ \ \text{是姿态的纯函数}$$
 
 **代价也在这里**：上臂-躯干这一区姿态层几乎不动（39.79% → 37.95%），全靠皮肤压缩（→ 0.11%），最终仍有 10.24% 的帧 >10 mm。**"用形状换接触"是这套分工的固定账单，不是实现不好。**
 
+### 第四条轴：不改混法、不加项、不加关节，只洗权重（2026-12-09 补）
+
+上面三条轴——**混法轴**（$T_i$ 怎么混）、**加项轴**（混完再加什么位移）、**约束轴**（穿模，蒙皮之外）——都默认了一件事：**$w_i$ 是对的**。
+
+2026 年的 [[2026-12-09-Yin — PIS Pose-Interpolation Smoothness for Skinning Weight Refinement|PIS]] 把这条默认拆了。它的前提变化很具体：
+
+| 年代 | 权重从哪来 | 它"对不对" |
+|---|---|---|
+| 1988–2018 | 绑定师手刷 / 热平衡解出来 | **对**（美术看着形变调，误差不超过人眼） |
+| 2019 之后 | RigNet / UniRig / Make-It-Animatable / RigAnything 预测 | **是噪声**（没有经过任何人眼） |
+
+于是出现第四条轴：**模型不变、算子不变、关节数不变，只把 $w_i$ 换一组数**。
+
+它的判据只有一个，而且能背下来：
+
+> **糖纸不在任何一个姿态里，它在姿态之间。** 取两个随机姿态、算它们的 SO(3) 测地中点，要求"中点的形变 = 两端形变的线性平均"；这个残差恰好是形变曲线的**二阶导**，所以它惩罚的正是 $\theta^2/8$ 那一项，而**不是**任何单独姿态里的刚性。
+
+$$\mathcal L_{\text{PIS}}=\mathbb E_{(\theta_1,\theta_2)}\Big[\tfrac1V\textstyle\sum_i\big\lVert S_i(\theta_{\text{mid}})-\tfrac12[S_i(\theta_1)+S_i(\theta_2)]\big\rVert^2\Big]$$
+
+**三条工程性质**：① 对 $w$ **是线性的**（每根骨各自贡献一个"自己的弦弧差"）⇒ 每个顶点是一个半正定二次型 $w^{\mathsf T}Mw$；② 只需对 $w$ 求导，**不需要对旋转可微**；③ 只换权重 ⇒ **不动 shader、不动 skin cache 布局**，导回引擎无痛。
+
+**代价与偏置**：30–60 s / 角色（H200，500 步 × 16 对姿态）；Prop 1 说"把所有质量给一根骨"也是它的合法最优 ⇒ **它系统性偏向更少的影响数**，必须配 Laplacian 先验 + 从预测权重出发。
+
+**与 2003 年那条路的分界（这一格最值得记）**：
+
+| | [[2026-12-09-Mohr 2003 — Building Efficient, Accurate Character Skins from Examples\|Mohr 2003]] | [[2026-12-09-Yin — PIS Pose-Interpolation Smoothness for Skinning Weight Refinement\|PIS 2026]] |
+|---|---|---|
+| 病灶 | 模型的**张成空间**不够大 | 模型的**系数**是噪声 |
+| 修法 | **加关节**（扩基），关节不必准 | **加约束**（洗系数），区间不必变 |
+| 正则 | **不用**（权重少、样本多 ⇒ 良态；本文一个奇异值都没零化） | **必须用**（单目标最优解不唯一） |
+| 那批跨姿态样本用来做什么 | **选**（这顶点跟谁刚性：局部坐标点云的直径） | **改**（这顶点在姿态之间弯得对不对） |
+| 运行时 | LBS 不变，**关节数上涨** | LBS 不变，**关节数不变** |
+
+**两者隔了 23 年，而中间发生的事只有一件：把"选哪几根骨"自动化了。** 上游把这件事做到 90% 之后，"那 10% 准不准"就成了新瓶颈——**这是本库第四次看到同一个形状**（自动建模 ⇒ [[Simulation Readiness]]；生成式动作 ⇒ Zhu 2026 的穿模修复）。
+
+
 
 ## Important Papers
 
@@ -161,11 +198,14 @@ $$v'=\sum_i w_iT_iv\ \ \text{是姿态的纯函数}$$
 - [[2026-10-29-Rohmer — Dynamic Skinning Kinematics-Driven Cartoon Effects for Articulated Characters|Dynamic Skinning 2026]] — **第二条轴的开端**：不改混法，在 LBS 之上加一个由关节速度驱动的 FIR 滤波位移项（0.00003 ms/面片，1.5 M 面片模型；见本页"第二条轴"）
 - [[2026-11-10-Zhu — Real-Time Self-Penetration Repair for Skinned Characters|Zhu 2026]] — **蒙皮之外的那一层**：穿模不是形变错，是约束缺；两层（改姿态 1.11 ms + 压皮肤 1.18 ms）+ 一条静态汇率 $\rho$；见本页"第三个失效"
 - [[2026-11-24-Lyu — ParaBMG A Parallel Block Multigrid Framework for Large-Scale Evolving Sparse Systems on Unstructured Meshes|ParaBMG 2026]] — **权重生成侧**：QHW 的求解内核被换成块多重网格，40,987 个演化系统 / 最大 10.2M 顶点；它证明"自动权重"可以做成可交互工具而不是批处理任务
+- [[2026-12-09-Mohr 2003 — Building Efficient, Accurate Character Skins from Examples|Mohr & Gleicher 2003]] — **第四条轴的第一种写法**：不动权重、往骨架里加"半旋转关节"与"缩放关节"，把大差分成小差；同时给出"**这个顶点跟谁刚性 = 局部坐标点云的直径**"这个无真值的判据（见上"第四条轴"）
+- [[2026-12-09-Yin — PIS Pose-Interpolation Smoothness for Skinning Weight Refinement|Yin et al. 2026（PIS）]] — **第四条轴本身**：把糖纸定位成姿态空间的二阶导，用中点残差洗权重；ARAP-only 的对照证明"逐姿态目标看不见糖纸"（见上"第四条轴"）
 - （库外必读）Lewis et al. 2000《Pose Space Deformation》；Magnenat-Thalmann et al. 1988（LBS 源头，PDF 已不可得，本条依二手文献核证）
 
 ## Related Concepts
 
 - [[Motion Retargeting]]（**上游**：把动画搬到这副骨架；蒙皮是"搬完之后"的形变）
+- [[Candy Wrapper]]（**本页最主要的那一个症状，单独成页**：$\cos(\theta/2)$ 的精确内缩、$\theta^2/8$ 那张表、"随泄漏量 $w_iw_j$ 成正比"与"逐姿态目标看不见它"三条判据。**判据：想知道这页的哪一半该看——"什么时候会出现"看 Candy Wrapper，"为什么会出现"看本页的混法表**）
 - [[Physics-based Character Animation]]（**下游**：蒙皮给的是"运动学形变"，物理给的是"动力学形变"）
 - [[Neural Animation]]（学习路线的总纲）
 - [[Subdivision Surfaces]]（**相邻问题**：一个是"网格怎么变细"，一个是"网格怎么跟着骨动"；两者都要在"规则"与"数据"之间选）

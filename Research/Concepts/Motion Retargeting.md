@@ -97,6 +97,7 @@ IK 式优化（工业主流）：把上面清单写成目标/约束，逐链或�
 - [[Motion Matching]] / [[Motion Generation]] —— 数据"来源侧"；重定向是数据"入库侧"（动捕 → 可用于检索/训练的形态）
 - [[Physics-based Character Animation]] —— 下游：重定向动作作为 RL 参考轨迹（PriMoRetarget 的验证方式）
 - [[Animation Compression]] —— 同属"动画数据管线"（压缩 vs 转换），预算语言互补
+- **"skin retargeting"（另一个同名的东西，2026-12-09 记名）** —— [[2026-12-09-Mohr 2003 — Building Efficient, Accurate Character Skins from Examples|Mohr & Gleicher 2003]] §6.1 用它指"**把角色从一副骨架迁到另一副骨架**"：导出"原骨架形变后的网格 + 新骨架对应姿态"作为示例对，其余按同一套拟合走。**它与本页是同一接口问题的两端**——本页搬的是**动作**，那个搬的是**权重**。**判据：换的是输入的动画曲线 ⇒ 本页；换的是网格与骨头的对应关系 ⇒ skin retargeting（去 [[Automatic Rigging]]）**
 
 ## Technologies
 
