@@ -216,6 +216,20 @@ $$\sigma_{\min}=\sqrt{\lambda_{\min}(JJ^\top)},\qquad \sigma_{\max}=\sqrt{\lambd
 
 另有一处历史事实要在这里记下来：Williams 1983 的 §5 把**同一套金字塔**用在**顶点坐标**上（64×64 → 8×8 的人脸网格），标题就叫 *Levels of Detail in Surface Representation*。**所以本页的源头不是一条（Clark 1976），是两条平行的（Clark 1976 / Williams 1983），两篇互不引用。** 见 [[Williams 1983 — Pyramidal Parametrics|Williams 1983]] 图 3。
 
+### 一条 mip 链必须被当成一个整体来压（2026-12-10 补）
+
+本页把 mip 讲成"多份表示、每帧挑一份"，但**存储侧它不是多份，是一份**——因为层与层之间是同一张图的不同频段，冗余最大的一对邻居恰好是相邻两层。所以三十年来所有格式在这一点上做的是同一件事：**跨层共享压缩**。
+
+| 年份 | 实现 | 怎么共享 |
+|---|---|---|
+| 1996 | [[Beers 1996 — Rendering from Compressed Textures\|Beers 1996]] | **扩展码字**：$4\times4$ / $2\times2$ / $1\times1$ 三段拼成一个码字，**一个索引同时选中三层** |
+| 2023 | NV–NTC | 一组共享特征网格联合压缩材质通道与 mip 0–3 |
+| 2019± | Oodle Texture + Kraken | 把四层放在一起做 RDO + 无损压缩 |
+| 2026 | [[2026-12-10-Ye — Compressing the Compression Byte-Compressible Feature Grids for Neural Texture Compression\|Ye 2026]] | 沿用 NV–NTC：一次训练覆盖 mip 0–3（"它们占了一条链的绝大部分存储"） |
+
+**三次独立实现、三个完全不同的格式族，同一个动作。** 这是本库能验证的最长的一条不变量。
+
+> **判据**：任何"多分辨率表示"在**存储**上都不该按层独立编码——**按层独立，等于把最大的一笔冗余主动扔掉**。反过来，这也解释了为什么 mip 链的存储只要 4/3 而不是 2：**相邻层本来就可以互相预测**（见 [[Texture Compression]]）。
 
 ## Important Papers
 

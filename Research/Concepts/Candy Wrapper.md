@@ -114,7 +114,7 @@ $$\text{糖纸}=\text{LBS 形变曲线在姿态之间的弯曲}$$
 
 ## Important Papers
 
-- **[[2026-12-09-Mohr 2003 — Building Efficient, Accurate Character Skins from Examples|Mohr & Gleicher 2003]]** —— **本页主节点的第一种修法**：插一根"转了 90°"的中间关节，把一次大差分成两次小差；原文的诊断句就是本页的定义句（*artifacts are caused by blending dissimilar transformations*）。
+- **[[Mohr 2003 — Building Efficient, Accurate Character Skins from Examples|Mohr & Gleicher 2003]]** —— **本页主节点的第一种修法**：插一根"转了 90°"的中间关节，把一次大差分成两次小差；原文的诊断句就是本页的定义句（*artifacts are caused by blending dissimilar transformations*）。
 - **[[Kavan — Geometric Skinning with Approximate Dual Quaternion Blending (2008)|Kavan et al. 2008]]** —— **第二种修法**：把混的对象从矩阵换成对偶四元数，归一化即回 SE(3)；本库唯一一处 2026 年前的 *candy-wrapper* 文字记载。
 - **[[2026-12-09-Yin — PIS Pose-Interpolation Smoothness for Skinning Weight Refinement|Yin et al. 2026]]** —— **第四种修法**，也是唯一一个把糖纸**量化成姿态空间二阶导**的工作：$\cos(\theta/2)$ 的两骨推导、中点残差、以及"ARAP-only 在 26% 的模型上让留出 ARAP 变差"的反证。
 - **[[Baran 2007 — Automatic Rigging and Animation of 3D Characters|Baran & Popović 2007]]** —— **第三种修法的源头**：热平衡权重把"泄漏"从源头压下去（沿表面平滑、过渡带宽度正比于关节到表面的距离）。

@@ -36,7 +36,7 @@ aliases: [PIS, Pose-Interpolation Smoothness, 姿态插值平滑, 蒙皮权重�
 
 ## TL;DR
 
-- **它接的是哪一段**：[[Skinning]] 页把四代（LBS / DQS / PSD / 神经）全排在"**$T_i$ 怎么混**"这条轴上；[[2026-12-09-Mohr 2003 — Building Efficient, Accurate Character Skins from Examples|Mohr 2003]] 则在"**有哪些 $T_i$ 可用**"上加维度。这篇加的是第三条：**$w_i$ 对不对**。三条路都**不动运行时那一行 LBS**。
+- **它接的是哪一段**：[[Skinning]] 页把四代（LBS / DQS / PSD / 神经）全排在"**$T_i$ 怎么混**"这条轴上；[[Mohr 2003 — Building Efficient, Accurate Character Skins from Examples|Mohr 2003]] 则在"**有哪些 $T_i$ 可用**"上加维度。这篇加的是第三条：**$w_i$ 对不对**。三条路都**不动运行时那一行 LBS**。
 - **病灶的精确位置**：糖纸**不在任何一个姿态里**，它在**姿态之间**。原文原话：*The defect is thus second-order in joint angles and lives in how $S_i$ curves between poses, not how it behaves at any single pose.* ⇒ **任何"逐姿态"的目标（ARAP、逐帧刚性、逐帧能量）在原理上看不见它。**
 - **一个可以背下来的精确解**：两骨等权、相对角 $\theta$ ⇒ 顶点到关节轴的距离 $=\cos(\theta/2)$，**内缩 $\approx\theta^2/8$（90° 时 29.3%，180° 时 100%）**。推导只有三行，见下。
 - **中点怎么取**：$\tfrac12(R_1+R_2)=U\Sigma V^{\mathsf T}\Rightarrow R_{\text{mid}}\coloneqq UV^{\mathsf T}$（**极分解 / 极投影**）。**相对角小于 $\pi$ 时这不是小角近似，是精确的测地中点**（附录 N：10,000 组上最大偏差 $2.98\times10^{-8}$ rad）。
@@ -338,7 +338,7 @@ $$f_i=\frac{1}{\lvert N(i)\rvert}\sum_{j\in N(i)}\operatorname{Var}_b\Big(\frac{
 
 ### Extends
 
-- **[[2026-12-09-Mohr 2003 — Building Efficient, Accurate Character Skins from Examples|Mohr & Gleicher 2003]]**：同一批"跨姿态样本"，2003 年用来**选影响集**（点云直径），2026 年用来**修权重**（中点残差）。**用法从"选择"变成"修正"，中间隔着自动绑骨。**
+- **[[Mohr 2003 — Building Efficient, Accurate Character Skins from Examples|Mohr & Gleicher 2003]]**：同一批"跨姿态样本"，2003 年用来**选影响集**（点云直径），2026 年用来**修权重**（中点残差）。**用法从"选择"变成"修正"，中间隔着自动绑骨。**
 - **ARAP 一族**：把"刚性"这个要求从**空间**搬到**姿态**。
 
 ### Contrasts

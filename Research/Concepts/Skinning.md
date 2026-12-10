@@ -83,7 +83,7 @@ $$-\Delta w^i+Hw^i=Hp^i$$
 ```text
 1988  Magnenat-Thalmann et al.：joint-dependent local deformation（LBS 的工程起点，为手部抓取而做）
 2000  Lewis et al.：Pose Space Deformation（承认 LBS 不足，用姿态 → 修正形状补）
-2003  Mohr & Gleicher：**不学权重，学"多几根关节"**——扭转折成两个 90°、肌肉鼓包交给缩放关节，权重照旧最小二乘（[[2026-12-09-Mohr 2003 — Building Efficient, Accurate Character Skins from Examples|Mohr 2003]]）
+2003  Mohr & Gleicher：**不学权重，学"多几根关节"**——扭转折成两个 90°、肌肉鼓包交给缩放关节，权重照旧最小二乘（[[Mohr 2003 — Building Efficient, Accurate Character Skins from Examples|Mohr 2003]]）
 2004  Hejl：直接四元数混合（有绑定约束）；Govindu：SE(3) 最优混合（迭代，太慢）
 2005  Kavan & Žára：SBS（球面 + SVD + 聚类）；Cordier & Magnenat-Thalmann：log-matrix
 ★2008 Kavan et al.：DLB（对偶四元数线性混合 + 归一化）——"+7 条指令"的正确性
@@ -176,7 +176,7 @@ $$\mathcal L_{\text{PIS}}=\mathbb E_{(\theta_1,\theta_2)}\Big[\tfrac1V\textstyle
 
 **与 2003 年那条路的分界（这一格最值得记）**：
 
-| | [[2026-12-09-Mohr 2003 — Building Efficient, Accurate Character Skins from Examples\|Mohr 2003]] | [[2026-12-09-Yin — PIS Pose-Interpolation Smoothness for Skinning Weight Refinement\|PIS 2026]] |
+| | [[Mohr 2003 — Building Efficient, Accurate Character Skins from Examples\|Mohr 2003]] | [[2026-12-09-Yin — PIS Pose-Interpolation Smoothness for Skinning Weight Refinement\|PIS 2026]] |
 |---|---|---|
 | 病灶 | 模型的**张成空间**不够大 | 模型的**系数**是噪声 |
 | 修法 | **加关节**（扩基），关节不必准 | **加约束**（洗系数），区间不必变 |
@@ -198,7 +198,7 @@ $$\mathcal L_{\text{PIS}}=\mathbb E_{(\theta_1,\theta_2)}\Big[\tfrac1V\textstyle
 - [[2026-10-29-Rohmer — Dynamic Skinning Kinematics-Driven Cartoon Effects for Articulated Characters|Dynamic Skinning 2026]] — **第二条轴的开端**：不改混法，在 LBS 之上加一个由关节速度驱动的 FIR 滤波位移项（0.00003 ms/面片，1.5 M 面片模型；见本页"第二条轴"）
 - [[2026-11-10-Zhu — Real-Time Self-Penetration Repair for Skinned Characters|Zhu 2026]] — **蒙皮之外的那一层**：穿模不是形变错，是约束缺；两层（改姿态 1.11 ms + 压皮肤 1.18 ms）+ 一条静态汇率 $\rho$；见本页"第三个失效"
 - [[2026-11-24-Lyu — ParaBMG A Parallel Block Multigrid Framework for Large-Scale Evolving Sparse Systems on Unstructured Meshes|ParaBMG 2026]] — **权重生成侧**：QHW 的求解内核被换成块多重网格，40,987 个演化系统 / 最大 10.2M 顶点；它证明"自动权重"可以做成可交互工具而不是批处理任务
-- [[2026-12-09-Mohr 2003 — Building Efficient, Accurate Character Skins from Examples|Mohr & Gleicher 2003]] — **第四条轴的第一种写法**：不动权重、往骨架里加"半旋转关节"与"缩放关节"，把大差分成小差；同时给出"**这个顶点跟谁刚性 = 局部坐标点云的直径**"这个无真值的判据（见上"第四条轴"）
+- [[Mohr 2003 — Building Efficient, Accurate Character Skins from Examples|Mohr & Gleicher 2003]] — **第四条轴的第一种写法**：不动权重、往骨架里加"半旋转关节"与"缩放关节"，把大差分成小差；同时给出"**这个顶点跟谁刚性 = 局部坐标点云的直径**"这个无真值的判据（见上"第四条轴"）
 - [[2026-12-09-Yin — PIS Pose-Interpolation Smoothness for Skinning Weight Refinement|Yin et al. 2026（PIS）]] — **第四条轴本身**：把糖纸定位成姿态空间的二阶导，用中点残差洗权重；ARAP-only 的对照证明"逐姿态目标看不见糖纸"（见上"第四条轴"）
 - （库外必读）Lewis et al. 2000《Pose Space Deformation》；Magnenat-Thalmann et al. 1988（LBS 源头，PDF 已不可得，本条依二手文献核证）
 
