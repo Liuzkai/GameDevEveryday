@@ -133,9 +133,12 @@ Hanrahan et al. 1991（层次 radiosity）→ Ward 1988 辐照度缓存（另一
 1984 Goral：封闭腔矩阵解（本篇；无遮挡、O(N³)）
   → 1985 hemi-cube（可见性进 form factor）
   → 1988 progressive refinement（行式迭代 + 交互；同年 Ward 辐照度缓存走"按需"岔路）
-  → 1991 层次 radiosity（O(N log N)）
+  → 1991 层次 radiosity（[[Hanrahan 1991 — A Rapid Hierarchical Radiosity Algorithm|Hanrahan/Salzman/Aupperle]]：误差预言器 + O(n) 个块；98 个多边形潜在 10 亿对交互 ⇒ 实际 15,526 条）★ 2026-12-11 入库
+  → 1993 wavelet / 1994-95 clustering（把层次写成基、把输入多边形数也压掉）
   → 1997 Keller Instant Radiosity（"解出来的 B 场 ≈ 一组 VPL"——实时重解读）
   → 2000s 游戏烘焙管线工业化（Lightmap/SH probe/PRT 各取一角）
+  → 2006 下界：显式解阴影边界 ⇒ 至少 O(N^{3/2})
+  → 2026 反辐射度（[[2026-12-11-Griesbach — A Nlog2N Radiosity Method for Global Illumination|Griesbach & Burstedde]]：K = K_free − A，遮挡变集合 ⇒ O(N log²N) 且误差可证）★ 2026-12-11 入库
   → 2026 Lightmass/Lumen 并存：烘焙与实时在引擎里长期共处（读者专题四问表）
 ```
 
@@ -148,6 +151,9 @@ Hanrahan et al. 1991（层次 radiosity）→ Ward 1988 辐照度缓存（另一
 - **[[Ward — A Ray Tracing Solution for Diffuse Interreflection (1988)]]**：同年代的分岔路——"全场景一次解（贵而全）" vs "视线需要哪算哪（省而局部）"；缓存思想的后代是 NRC/DDGI；
 - **[[Keller — Instant Radiosity (1997)]]**：把 Radiosity 的解**重解读**为"一组虚拟点光源"——同一数学的两副面孔，VPL 进实时；
 - **[[Lightmass in the Rendering Knowledge Map|Lightmass 与预计算光照专题]]**：读者 2026-10-20 建的知识关系专题——本文补上该专题"漫反射互反射特解"的论文节点；
+- **[[Hanrahan 1991 — A Rapid Hierarchical Radiosity Algorithm]]**：本文的 $n^2$ 在本篇被压到 $O(n)$ 个块；更重要的是它把遮挡写成 $F=V_eF_e$——**一个乘在传输上的标量**，这个位置决定了之后三十五年的可压缩性上限（2026-12-11 入库）；
+- **[[2026-12-11-Griesbach — A Nlog2N Radiosity Method for Global Illumination|Griesbach & Burstedde 2026]]**：同一个方程的当代解法——把遮挡从"乘性标量"改成"加性算子 + 显式几何集合"，于是 $O(N\log^2N)$ 且误差可证（2026-12-11 入库）；
+- **[[Radiosity]]**：概念页（2026-12-11 建）——本文是它的历史起点，四条结构自由度与"遮挡的三种代数位置"都在那一页；
 - **[[Global Illumination]]**：概念页谱系表第 3 行（Radiosity 行）的论文节点落位。
 
 ## Personal Knowledge State
@@ -172,4 +178,5 @@ Hanrahan et al. 1991（层次 radiosity）→ Ward 1988 辐照度缓存（另一
 - **为什么现在入库**：读者 2026-10-20 自建 [[Lightmass in the Rendering Knowledge Map|Lightmass 专题]]，其"接库内论文"表点名 Ward/Karis/R-H 2001 但"漫反射互反射特解"的 Goral 1984 只在 [[Rendering Equation]] 历史图里挂名无笔记——本次经典线正好补位，且 GI 概念页谱系表第 3 行是全表最后一个无节点的行；
 - **来源与版本**：UCL VR 项目镜像 PDF（扫描版 + OCR 文本层；引用原文时注意 OCR 伪影，如 "radloslty"=radiosity）；DOI 10.1145/800031.808601；
 - **实现细节勿过度外推**：本篇实现不含遮挡/仅四边形；"radiosity 方法"这一命名也在本篇首次出现（原文："referred to as the 'radiosity method'"）；
-- **后续可补（按需）**：Cohen & Greenberg 1985 hemi-cube、Cohen et al. 1988 progressive refinement（若读者烘焙线加深再排）。
+- **后续可补（按需）**：Cohen & Greenberg 1985 hemi-cube（PDF 在 UCL 镜像、当前下载损坏，待重试）、Cohen et al. 1988 progressive refinement（若读者烘焙线加深再排）；
+- **2026-12-11 补记**：`1991 层次 radiosity` 这一行从裸文本变成可点链接——[[Hanrahan 1991 — A Rapid Hierarchical Radiosity Algorithm|Hanrahan 1991]] 入库同日补上，同时给时间线加了 1993/1994/2006/2026 四个节点。**本文摘要那句"视角无关 ⇒ 可预计算"到 2026 年仍然成立；被推翻的只是"用矩阵把它解出来"这一种实现方式。**

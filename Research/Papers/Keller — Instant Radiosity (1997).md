@@ -83,6 +83,7 @@ tags: [gi, radiosity, vpl, many-lights, quasi-monte-carlo]
 ## Historical Context & Technology Evolution
 
 ```text
+1984  Goral et al.：辐射度进入图形学（"投影 kernel 再解矩阵"那条路的起点，本文要绕开的正是它）→ 详见 [[Radiosity]]
 1986  Kajiya：渲染方程（被本文直接求解的对象）———— [[Kajiya — The Rendering Equation (1986)]]
 1990  Arvo & Kirk：粒子输运（MC 侧的先行）  [记名]
 1990  Haeberli & Akeley：accumulation buffer（"累加"的硬件形态）  [记名]
@@ -110,6 +111,7 @@ tags: [gi, radiosity, vpl, many-lights, quasi-monte-carlo]
 ### Extends / Contrasts
 
 - **Contrasts**：经典辐射度（form factor 矩阵）← 本文：**不投影 kernel 也不投影解**；
+- **同一个解的另一种读法**（2026-12-11 补记）：本文的 VPL 集与 [[Radiosity]] 的 $B$ 场是同一份能量的两种记账——前者记"光路在哪里断成顶点"，后者记"面上每点多亮"。正因为 $B$ 可以重解读成"一组虚拟点光源"，radiosity 的产物才直接变成了 [[Many-Light Rendering]] 的输入，**两条线在这里接上**。附带的代价也一并继承：$B$ 场里含着的遮挡，在 VPL 读法下变成了每个 VPL 都要自己重算一遍的阴影——**遮挡没有消失，只是从"矩阵的一列"挪到了"每盏灯的一趟 pass"**（对照 [[2026-12-11-Griesbach — A Nlog2N Radiosity Method for Global Illumination]] 把遮挡从核里减出去的做法）；
 - **Extends**：与 [[Dachsbacher-Stamminger — Reflective Shadow Maps (2005)]] 并列为缓存族的两种记账（**VPL 侧源头 vs RSM 侧源头**，对照表见 RSM 笔记）。
 
 ### Followed By

@@ -98,6 +98,7 @@ $$\text{光照成本} \;\approx\; \underbrace{\text{每像素要完整算几盏}
 
 ## Related Concepts
 
+- [[Radiosity]] — **问题的来源**：$B$ 场被重解读成"一组虚拟点光源"（Keller 1997），"灯有几千盏"才从异常变成常态；代价是遮挡从矩阵的一列挪成每盏灯的一趟 pass（2026-12-11 补记）
 - [[ReSTIR]] — 家族 ③ 的核心
 - [[Resampled Importance Sampling]] — ③ 的数学底座
 - [[Neural Global Illumination]] — 另一个方向的"少算"（学一个函数代替求和）

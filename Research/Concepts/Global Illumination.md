@@ -35,7 +35,7 @@ first_introduced: "1986（Kajiya 渲染方程给出完整表述）；工程近�
 | 0 | 环境光常数 / 半球光 | 全局一个数 | 无方向性（"死光"） |
 | 1 | **IBL / 环境贴图** | 把"远处环境"作为光源；镜面用反射捕获 | 无局部遮挡（漏光） |
 | 2 | **SH 表示（9 阶）** | 环境光的解析低频表示 | [[Ramamoorthi-Hanrahan — An Efficient Representation for Irradiance Environment Maps (2001)]]；移动端 GI 的根源 |
-| 3 | **辐射度（Radiosity）** | 把间接光变成"面片之间传能量"的矩阵问题 | 静态、漫反射专用（1990s 离线/烘焙）——✅ **源头论文入库（2026-10-20）**：[[Goral — Modeling the Interaction of Light Between Diffuse Surfaces (1984)]]（结论层 ≈25 分钟；"视角无关⇒可预计算"= 烘焙法理起点） |
+| 3 | **辐射度（Radiosity）** | 把间接光变成"面片之间传能量"的矩阵问题 | 静态、漫反射专用（1990s 离线/烘焙）——✅ **源头论文入库（2026-10-20）**：[[Goral — Modeling the Interaction of Light Between Diffuse Surfaces (1984)]]（结论层 ≈25 分钟；"视角无关⇒可预计算"= 烘焙法理起点）；✅ **复杂度节点入库（2026-12-11）**：[[Hanrahan 1991 — A Rapid Hierarchical Radiosity Algorithm]]（$n^2\to O(n)$ 个块；遮挡 = 乘性 $V_e$ + 固定 16 条光线）→ 当代节点 [[2026-12-11-Griesbach — A Nlog2N Radiosity Method for Global Illumination\|Griesbach 2026]]（遮挡改成加性算子 + 显式集合 ⇒ $O(N\log^2N)$ 且误差可证）。详见 [[Radiosity]] |
 | 3.5 | **光子图（Photon Mapping）** | **两趟**：光源侧先撒光子存成图（含方向），eye 侧再查表做密度估计 | **存"证据"而非"答案"**：换 BRDF 不用重走光路，但密度估计有偏 + 边界渗漏——✅ **源头论文入库（2026-11-01）**：[[Jensen — Global Illumination using Photon Maps (1996)]]（$w_p=\max(0,1-d/(kr))$ 锥形滤波归一化 $1-\frac{2}{3k}$；**216 颗 shadow photon ≈5 KB 砍掉 >70% shadow ray**；原话"所需的 photons 数不与物体数直接相关，而与**光通量的复杂度**相关"——**本库"预算 ∝ 变化复杂度"这条判据的最早出处**） |
 | 4 | **PRT / 预计算转移** | 预烘"表面如何接收环境"的转移算子 | 静态几何；材质自由度受限——✅ **源头论文入库（2026-10-21）**：[[Sloan — Precomputed Radiance Transfer for Real-Time Rendering (2002)]]（**"烘算子而非烘答案"**：换灯只需一次点积，成本与灯数/灯尺寸无关；9 / 25 / 25×25 三档价目；结论层 ≈30 分钟） |
 | 5 | **屏幕空间族（SSAO → SSGI / SSR）** | 只在已有像素里找反弹 | 便宜；**屏幕外一律丢失**（"屏幕空间 vs 引擎感知"） |
@@ -52,6 +52,7 @@ first_introduced: "1986（Kajiya 渲染方程给出完整表述）；工程近�
 1996  ★ Jensen：**光子映射**——**"存证据"路线的起点**：两趟结构（light pass 存光子图 / eye pass 做密度估计）；拆"全局图 + 焦散图"两张；shadow photon（216 颗 ≈5 KB 砍 >70% shadow ray）；锥形滤波 $w_p=\max(0,1-d/(kr))$ 把估计从有偏推向可容忍。**"所需 photons 数不与物体数相关，而与光通量复杂度相关"是"预算 ∝ 变化复杂度"的最早表述** ★ 2026-11-01 入库
 1984-90s  辐射度方法（面片间传能）——工程界第一次尝到"间接光"的甜头（离线）
 1988  Ward / Rubinstein / Clear：**辐照度缓存（IC）——缓存族接收侧源头**（答案视图无关 + 误差容限 a + 八叉树 + 跨渲染复用；"Caching"一词进入 GI）★ 2026-10-04 入库
+1991  ★ Hanrahan / Salzman / Aupperle：**层次 radiosity**——误差预言器同时当细分判据/终止/精度保证，把 $n^2$ 个形状因子压到 $O(n)$ 个块（98 多边形：10 亿对 ⇒ 15,526 条 link，1 分钟）。**遮挡被写成 $F=V_eF_e$，一个乘在传输上的标量** ⇒ 数值便宜、结构不可压，这个位置决定了之后三十五年的天花板；结论里留下三问（给定精度的可见性 / patch-to-patch / 全可见全不可见的快速判别）★ 2026-12-11 入库
 1997  Keller：Instant Radiosity——**VPL 起源**（缓存族随机侧）★ 2026-10-03 入库
 2005  Dachsbacher & Stamminger：RSM——**缓存族结构化侧**（每像素固定样本）★ 2026-10-03 入库
 2001  ★ Ramamoorthi & Hanrahan：**SH 辐照度环境贴图**——无遮挡漫反射 = 9 个系数（解析解，移动端 GI 的数学根源）
@@ -64,6 +65,7 @@ first_introduced: "1986（Kajiya 渲染方程给出完整表述）；工程近�
 2021  神经 GI 成为独立研究方向（本库 [[Neural Global Illumination]]，Hard）；NRC 把 DDGI/IC 的"缓存介质"换成神经网络
     《Scaling Probe-Based Real-Time Dynamic GI for Production》（JCGT 10(2), 2021）——DDGI 的生产化补丁集
 2026  MegaLights（动态光源侧 Production）+ E-Day 把"全 GI"与硬件光追门槛绑定（强约束样本）；RTXGI SDK v2.x 内 NRC/SHaRC 与经典探针并置
+2026  ★ Griesbach & Burstedde：**遮挡不再是函数，是集合**——反辐射度（$K=K_{\text{free}}-A$）+ 阴锥（$O(1)$ 个半空间交出的凸体）+ QMC 分数遮挡 ⇒ 首个 $O(N\log^2N)$ 且遮挡误差**可证**（$\le\hat C(z)\log L/\sqrt L$，对网格细化一致）。这一步正好交付 1991 结论里那三问 ★ 2026-12-11 入库
 ```
 
 ## Important Papers
@@ -71,6 +73,8 @@ first_introduced: "1986（Kajiya 渲染方程给出完整表述）；工程近�
 | 节点 | 角色 | 状态 |
 |---|---|---|
 | [[Goral — Modeling the Interaction of Light Between Diffuse Surfaces (1984)]] | **Radiosity 源头**（漫反射互反射特解；"视角无关⇒可预计算"——烘焙/Lightmass 的法理起点；"改 X 重算什么"三档失效价目表） | ✅ **2026-10-20 入库** |
+| [[Hanrahan 1991 — A Rapid Hierarchical Radiosity Algorithm]] | **Radiosity 的复杂度节点**：误差预言器（一个量当判据/终止/保证）+ 块状矩阵 $O(n)$；遮挡 = 乘性 $V_e$，**81.4% 的交互是布尔的**（52.6% 全可见 + 28.8% 全不可见）——今天"把遮挡当集合"的实证依据；结论三问是 2026 的全部题目 | ✅ **2026-12-11 入库**（A 经典·历史重要性 5） |
+| [[2026-12-11-Griesbach — A Nlog2N Radiosity Method for Global Illumination\|Griesbach 2026]] | **遮挡的代数位置改了**：$K=K_{\text{free}}-A$（加性算子 + 显式阴锥集合）⇒ 主核光滑可压、遮挡项 $O(1)$ 判包含 ⇒ $O(N\log^2N)$ + 确定性网格一致误差界。**"误差当参数"从猜变成证** | ✅ **2026-12-11 入库**（A- 前沿） |
 | [[Kajiya — The Rendering Equation (1986)]] | "全部反弹"的完整表述（本概念的容器） | ✅ 入库 |
 | [[Ramamoorthi-Hanrahan — An Efficient Representation for Irradiance Environment Maps (2001)]] | 环境光的 9 阶 SH（移动端 GI 根源） | ✅ 入库 |
 | [[Sloan — Precomputed Radiance Transfer for Real-Time Rendering (2002)]] | **PRT / 预计算转移**（谱系第 4 行源头：把可见性与互反射纳入 SH 基；"烘算子"⇒ 换灯免费、几何锁死；三档价目 9 / 25 / 25×25） | ✅ **2026-10-21 入库** |
@@ -86,6 +90,7 @@ first_introduced: "1986（Kajiya 渲染方程给出完整表述）；工程近�
 ## Related Concepts
 
 - [[Rendering Equation]] —— GI = 它的完整解（**本概念的直接前置**）
+- [[Radiosity]] —— 谱系第 3 行的**独立概念页**（2026-12-11 建）：四条结构自由度 + **遮挡的三种代数位置**（不在方程里 / 乘在传输上 / 加在传输上）——本表第 3 行自此有页可点
 - [[Real-Time Global Illumination]]（Technology）—— 实时化工程侧（Lumen / DDGI / MegaLights）
 - [[Neural Global Illumination]]（Hard）—— 学习侧目标；**本条目第 6 行（RSM/VPL/缓存）就是它的桥材料**
 - [[Budget Units]] —— **本表的隐藏横轴**：八代近似的真正差别不是"用了什么数学"，而是"用哪个量计价"（面片 / 转移算子 / 样本 / 探针 / 三角形 token / 物体 token）——2026-10-27 由 RADIANT 触发建立
@@ -132,4 +137,5 @@ first_introduced: "1986（Kajiya 渲染方程给出完整表述）；工程近�
 - **2026-10-21 更新**：**第 4 行（PRT）落位**——[[Sloan — Precomputed Radiance Transfer for Real-Time Rendering (2002)]] 入库（A 经典·历史重要性 5）。这条补的是**"上一行与下一行之间的必由之路"**：Radiosity 把**答案**烘死（换灯重解），PRT 把**算子**烘活（换灯一次点积），缓存族（第 6 行）再把答案做成可增量更新——三者是同一权衡轴（**哪个变量被冻结**：视角 → 光照 → 几何）上的三个点。同时新建概念 [[Spherical Harmonics]]（第 2 行与第 4 行共用的坐标系）。
 - **2026-10-27 更新**：**第 8 行（神经 GI）的前馈分支落位**——[[2026-10-26-Zhang — RADIANT Object-Centric Feed-Forward Global Illumination|RADIANT]] 入库。此前第 8 行只有"缓存介质换成网络"这一条路（NRC / 神经辐照度缓存，本质仍是**逐场景拟合 + 运行时查询**）；RADIANT 是**另一条路：训练一个跨场景的传输求解器，运行时一次前向**。两者的分界线不在"神不神经"，在**"要不要在目标场景上训练"**——这也是本库第一次能把"神经 GI"拆成两个成本结构完全不同的阵营（拟合派：显存 + 每场景训练；前馈派：固定权重 + 每帧前向，但需要用 token 单位把复杂度压下来）。同日的 [[Budget Units]] 正是这次拆分的副产品。
 - **2026-11-01 更新**：**"存证据"这条以前没有名字的旁支落位**——[[Jensen — Global Illumination using Photon Maps (1996)]] 入库（A 经典·历史重要性 5），谱系表新增 **3.5 行**。这次补的不是"某一代"的源头，而是**一整条被谱系表漏掉的路线**：表里 0–8 的每一行都在回答"把无限反弹换成什么**有限结构**"，而光子图回答的是另一个问题——"**要不要现在就把它算成一个数**"。它存的是光子（事件），换 BRDF 不用重走光路；这与 [[Budget Units]] 里"计价对象"那条横轴合流，也在 [[Walk on Spheres]] 新增的「**轴三：存什么**」里成为"证据 vs 答案 vs 算子"三分法的第一个实例。**顺带确认本库一条判据的出生年份**：Jensen 原文"所需的 photons 数不与物体数直接相关，而与光通量的复杂度相关"——这是"预算 ∝ 变化复杂度"最早的书面表述，比本库之前的引用源早了 20 余年。
+- **2026-12-11 更新**：**第 3 行（Radiosity）从"一个源头论文 + 一句 1990s"补成一条完整谱系**——[[Hanrahan 1991 — A Rapid Hierarchical Radiosity Algorithm]] 入库（A 经典·历史重要性 5，填的是本库 `hierarchical radiosity` **0 命中**这个空洞）+ [[2026-12-11-Griesbach — A Nlog2N Radiosity Method for Global Illumination|Griesbach & Burstedde 2026]] 入库，并新建概念 [[Radiosity]]（第 91）。**这一格补的不是"又一个 GI 方法"，是"一个东西在核里的位置怎么决定它能不能被加速"**：1991 把遮挡**乘**进传输（$F=V_eF_e$，数值便宜、结构不可压），2026 把它**减**出来（$K=K_{\text{free}}-A$，可压、多跑一遍）。同一件物理事实，换一个代数位置，可压缩性完全不同——本表 0–8 行里，只有第 3 行能把这个对照轴讲完整。
 - 本概念**不是** [[Neural Global Illumination]] 的重复：前者是"问题与近似谱系"，后者是"神经方法目标"——关系为 Prerequisite（本概念 → 神经 GI）。
