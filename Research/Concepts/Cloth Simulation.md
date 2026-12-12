@@ -112,6 +112,26 @@ Baraff-Witkin 1998 的 Table 1 是这条最干净的证据：换成隐式后步�
 
 > **判据（接在本页"三类假物理"之后）**：布料穿透如果**随迭代次数增加而减少**，是求解器账（加迭代/子步）；如果**完全不随迭代变**，是碰撞体账（补几何）。**先分清是哪一笔，再动手。**
 
+### 接触那一格里还有一小格：自交（2026-12-12 补）
+
+上一节把"接触"打开了，但里面混着两件**不同的事**，此前一直没分开：**体-面穿透**（衣服陷进身体，可用 SDF 一个标量表达）与**自交**（同一块布的两个不相邻面片穿过彼此，成对、非局部、拓扑相关）。后者现在有了承载页：[[Self-Intersection]]。
+
+这一格对布料为什么最难，以及**修它的三种位置**，一句话概括：
+
+| 介入位置 | 判据 | 代表 | 保证 |
+|---|---|---|---|
+| **连续时间内不让它发生** | 路径级检测 + 容差（布厚 1e-3 m 做余量） | [[Bridson 2002 — Robust Treatment of Collisions, Contact and Friction for Cloth Animation\|Bridson 2002]] | 归纳（**基例必须无交**） |
+| **发生后按帧惩罚** | 相交区域的**体积** / **交线长度** | SENC 2024 / ContourCraft 2024 | 无 |
+| **只在 onset 窗口内改** | **Minkowski 分离深度** $d=\min(p,q)$ | [[2026-12-12-Wang — EPIC Early Prevention of Self-Intersection in Neural Cloth Simulation\|EPIC 2026]] | 无（只承诺"不长大"） |
+
+**最值钱的一条判据（可直接用于验收）**：**重叠度量不是拓扑不变量**——体积、深度、交线在"**分开了**"与"**穿过去了**"两端**都是零**。所以任何局部罚项都分不清这两件事，它只在"拓扑还没翻"的那一小段时间里合法。**"早修"不是工程偏好，是这条事实的推论。**
+
+**对 PBD 系（游戏里的那一支）的三个直接后果**：
+
+1. **`Self Collision Thickness` 不只是"布有多厚"**，它是检测的邻近半径，也就是**数值误差的余量**（Bridson 用 1 mm 厚度换 1 μm 容差，1000×）。
+2. **"穿透"的归因有三种，不是两种**：随迭代/子步减少 ⇒ 求解器账；完全不随迭代变 ⇒ 碰撞体账；**指标看着很好但每帧都在穿 ⇒ 度量账**（SENC 的 T-shirt：$L$ 很低，88.3% 的帧有交）。
+3. **失效模式分两类，救法不同**：**渐进型**（褶皱攒十帧再穿）可以靠"早"救；**冲击型**（一帧内深穿）任何"早"都救不了——EPIC 自己在 `05 08` 的 tuck 上就输了峰值 $L$（2.08 vs 1.51）。**游戏里最常见的恰恰是冲击型**（快速甩动、裙摆被挤压），所以运行时仍然需要一条廉价兜底。
+
 ### "刚度"这个旋钮，调的到底是谁（2026-11-28 补）
 
 本页第一张表里"投影（PBD/XPBD）"那一行，此前只有一句"实时、稳定、旋钮直观"。现在两个旋钮的机制有了一手材料（[[Müller 2007 — Position Based Dynamics]] / [[Macklin 2016 — XPBD Position-Based Simulation of Compliant Constrained Dynamics]]），可以说得更狠一点：
@@ -171,13 +191,14 @@ Baraff-Witkin 1998 的 Table 1 是这条最干净的证据：换成隐式后步�
 1998  **Baraff-Witkin：隐式 + 直接约束 + modified-PCG** → 步长与刚度解耦（[[Baraff-Witkin — Large Steps in Cloth Simulation (1998)]]）
 2001  Meyer 等：各向异性应变能（"布"→"织物"）
 2002  **Müller 等：刚度扭曲（共转线性弹性）—— 每个顶点一个"最近旋转"，刚度矩阵只算一次**（[[Müller 2002 — Stable Real-Time Deformations]]）
-2002  Bridson 等：鲁棒碰撞处理（连续碰撞、无穿透）
+2002  **Bridson 等：连续时间内不让它发生**（路径级检测 + 容差 1e-6 m + 软排斥 + 冲击区；"软"是因为"硬"兜底）（[[Bridson 2002 — Robust Treatment of Collisions, Contact and Friction for Cloth Animation]]）
 2007  Müller 等 PBD：把"解线性系统"换成"投影约束"——实时侧的分岔口（[[Müller 2007 — Position Based Dynamics]]）
 2016  Macklin 等 XPBD：补上"刚度—步长"一致性，PBD 才有了物理意义上的刚度（[[Macklin 2016 — XPBD Position-Based Simulation of Compliant Constrained Dynamics]]）
 2010s Houdini Vellum / UE Chaos Cloth：PBD 系的工业化（迭代 + 子步 + 最大距离）
 2022  SNUG / NCS：自监督神经布料（无切向接触）
 2024  HOOD / ContourCraft：跨拓扑自监督 + 多层穿插（摩擦仍是训练常数）
 2026  **Truong 等：把摩擦搬到推理之后**（闭式库仑修正 + 体表行走 + 限应变传播）（[[2026-10-24-Truong — Explicit Frictional Contact Modeling in Neural Garment Simulation]]）
+2026  **EPIC：把"预防"搬进训练——只在交叉还浅的那一帧改**（$d=\min(p,q)$；不保证无交，只保证"不长大"）（[[2026-12-12-Wang — EPIC Early Prevention of Self-Intersection in Neural Cloth Simulation|Wang 2026]]）
 ```
 
 **读这条时间线的正确方式**：不要读成"越来越准"，要读成"**每一次都把某个不可调的东西变得可调，同时把另一个可调的东西变得不可调**"——
@@ -195,12 +216,13 @@ Baraff-Witkin 1998 的 Table 1 是这条最干净的证据：换成隐式后步�
 | **Müller 等, Stable Real-Time Deformations（刚度扭曲）** | **2002** | **本构层：把线性弹性搬到"去掉旋转"的坐标系里** | ✅ [[Müller 2002 — Stable Real-Time Deformations]] |
 | Provot, Deformation Constraints in a Mass-Spring Model | 1995 | "步后修正"这条路的源头 | 未入库（Baraff-Witkin 引用 [13]） |
 | **Baraff & Witkin, Large Steps in Cloth Simulation** | **1998** | **步长与刚度解耦；约束精确；成本搬家** | ✅ [[Baraff-Witkin — Large Steps in Cloth Simulation (1998)]] |
-| Bridson 等, Robust Treatment of Collisions | 2002 | 无穿透的碰撞处理 | 未入库 |
+| **Bridson 等, Robust Treatment of Collisions** | **2002** | **连续时间内不让它发生；"软"因为"硬"兜底** | ✅ [[Bridson 2002 — Robust Treatment of Collisions, Contact and Friction for Cloth Animation]] |
 | Müller 等, Position Based Dynamics | 2007 | 实时侧分岔口（投影取代解方程） | ✅ [[Müller 2007 — Position Based Dynamics]] |
 | Macklin 等, XPBD | 2016 | 刚度—步长一致性 + 约束力 | ✅ [[Macklin 2016 — XPBD Position-Based Simulation of Compliant Constrained Dynamics]] |
 | **Truong 等, Explicit Frictional Contact in Neural Garment Simulation** | **2026** | **摩擦搬到推理后：闭式库仑 + 可调 μ** | ✅ [[2026-10-24-Truong — Explicit Frictional Contact Modeling in Neural Garment Simulation]] |
+| **Wang 等, EPIC（自交的 onset 预防）** | **2026** | **只修"还浅"的交叉；不保证无交，只保证不长大** | ✅ [[2026-12-12-Wang — EPIC Early Prevention of Self-Intersection in Neural Cloth Simulation\|Wang 2026]] |
 
-> 库内现在是**四个节点**（1998 / 2007 / 2016 / 2026）：两端 + 中间两格。缺的是 **1995 Provot**（"步后修正"的源头）与 **2002 Bridson**（无穿透碰撞处理）——但**游戏里跑的那两个（2007 / 2016）已经有一手材料**，这是本页此前最大的欠账。
+> 库内现在是**六个节点**（1998 / 2002 / 2007 / 2016 / 2026×2）：两端 + 中间三格 + 前沿两格。**唯一还缺的历史节点是 1995 Provot**（"步后改位置"的源头）——它的替代品（Bridson 2002 的"改速度"）已有页，所以这条欠账现在只影响"时间线的完整度"，不影响可用性。
 
 ## Related Concepts
 
@@ -235,9 +257,9 @@ Baraff-Witkin 1998 的 Table 1 是这条最干净的证据：换成隐式后步�
 ## Learning Gap
 
 1. ~~**PBD/XPBD 的机制**~~ ✅ **2026-11-28 结清**：投影为什么能替代解方程（单约束一次 Newton 步 + 沿梯度推 ⇒ 动量守恒）、$\alpha$ 为什么与步长无关（$\tilde\alpha=\alpha/\Delta t^2$，量纲逼出来的）——见 [[Position Based Dynamics]]。**新留下的缺口**：$\alpha$ 与真实材料（N/m、Pa）的标定流程，库内零篇。
-2. **自碰撞的工程做法**：空间哈希 + 厚度 + 层级剔除；为什么自碰撞比布-体碰撞贵一个量级。（PBD 2006 只给了"空间哈希 + 厚度 $h$"这一句，没有预算数字。）
+2. ~~**自碰撞的工程做法**~~ ⚠️ **2026-12-12 半结清**：机制层有了（[[Self-Intersection]]：AABB 层级 vs 空间哈希两套结构、相邻过滤、厚度 $h$ 既是邻近半径也是容差余量、为什么"对数"比"检测"贵一个量级——$10^8$ 潜在对筛到 $10^4$）。**仍缺**：**预算数字**——格宽怎么定、候选对数与节点数的实际比例、GPU 吞吐。三项工程上最常被问的数，一个都没有。
 3. **拓扑变化的处理**（撕裂/破碎）：PBD 2007 给了一个极简做法——边长超阈值就过顶点切分、按分割面上/下分配三角形（4264 顶点 / 8262 三角形 / 47 fps）。**但没有"切完之后约束怎么重建、质量怎么重分配"的细节**，而那才是工程上真正难的部分。
-4. **1995 Provot / 2002 Bridson 未入库**：时间线两头各缺一格——"步后修正"的源头与"无穿透碰撞处理"的分水岭。
+4. **1995 Provot 未入库**（~~2002 Bridson~~ ✅ **2026-12-12 结清**）：**"无穿透碰撞处理的分水岭"这一格已补**（[[Bridson 2002 — Robust Treatment of Collisions, Contact and Friction for Cloth Animation]]——路径级检测 + 软排斥/"硬"兜底 + 冲击区 + 改速度不改位置）。**剩下"步后修正的源头"这一格**（Provot 1995 改位置、Provot 1997 impact zone 的原始形式）；不过 2002 那篇已经把两者的缺陷都写明了（改位置会诱发自交 / 角速度公式有错），**所以这条现在只影响时间线完整度，不影响可用性。**
 5. **"多少子步才够"没有标定曲线**（2026-11-29 新增）：[[Macklin 2019 — Small Steps in Physics Simulation]] 全是"同预算对比"，没有"给定误差目标反推 $n$"的流程。工程上仍然是"调到看起来不拉长为止"。
 6. **"反相怎么办"四格全空**（2026-12-01 新增）：[[Corotated Elasticity]] 现在能说清"$\alpha=0$ 时能量没有梯度"（$J<0$ 且 $s_2=s_3$），**但说不出工程上该怎么处理**——钳位 / 回退 / 换能量（Irving 2004 / Stomakhin 2012 / Smith 2018）三条路的代价，库内零篇一手对照。这也是"布料在某个姿态突然炸"最常见、最不会被归因到的一类。
 
@@ -254,4 +276,5 @@ Baraff-Witkin 1998 的 Table 1 是这条最干净的证据：换成隐式后步�
 - **2026-11-28 更新**：PBD 2007 与 XPBD 2016 入库，表里的"库外"占位全部替换为一手结论；新增「"刚度"这个旋钮，调的到底是谁」一节；Learning Gap 第 1 条结清。**仍未入库的历史节点**：1995 Provot / 2002 Bridson（只在时间线上占位，无具体数字）。
 - **2026-11-29 更新**：Small Steps 2019 入库——「刚度」表加第四行（子步）、判据补第二步（"继续加子步看它收不收敛"）、"成本会搬家"补 2019 反向搬家的实测。**本页与 [[Substepping]] 的分工**：本页讲布料这一个应用场，那页讲"时间与迭代之间怎么分配预算"这条可迁移的判据。
 - **2026-12-01 更新**：补上「本构那一格」——新建 [[Corotated Elasticity]]（2002 发明 / 2026 诊断两端各一篇），并在本页加一张"有本构层 vs 无本构层"的分岔表。**本页与那页的分工**：本页讲"布料这一个应用场怎么解"，那页讲"材料这一层怎么定义、它在哪里坏"。
+- **2026-12-12 更新**：结清建页起挂着的"2002 Bridson"欠账（[[Bridson 2002 — Robust Treatment of Collisions, Contact and Friction for Cloth Animation]]），并把"接触"那一格里的**自交**拆出独立概念页 [[Self-Intersection]]（含 EPIC 2026 的 onset 窗口）。**本页与那页的分工**：本页讲"布料这一个应用场怎么解"（本构 / 积分 / 接触三层），那页讲"薄壳穿模这一件事"（检测 / 度量 / 修复位置 / 验收）——**穿戴与蒙皮的自穿也在那页**，因为检测与度量是同一套。**本页新增的第 4 条归因**：穿透如果"指标看着很好但每帧都在穿"，是**度量账**（SENC 的 T-shirt：$L$ 很低、88.3% 的帧有交）。
 - **术语**：cloth（布）与 garment（服装）在文献里常混用；差别在于 garment 强调"穿在人身上 + 与身体接触"，所以摩擦/接触是它的核心问题，而 cloth 可以只是"一块布"。
