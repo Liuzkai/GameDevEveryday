@@ -95,7 +95,7 @@ $$d=\min(p,q)$$
 - [[Cloth Simulation]] — 自交是布料"接触"那一格里最难的一小块；本页假设你已知道布是"几乎不可伸长的强约束 + 碰撞约束"。
 - [[Contact Dynamics]] — 法向力怎么近似（精确 / 松弛 / 正则三档）；自交处理要在这个框架里选一格。
 - **碰撞检测基础**：AABB 层级、空间哈希、点-三角形与边-边测试、共面时刻的三次方程。
-- **拓扑基础**（做"深交叉"必需）：绕数（winding number）、内外判定、Genus。**这一层本库目前是空的**（见 Learning Gap）。
+- **拓扑基础**（做"深交叉"必需）：绕数（winding number）、内外判定、Genus。→ [[Generalized Winding Number]]（**2026-12-13 建页，本页 Learning Gap #1 结清**）。
 
 ## Historical Evolution
 
@@ -112,8 +112,8 @@ $$d=\min(p,q)$$
   ↓
 2003  Baraud / Witkin / Kass：Untangling cloth（静态去缠，全局形状能量）
 2008  Harmon 等：同时碰撞的鲁棒处理
-2013  Jacobson 等：广义绕数（**在开放网格上判内外，不必封闭边界**）
-2018  Barill 等：快速绕数（soups and clouds）
+2013  Jacobson 等：广义绕数（**在开放网格上判内外，不必封闭边界**）→ [[Generalized Winding Number]]
+2018  Barill 等：快速绕数（soups and clouds，$O(\log m)$，不依赖连通性）
 2020  Li 等：IPC（障碍势垒，"intersection- and inversion-free"从算法性质变成优化约束）
   ↓
 2022+ PBD 系工业化（Vellum / Chaos Cloth）：放弃路径级保证，换"子步 + 厚度 + 最大距离"
@@ -130,7 +130,7 @@ $$d=\min(p,q)$$
 - 2024 靠投票 / 体积去猜（弱）；
 - 2026 靠"还浅"临时保住它（有时效性）。
 
-**三种拿法，代价依次上升、可靠性依次下降。** 而绕数（2013/2018）是第四条路：**直接算拓扑，不用"曾经"或"还浅"**——它贵，但它是唯一与时间无关的判据。
+**三种拿法，代价依次上升、可靠性依次下降。** 而绕数（2013/2018）是第四条路：**直接算拓扑，不用"曾经"或"还浅"**——**精确那一路贵（离线秒级到分钟级），近似那一路便宜（$O(\log m)$）**，但两者都是唯一与时间无关的判据。见 [[Generalized Winding Number]]。
 
 ## Important Papers
 
@@ -142,7 +142,8 @@ $$d=\min(p,q)$$
 | Provot, Collision and Self-Collision Handling | 1997 | 三次方程 + 边-边 + impact zone（公式有错） | 未入库 |
 | **Bridson / Fedkiw / Anderson, Robust Treatment** | **2002** | **不让它发生：路径检测 + 软排斥 + 冲击区** | ✅ [[Bridson 2002 — Robust Treatment of Collisions, Contact and Friction for Cloth Animation]] |
 | Baraud / Witkin / Kass, Untangling Cloth | 2003 | 静态去缠（全局能量） | 未入库（EPIC 的 GIA 即出自此篇） |
-| Jacobson 等, Robust Inside-Outside Segmentation | 2013 | 广义绕数（拓扑判据） | 未入库 |
+| **Jacobson 等, Robust Inside-Outside Segmentation** | **2013** | **广义绕数（拓扑判据）：分开是 0、穿过是 2** | ✅ [[Jacobson 2013 — Robust Inside-Outside Segmentation using Generalized Winding Numbers]] |
+| **Barill 等, Fast Winding Numbers** | **2018** | 把绕数压到 $O(\log m)$，并推到点云 | ✅ [[Barill 2018 — Fast Winding Numbers for Soups and Clouds]] |
 | Li 等, IPC | 2020 | 障碍势垒，强保证 | 未入库 |
 | Liao / Wang / Komura, SENC | 2024 | 首个神经自交（罚体积，需 GIA） | 未入库（本库只有二手，经 EPIC 转述） |
 | Grigorev 等, ContourCraft | 2024 | 罚交线 + 排斥 | 未入库 |
@@ -188,17 +189,18 @@ $$d=\min(p,q)$$
 
 ## Learning Gap
 
-1. **拓扑判据（绕数）本库零篇**。这是本页最硬的一个洞：**"分开了"与"穿过去了"只能靠拓扑区分**，而绕数（Jacobson 2013 / Barill 2018）是这个判据的现有答案。EPIC 在 Limitations 里也是指向它。**要判断"某个自交修复方法能不能处理深交叉"，绕不开这一层。**
+1. ✅ **拓扑判据（绕数）—— 2026-12-13 已结清**，见 [[Generalized Winding Number]] + [[Jacobson 2013 — Robust Inside-Outside Segmentation using Generalized Winding Numbers|Jacobson 2013]] + [[Barill 2018 — Fast Winding Numbers for Soups and Clouds|Barill 2018]]。**结清的成果反过来改了本页的一条判断**：过去说"绕数贵、但它是唯一与时间无关的判据"，现在要补一句——**贵的是精确那一路（$O(m^{0.43})$，7 万顶点 153 s），近似那一路只要 $O(\log m)$ 且不依赖连通性**。所以"深交叉能不能判"已经不是一个成本问题，而是一个**朝向问题**：绕数完全建在 $\hat n$ 上，soup 的法线不可信。**残留缺口挪到第 6 条。**
 2. **GIA（Global Intersection Analysis）的实现细节零篇**：SENC 的整个体积罚建在它上面（找出相交区域的封闭边界），而本库只有 EPIC 的转述（"在 CPU 上、贵"）。
 3. **空间哈希的预算数字零篇**：格宽怎么定、候选对数与节点数的实际比例、GPU 上的吞吐。工程上最常被问的三个数，一个都没有。
 4. **"厚度 $h$ 与穿透深度的量纲关系"只有纸上推导**：两者都是长度，可直接比较，但"$h$ 该取布厚的几倍"没有实测曲线。
 5. **2013–2020 那段（Untangling / IPC）全空白**：本库的"保证"谱系从 2002 直接跳到 2026，中间"保证从算法性质变成优化约束"这一步没有一手材料。
+6. **（新，2026-12-13）朝向修复全空白**：绕数把"分开/穿过"判出来了，代价是它**假设法线可信**。而真实的 soup、扫描、布尔失败残留都做不到。库里 `orientation` 只有散落提及，**没有一页讲"怎么把一个 soup 的朝向修对"**（Borodin 2004 / Hoppe 1992 那一支）。**这是现在这条链上唯一的前置缺口。**
 
 ## Next Step
 
 - **最小实验（30 分钟）**：UE 里同一件披风，跑一段"角色快速转身 + 披风甩过肩"的动画，然后只改 `Self Collision Thickness` 三档（例如 0.5 / 2 / 5 mm），记录"露反面的帧数"。目标是把"厚度 = 检测的邻近半径 = 保证的余量"这条从文字变成手感。
 - **阅读顺序（按需）**：先 [[Bridson 2002 — Robust Treatment of Collisions, Contact and Friction for Cloth Animation|Bridson 2002]] 的 §6（检测）与 §7.2–7.5（响应 / 冲击区），约 6 页；再 [[2026-12-12-Wang — EPIC Early Prevention of Self-Intersection in Neural Cloth Simulation|EPIC 2026]] 的 §3.2（$d=\min(p,q)$ 那一段，1 页）与 Fig. 3——**后者 10 分钟就能读完，且它给出的判据比前者更硬。**
-- **补洞顺序**：绕数（Jacobson 2013）优先——它是本页唯一"必须有但没有"的前置。
+- **补洞顺序**：~~绕数~~ **✅ 2026-12-13 已补**（[[Generalized Winding Number]]）；下一个是**朝向修复**（Learning Gap 第 6 条）——它现在是这条链上唯一的前置。
 
 ## Notes
 
