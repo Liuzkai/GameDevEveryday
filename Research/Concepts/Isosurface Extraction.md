@@ -30,6 +30,33 @@ first_introduced: "1987（Lorensen & Cline, Marching Cubes）"
 
 [[Lorensen 1987 — Marching Cubes A High Resolution 3D Surface Construction Algorithm|Marching Cubes 1987]] 的历史贡献，正是**把这三件事拆开**（拓扑 = 14 模式表；位置 = 棱上线性插值；法线 = 体数据梯度）。而它四十年的所有问题，也全部来自这三个选择的组合后果。
 
+### 决定 ⓿：场从哪来（2026-12-14 补，本节把骨架往前推一格）
+
+上面三个决定有一个**共同前提**，而且这个前提从来没有被写出来：**场已经在你手上了。**
+
+现实中它几乎从不成立。而"场从哪来"这个决定的后果比另外三个加起来还重 —— 因为它决定**符号**，而符号决定零集是不是一张面：
+
+| 场的来源 | 谁负责给符号 | 失败形态 |
+|---|---|---|
+| 解析表达式（SDF 图元、CSG 树） | 表达式自己 | 无（但只对简单形状成立） |
+| 用户画的水平集 / 高度场 | 约定（上为外） | 无（但拓扑被"高度场"钉死） |
+| **点云 / 扫描重建** | **算法** | **内外反、壳体互翻、薄壁粘连** |
+| 体积融合（TSDF / KinectFusion / VDB） | 每帧的投影符号 | 遮挡区符号未知（未观测 = 未定义） |
+| 神经场（NeRF 密度 / NeuS SDF） | 网络输出 + 正则 | 符号在薄结构上漂移 |
+| 表示内生（[[2026-11-27-Or-El — MEMO A Mesh for Every Moment\|MEMO]] 的 vacancy field） | 表示本身 | 空腔的符号由"缺不缺"定义，是另一套语义 |
+
+[[Hoppe 1992 — Surface Reconstruction from Unorganized Points|Hoppe 1992]] 是第一次系统回答这一格，而且它的回答里有一条**至今没被超越的论证**：
+
+> *"Although the unsigned distance function $\lvert f\rvert$ would be easier to estimate, zero is not a regular value of $\lvert f\rvert$. Zero is, however, a regular value of $f$…"*
+
+**翻译成工程语言**：无符号距离在曲面附近是 V 形，$\nabla\lvert f\rvert$ 在面上不存在 ⇒ 隐函数定理不成立 ⇒ **"零集是流形"没有依据**；数值上更直白 —— $\lvert f\rvert=\varepsilon$ 的等值面是**两层壳贴在一起**，$\varepsilon\to0$ 时你提取到的不是一张面，是两张面重合。
+
+> **所以：一个量"够准"和它"能定义一个流形"，是两件不相干的事。差的那一点不是精度，是横截性。**
+>
+> **这条判据反过来也解释了一件事**：为什么绕数路线（[[Generalized Winding Number]]）不关心这件事 —— 它不在面上采样，它在点上**积分**。**"穿零"是能被 contour 的原因，"跳变"是不需要 contour 的原因。两条路线对"面上发生什么"的要求正好相反，因为下游要的东西正好相反。**
+
+而符号从哪来，是**另一个问题**（见 [[Normal Orientation]]）：每个点的切平面只定到 $\pm\hat n$，全局一致等价于 MAX-CUT（NP-hard），实用解法是"建图 + 平行性权 + MST 顺序传播"。
+
 ### 决定 ③ 的第五个答案：密度来自"表示本身"（2026-11-27 补）
 
 上表 ③ 一栏列的四个答案（均匀 / 曲率 / lfs / 误差驱动）有一个共同前提：**场是给定的，采样点要另外去挑**。[[2026-11-27-Or-El — MEMO A Mesh for Every Moment|MEMO 2026]] 打破了这个前提——
@@ -99,8 +126,10 @@ $$\text{MC：三角形数}\;\propto\;\text{表面积}\qquad\text{vs}\qquad\text{
 1977  Fuchs           最优轮廓拼接（仍是"先有轮廓"）
 ───────────── 1987 断层 ─────────────
 1987  Lorensen/Cline  Marching Cubes：8 顶点状态 → 256 例 → 14 模式 + 棱上插值
+1992  Hoppe           【场侧】有符号距离 ← 定向切平面；"零是 f 的正则值"立住合法性
 1995  Chernyaev       MC33：14 → 33 例，消歧
 2002  Ju et al.       Dual Contouring：顶点可离开棱（QEF），保尖锐特征
+2006  Kazhdan          【场侧】Poisson：局部拼 → 全局解 ∇·(∇χ)=∇·V
 2018+ 可微等值面      Deep MC / MeshSDF / FlexiCubes：把提取嵌进优化回路
 2021  Chen & Zhang    Neural Marching Cubes：把模板学出来
 2022  Chen et al.     Neural Dual Contouring
@@ -124,6 +153,7 @@ $$\text{MC：三角形数}\;\propto\;\text{表面积}\qquad\text{vs}\qquad\text{
 | 论文 | 年 | 在本页的位置 |
 |---|---|---|
 | [[Lorensen 1987 — Marching Cubes A High Resolution 3D Surface Construction Algorithm\|Marching Cubes]] | 1987 | **定义者**。三个决定的原始拆分；"三角形 ∝ 表面积"这句原话是此后四十年的靶子 |
+| [[Hoppe 1992 — Surface Reconstruction from Unorganized Points\|Hoppe 1992]] | 1992 | **决定 ⓿ 的定义者**。场不是天生的，是"定向切平面 + 符号距离"拼出来的；顺带给出"零必须是 $f$ 的正则值"这条合法性论证，以及"只访问零集穿过的格"这个提取端优化 |
 | [[2026-11-17-Ohrhallinger — FOMOS Feature-Oriented Meshing of SDFs\|FOMOS]] | 2026 | **第三代**。把密度换成 1/lfs²，复杂度从 $O(n^3)$ 降到输出敏感；水密 / 2-流形 / 同胚 |
 | [[2026-11-17-Della Pietra — TetraCoder Adaptive Tetrahedral Encoding for Neural Fields\|TetraCoder]] | 2026 | **第四代**。重心插值 ⇒ 场分片仿射 ⇒ 等值面变线性方程 |
 | [[2026-11-27-Or-El — MEMO A Mesh for Every Moment\|MEMO]] | 2026 | **不是新提取器，是把③搬到了表示层**。pivots 在哪，场就采在哪；空腔本身变成"vacancy field"被提取填上。**代价：没有输出敏感的自由（要粗只能减少 pivots）** |
@@ -190,3 +220,4 @@ $$\text{MC：三角形数}\;\propto\;\text{表面积}\qquad\text{vs}\qquad\text{
 - 与 [[Mesh Simplification]] 的分工：那一页讲"给定网格怎么减"，本页讲"给定场怎么生成"。两者共享"自由度分配"的语言，但方向相反。
 - **2026-11-27 补记（MEMO 入页）**：这一页此前所有的"密度"讨论都默认**场是一个网格**（体素 / 八叉树 / NanoVDB）。[[2026-11-27-Or-El — MEMO A Mesh for Every Moment|MEMO]] 的输入是**一堆带轨迹的 pivots**，场只在 pivots 张成的四面体里存在——**这使"场在哪"本身变成了表示的选择，而不是提取的前提**。它同时暴露了本页一个从未写下过的假设：**等值面提取一直假定"采样点与表示元素是两个东西"，而这条假设一旦不成立，"密度"这个决定就消失了。**
 - **它给出的不是更好的提取器，是"提取可以更频繁"**：MEMO 每帧出一个网格（无时间一致性，这是它明写的限制），而 TSDF / Poisson 那条路需要融合窗口 ⇒ 表面在窗口内没有定义。**"什么时候能提取"是表示层的性质，不是提取算法的性质**——这一条本页此前完全没有。
+- **2026-12-14 补记（决定 ⓿ 入页）**：本页的骨架一直是"三个决定"，而三个决定**共享一个没写出来的前提：场已在手上**。补齐这一格的原因是它决定**符号**，而符号决定零集是不是流形 —— 这一条 1992 年只用两句话说完，却是整个隐式重建领域的合法性来源。**同时记一条本页容易读反的地方**：SDF 在面上**连续穿零**（最该判断处最不可信，12-13 记），而**"穿零"正是它能被 contour 的原因**；绕数在面上**跳 $\pm1$**，而跳变正是不需要 contour 的原因。**"面上发生什么"与"下游怎么用"一一对应，不是巧合。**
