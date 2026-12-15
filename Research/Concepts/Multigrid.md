@@ -169,6 +169,7 @@ $$
 
 ## Important Papers
 
+- [[Kazhdan 2006 — Poisson Surface Reconstruction|Kazhdan 2006]] —— **几何侧样本**：八叉树节点函数 + 受限空间 CG + 块 Gauss–Seidel，把 $\Delta\chi=\nabla\cdot\vec V$ 解到 2.15 亿样本 / 5.2 GB。**「多重网格用于几何」在本库的第一手**（见 Game Applications 第 5 条）。
 - [[2026-11-24-Lyu — ParaBMG A Parallel Block Multigrid Framework for Large-Scale Evolving Sparse Systems on Unstructured Meshes|ParaBMG 2026]] —— 本页的当代样本：块划分既是粗化产物又是平滑器单位；40,987 个演化系统；$\alpha$ 扫描给出"什么时候乘法赢"的实测边界。
 - [[Shewchuk 1994 — An Introduction to the Conjugate Gradient Method Without the Agonizing Pain|Shewchuk 1994]] —— 不是多重网格文献，但它给出"$\kappa$ 决定的 $\sqrt\kappa$ 台阶"，**这是理解多重网格为什么还要再降一级的坐标系**。
 - ⚠️ **未入库（本页最大缺口）**：
@@ -201,7 +202,7 @@ $$
 2. **自动蒙皮权重**（QHW）：网格一密，PDE 求解就卡死；MG 把它变成可交互。
 3. **网格编辑 / DCC**：拖点即解，交互性 = 解一次的时间。
 4. **参数化 / UV**：边界一动就重解，同理。
-5. **体素 / SDF 处理**：Poisson 重建类问题（[[Isosurface Extraction]] 的上游）也是同一族方程。
+5. **体素 / SDF 处理**：Poisson 重建类问题（[[Isosurface Extraction]] 的上游）也是同一族方程。**2026-12-15 补**：[[Kazhdan 2006 — Poisson Surface Reconstruction|Kazhdan 2006]] 给出了本库最完整的一次「多重网格用于几何」实践 —— 八叉树节点函数空间、受限空间共轭梯度、块 Gauss–Seidel 控内存；**注意它不是教科书式「V-cycle」：原文只说是「类多重网格（similar to [GKS02]）」，在深度 $d$ 的受限空间用 CG 求解再投影回全空间更新残差 —— 这是「多重网格 + Krylov」的混合，不是标准的粗网格校正理论。**
 
 **反例**：如果系统只有几千个未知数、且一帧只解一次，**层级构造的固定开销会吃掉全部收益**。$O(n)$ 的优势只在 $n$ 大、且要解很多次时显形。
 

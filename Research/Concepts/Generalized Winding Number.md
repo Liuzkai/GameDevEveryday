@@ -158,6 +158,8 @@ $$w(p)=\frac{1}{4\pi}\sum_{f}\Omega_f(p)$$
 - [[Mesh Parameterization|均值坐标]] —— 最近的"错误答案"：同一个投影积分，缺跳变 ⇒ 只能插值不能判定。
 - [[Skinning]] —— 蒙皮权重的体素化（Maya）用它。
 - [[Normal Orientation]] ★ 2026-12-14 —— **本页唯一的硬前置**。而且两页的关系是"要求不对等"的：SDF 只需相对一致，本页需绝对朝外（阈值 $0.5$ 不具翻面对称性）。
+- [[Kazhdan 2006 — Poisson Surface Reconstruction|Kazhdan 2006]] ★ 2026-12-15 —— **同一「隐式场 + 等值面」路线的对照**：Poisson 用椭圆方程解指示函数、等值面取均值（整体符号是规范，阈值翻面对称）；本页用体积分算绕数、阈值 $0.5$（翻面不对称，要绝对朝外）。**两条路线对「朝向的要求」为什么不同，在这里可以看到根。**
+- [[Surface Reconstruction]] ★ 2026-12-15 —— 两条路线（Poisson / 绕数 / SDF / 神经）的共同主题页。
 
 ## Technologies
 
@@ -211,3 +213,7 @@ $$w(p)=\frac{1}{4\pi}\sum_{f}\Omega_f(p)$$
 - **最小实验（1 小时）**：拿一件有多层服装的角色，导出**不做任何修补**的壳，跑一次绕数体素化（$64^3$ 就够），数三件事：① $w<0$ 的体素占比（朝向错的比例）② $0.2<w<0.8$ 的体积占比（缺口有多大）③ $w>1.5$ 的体积占比（重叠有多厚）。**这三个数就是这件资产"离实体有多远"的报价单**，比任何"网格质量"指标都直接。
 - **阅读顺序**：先 [[Jacobson 2013 — Robust Inside-Outside Segmentation using Generalized Winding Numbers|2013]] §4（定义与调和，3 页）→ §5.1（图割，1 页）；再 [[Barill 2018 — Fast Winding Numbers for Soups and Clouds|2018]] §3.2（树与判据，2 页）。**跳过 2013 的 §6 实验与两篇的应用章节。**
 - **补洞顺序**：~~先补 **1（朝向修复）**——它是绕数在脏资产上能不能用的唯一前置~~ **✅ 2026-12-14 已结清（[[Normal Orientation]]）**；再补 2（自测对照，**下一个"有资产 + 有半小时"的日子**）。
+
+## Notes
+
+- **2026-12-15 补记**：[[Kazhdan 2006 — Poisson Surface Reconstruction|Kazhdan 2006]] 入库，本页在 Related Concepts 加了一条与 Poisson 的定向对照（翻面对称性）；**同时新建 [[Surface Reconstruction]]（第 95 个概念）** 作为「场 + 等值面」路线的主题页 —— 本页在那一页的「场的方程决定一切」表里是「体积分 / 阈值 0.5 / 绝对朝外」一行。

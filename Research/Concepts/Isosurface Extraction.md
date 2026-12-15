@@ -57,6 +57,8 @@ first_introduced: "1987（Lorensen & Cline, Marching Cubes）"
 
 而符号从哪来，是**另一个问题**（见 [[Normal Orientation]]）：每个点的切平面只定到 $\pm\hat n$，全局一致等价于 MAX-CUT（NP-hard），实用解法是"建图 + 平行性权 + MST 顺序传播"。
 
+**2026-12-15 补：点云这一格的第二个节点是 [[Kazhdan 2006 — Poisson Surface Reconstruction|Poisson 2006]]。** 它把「场怎么来」从「逐点拼」换成「全局解」：指示函数 $\chi$ 的梯度 = 被平滑的表面法线场 ⇒ 对梯度算子求逆 ⇒ $\Delta\tilde\chi=\nabla\cdot\vec V$。三件事因此变了：① **场不再是拼出来的**（无局部块、无混合权重、无面外点），全局解天然抗噪、天然水密；② **符号被等值面均值吸收**（整体翻号是规范，面不变；局部不一致仍致命，见 [[Normal Orientation]]）；③ **水密是同一性质的另一面** —— 佛像两脚之间没有样本就被连起来（VRIP 用视线 space carving 反而能分开）。**「决定 ⓿」在这里第一次变成「一个方程」而不是「一种拼法」。**
+
 ### 决定 ③ 的第五个答案：密度来自"表示本身"（2026-11-27 补）
 
 上表 ③ 一栏列的四个答案（均匀 / 曲率 / lfs / 误差驱动）有一个共同前提：**场是给定的，采样点要另外去挑**。[[2026-11-27-Or-El — MEMO A Mesh for Every Moment|MEMO 2026]] 打破了这个前提——
@@ -154,6 +156,7 @@ $$\text{MC：三角形数}\;\propto\;\text{表面积}\qquad\text{vs}\qquad\text{
 |---|---|---|
 | [[Lorensen 1987 — Marching Cubes A High Resolution 3D Surface Construction Algorithm\|Marching Cubes]] | 1987 | **定义者**。三个决定的原始拆分；"三角形 ∝ 表面积"这句原话是此后四十年的靶子 |
 | [[Hoppe 1992 — Surface Reconstruction from Unorganized Points\|Hoppe 1992]] | 1992 | **决定 ⓿ 的定义者**。场不是天生的，是"定向切平面 + 符号距离"拼出来的；顺带给出"零必须是 $f$ 的正则值"这条合法性论证，以及"只访问零集穿过的格"这个提取端优化 |
+| [[Kazhdan 2006 — Poisson Surface Reconstruction\|Kazhdan 2006]] | 2006 | **决定 ⓿ 的第二个节点（解方程版）**。指示函数的梯度 = 被平滑的法线场 ⇒ 泊松方程；八叉树 + 多重网格把全局解做到亿级样本；等值面取样本均值 γ ⇒ 尺度与整体符号无关 |
 | [[2026-11-17-Ohrhallinger — FOMOS Feature-Oriented Meshing of SDFs\|FOMOS]] | 2026 | **第三代**。把密度换成 1/lfs²，复杂度从 $O(n^3)$ 降到输出敏感；水密 / 2-流形 / 同胚 |
 | [[2026-11-17-Della Pietra — TetraCoder Adaptive Tetrahedral Encoding for Neural Fields\|TetraCoder]] | 2026 | **第四代**。重心插值 ⇒ 场分片仿射 ⇒ 等值面变线性方程 |
 | [[2026-11-27-Or-El — MEMO A Mesh for Every Moment\|MEMO]] | 2026 | **不是新提取器，是把③搬到了表示层**。pivots 在哪，场就采在哪；空腔本身变成"vacancy field"被提取填上。**代价：没有输出敏感的自由（要粗只能减少 pivots）** |
@@ -162,6 +165,8 @@ $$\text{MC：三角形数}\;\propto\;\text{表面积}\qquad\text{vs}\qquad\text{
 
 ## Related Concepts
 
+- [[Surface Reconstruction]] ★ 2026-12-15 —— **本页「决定 ⓿」的另一半**：那一页讲「场从样本怎么来」（四步拆分、两条大路、Poisson / 绕数 / SDF 的失败模式），本页讲「给定场怎么取面」。
+- [[Normal Orientation]] —— 决定 ⓿ 的前置：场要有符号，符号要朝向。
 - [[Sparse Volumetric Representation]]：等值面提取的**输入端**形态（TSDF / NanoVDB / 稀疏块）。稀疏化直接决定"能提取多大的东西"。
 - [[Mesh Simplification]]：**同一枚硬币的另一面**——简化是"事后删自由度"，网格化是"事前分配自由度"。两者的评价指标不同（简化看误差-面数曲线，网格化看三角形质量与拓扑）。
 - [[Level of Detail]]：等值面提取的 $\varepsilon$ 是一条天然的 LOD 链（特征相对的分辨率旋钮）。
@@ -221,3 +226,4 @@ $$\text{MC：三角形数}\;\propto\;\text{表面积}\qquad\text{vs}\qquad\text{
 - **2026-11-27 补记（MEMO 入页）**：这一页此前所有的"密度"讨论都默认**场是一个网格**（体素 / 八叉树 / NanoVDB）。[[2026-11-27-Or-El — MEMO A Mesh for Every Moment|MEMO]] 的输入是**一堆带轨迹的 pivots**，场只在 pivots 张成的四面体里存在——**这使"场在哪"本身变成了表示的选择，而不是提取的前提**。它同时暴露了本页一个从未写下过的假设：**等值面提取一直假定"采样点与表示元素是两个东西"，而这条假设一旦不成立，"密度"这个决定就消失了。**
 - **它给出的不是更好的提取器，是"提取可以更频繁"**：MEMO 每帧出一个网格（无时间一致性，这是它明写的限制），而 TSDF / Poisson 那条路需要融合窗口 ⇒ 表面在窗口内没有定义。**"什么时候能提取"是表示层的性质，不是提取算法的性质**——这一条本页此前完全没有。
 - **2026-12-14 补记（决定 ⓿ 入页）**：本页的骨架一直是"三个决定"，而三个决定**共享一个没写出来的前提：场已在手上**。补齐这一格的原因是它决定**符号**，而符号决定零集是不是流形 —— 这一条 1992 年只用两句话说完，却是整个隐式重建领域的合法性来源。**同时记一条本页容易读反的地方**：SDF 在面上**连续穿零**（最该判断处最不可信，12-13 记），而**"穿零"正是它能被 contour 的原因**；绕数在面上**跳 $\pm1$**，而跳变正是不需要 contour 的原因。**"面上发生什么"与"下游怎么用"一一对应，不是巧合。**
+- **2026-12-15 补记（Poisson 入页）**：决定 ⓿ 的「点云 / 扫描重建」这一格此前只有 [[Hoppe 1992 — Surface Reconstruction from Unorganized Points|Hoppe 1992]] 的「逐点拼切平面」；[[Kazhdan 2006 — Poisson Surface Reconstruction|Kazhdan 2006]] 入库后补上「**全局解方程**」这一格 —— **同一个决定（场从哪来）第一次不是一种拼法，而是一个偏微分方程**。同时新建 [[Surface Reconstruction]]（第 95 个概念）作为「场从哪来」的主题页；本页的「三个决定 + 决定 ⓿」骨架不变。

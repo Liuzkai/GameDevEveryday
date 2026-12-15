@@ -72,7 +72,7 @@ status: unread
         ⇒ 问题没消失，只是从"估计器"搬到了"监督信号"
 ```
 
-**这里有一个容易被读反的地方。** 今天回头看，1992 这一篇最"过时"的是它的拟合方式（逐点切平面 + 最近邻投影），最"不过时"的是它的问题定义。**Poisson 2006 换掉了 $f$ 的构造，绕数 2013 换掉了积分核，神经隐式换掉了参数化 —— 没有一家换掉"先定朝向、再定符号、再取零集"这个骨架。** 骨架能活下来，是因为它只有一个承重点：**符号**。
+**这里有一个容易被读反的地方。** 今天回头看，1992 这一篇最"过时"的是它的拟合方式（逐点切平面 + 最近邻投影），最"不过时"的是它的问题定义。**[[Kazhdan 2006 — Poisson Surface Reconstruction|Poisson 2006]] 换掉了 $f$ 的构造，绕数 2013 换掉了积分核，神经隐式换掉了参数化 —— 没有一家换掉"先定朝向、再定符号、再取零集"这个骨架。** 骨架能活下来，是因为它只有一个承重点：**符号**。
 
 ## Previous Work
 
@@ -296,7 +296,7 @@ $$i=\arg\min_i\lVert p-o_i\rVert,\quad z=o_i-((p-o_i)\cdot\hat n_i)\,\hat n_i,\q
 
 ### Followed By
 
-- **Kazhdan 2006（Poisson）** —— 本库外。它换掉了③④，保留了"要朝向"这个前提，并且把"局部"从 $k$ 近邻放大到全局。
+- [[Kazhdan 2006 — Poisson Surface Reconstruction|Kazhdan 2006（Poisson）]] —— **本库**（2026-12-15 入库）。它换掉了③④，保留了"要朝向"这个前提，并且把"局部"从 $k$ 近邻放大到全局。**整体朝向翻号是规范（等值面均值，面不变），局部不一致仍直接污染散度场。**
 - [[Barill 2018 — Fast Winding Numbers for Soups and Clouds|Barill 2018]] —— 顺带把绕数的定义推到了**点云**（面积加权偶极子和），而那正是本文的输入形态。**两条线在"点云"这个输入上汇合了，只是要的东西不同（一只要符号，一只要求值）。**
 - **神经隐式（NeuS / 2DGS / SuGaR）** —— 本库外。朝向从"算出来"变成"学出来"。
 
@@ -339,3 +339,4 @@ $$i=\arg\min_i\lVert p-o_i\rVert,\quad z=o_i-((p-o_i)\cdot\hat n_i)\,\hat n_i,\q
 - **术语**：$\rho$ = 采样密度（任何半径 $\rho$ 的球内含样本），$\delta$ = 噪声界（$\lVert e_i\rVert\le\delta$）。**$\rho+\delta$ 是本文唯一的"洞/边界"判据**，而且它同时承担了"哪些区域没有数据"与"哪些区域是边界"两个语义 —— 这个合并是后面很多"洞被填掉"事故的来源。
 - **一处刻意的克制**：本文的 $f$ 是**分段线性的**（每个 Voronoi 区域用一个切平面），原文自己说零集"contains discontinuities"，但因为接下来要在格点上离散采样，**不连续不影响结果**。**这是"表示可以不连续，只要提取器只采样"的最早一次明确表态** —— 与 2026 年 TetraCoder（让场分片仿射好让提取变解析）是同一个思路的两端。
 - **一处未追的线索**：原文 §6 提出可以把算法推广到任意维的余维 1 流形（"curves in the plane or volumes in four-dimensional space"）。**本库没有任何一页处理"高维等值面"**，如果以后撞上 4D 神经场（动态 3D 的时空等值面）可以回来接。
+- **2026-12-15 补记（本页最大的一笔账结清）**：[[Kazhdan 2006 — Poisson Surface Reconstruction|Kazhdan 2006（Poisson）]] 入库，本页 Followed By 里「Kazhdan 2006（Poisson）—— 本库外」的账随之结清（已改为链接，正文散落的「Poisson 2006」提及也加了链）。**它是这篇骨架的第一个真正的继承者**：换掉场 $f$ 的构造（逐点切平面 → 全局解 $\Delta\chi=\nabla\cdot\vec V$），保留「先定向、再取零集」；并且第一次把「整体朝向只是规范、局部一致才是硬约束」这件事写进了一个工业级实现里。新建 [[Surface Reconstruction]]（第 95 个概念）把 [[Kazhdan 2006 — Poisson Surface Reconstruction|Kazhdan 2006]] 与 [[2026-12-15-Shi — Green Reciprocity for Globally Consistent Normal Orientation|Shi 2026]] 挂在一起。

@@ -1,0 +1,229 @@
+---
+type: concept
+user_level: Normal
+aliases: ["Surface Reconstruction", "曲面重建", "表面重建", "点云重建", "泊松重建", "Poisson Reconstruction"]
+prerequisites: ["Isosurface Extraction", "Normal Orientation", "Hoppe 1992 — Surface Reconstruction from Unorganized Points"]
+first_introduced: "1992（Hoppe et al.，非组织点云的有符号距离重建）"
+---
+
+# Surface Reconstruction
+
+> **注意别混**：这里的「重建」是 **geometry processing 意义上的点云 → 曲面**，不是 multiview stereo / 神经渲染意义上的「从图像重建 3D 场景」（后者在本库属于 [[Radiance Fields]] / [[Gaussian Splatting]] 那一侧）。两者共享「从样本恢复未知」的姿态，但输入、输出场与评价完全不是一套。本页只管前者。
+
+## Definition
+
+**给定曲面上（或附近）的一组离散样本 —— 无序点、带法线的定向点、或扫描深度图 —— 恢复一张逼近原曲面的曲面表示**（通常是三角网格，或一个能取出等值面的隐式场）。
+
+它是**病态反问题**（ill-posed）：有限个点对应无穷多条曲面。要让解唯一，必须先加**先验** —— 法线朝向、平滑度、场满足的方程、或采样密度假设。**每一种加先验的方式，就是一条重建路线。**
+
+三个容易混的近义词，用一句话分开：
+
+| 词 | 输入 | 输出 | 承载页 |
+|---|---|---|---|
+| **Surface Reconstruction（本页）** | 点云 / 定向点 / 扫描 | 曲面（拓扑未知，从数据推） | 本页 |
+| **Isosurface Extraction / Meshing** | 一个**已知**的场或区域边界 | 该场的等值面网格 | [[Isosurface Extraction]] |
+| **Remeshing（[[Mesh Simplification]] 的邻居）** | 已有网格 | 同一个面的更好分布（顶点重排/减面/细分） | [[Mesh Simplification]] |
+
+## Core Principle
+
+### 一、四个子问题：⓿ 朝向 → ① 场 → ② 解 → ③ 提取
+
+任何重建方法都可以拆成这四步。**把四步混在一起谈，是这一领域最常见的误读**：
+
+| 步骤 | 问题 | 承载页 |
+|---|---|---|
+| **⓿ 朝向** | 每个法线的**符号**（朝内还是朝外） | [[Normal Orientation]] |
+| **① 表示** | 曲面用什么表示：组合网格 / 隐式场 / 网络 | 本页 |
+| **② 解** | 场怎么从样本得到：逐点拼 / 全局解方程 / 拟合 | 本页（[[Isosurface Extraction]] 的「决定 ⓿」讲场从哪来） |
+| **③ 提取** | 等值面怎么变成网格 | [[Isosurface Extraction]] |
+
+**本页管 ① 与 ②** —— 也就是「曲面用什么表示、那个表示怎么从样本里解出来」。⓿ 与 ③ 各有专页。
+
+### 二、两条大路：组合（插值） vs 隐式（逼近）
+
+四十年里所有方法最后都落在两条路之一，或它们的杂交上：
+
+| | **组合 / 插值路线** | **隐式 / 逼近路线** |
+|---|---|---|
+| 代表 | Delaunay / alpha shape / Cocone / Power Crust / VRIP | Hoppe 1992（SDF）、[[Kazhdan 2006 — Poisson Surface Reconstruction\|Poisson 2006]]（指示函数）、[[Generalized Winding Number\|GWN 2013]]、神经隐式 |
+| 输出 | 三角网格，**顶点 = 样本** | 一个场 + 等值面，**顶点 ≠ 样本** |
+| 噪声 | 噪声直接长在面上（需后处理平滑） | 解本身光滑（天然抗噪） |
+| 洞 / 缺失 | 需要显式修补 | 隐式「填空」（水密） |
+| 锐边 | **保留**（插值） | 趋向平滑（需额外特征项） |
+| 理论保证 | **有**（采样条件下同胚：Cocone，本库外） | **少**（多为经验；Shi 2026 只有连续理论） |
+
+> **判据：插值还是逼近，等价于「你把噪声当信号还是当误差」。** 扫描数据噪声大时插值法出来的面「本身带噪」（Bunny 对比里 Power Crust / Robust Cocone 就是这样）；噪声小时插值法反而保留了锐边 —— 没有哪条路是「更先进」。
+
+**本库这条线的主干是隐式路线**：1992 Hoppe（SDF）→ 2006 Poisson（指示函数）→ 2013 GWN（绕数）→ 2020s 神经隐式（网络）→ 2026 Shi（连续理论）。**「场」这个表示从头到尾没变，变的是「场满足什么方程」。**
+
+### 三、场的方程决定一切
+
+| 场 | 由什么方程 / 定义给出 | 等值 / 阈值 | 朝向要求 | 典型失败形态 |
+|---|---|---|---|---|
+| 有符号距离（Hoppe 1992） | 到最近切平面的带符号距离（分段线性、局部） | $f=0$ | 相对一致 | 薄壁粘连、单连通假设 |
+| **指示函数（Poisson 2006）** | $\Delta\tilde\chi=\nabla\cdot\vec V$（全局椭圆方程） | $\tilde\chi=\gamma$（样本均值） | **整体是规范、局部要一致** | **不该连的连起来**（佛像两脚）、过平滑 |
+| 广义绕数（GWN 2013） | 对曲面做投影积分（体积分） | $w>0.5$ | **绝对朝外** | 阈值 0.5，要求最强 |
+| 神经隐式（NeRF / NeuS，本库外） | MLP + eikonal 正则 / 可微渲染损失 | $\sigma$ 或 $S=0$ | 由监督/损失间接定 | floater、薄结构符号漂移 |
+
+**为什么这条表比「方法年表」有用**：它一眼看出每个方法「对朝向有多严」「对噪声怎么抗」「会在哪里坏」。**方程决定失败模式**：
+
+- Poisson 是**椭圆全局方程** ⇒ 水密是必然而非选项 ⇒ 它「多补」的东西（两脚之间的空隙）是方程的推论，不是 bug；
+- GWN 是**积分** ⇒ 不需要采样条件、面可以开放/自交 ⇒ 但它要绝对朝外，朝向错一个面片就致命；
+- 神经隐式是**优化拟合** ⇒ 没有方程可证，失败面在优化与数据覆盖。
+
+### 四、水密是全局解的必然，也是它的代价
+
+Poisson 的目标（§4.3 的 $\Delta\tilde\chi=\nabla\cdot\vec V$）是**一次性考虑所有样本**。于是：
+
+- **好处**：洞被调和填充、噪声被投影，几十万点的 Bunny 一次得到水密网格（[[Kazhdan 2006 — Poisson Surface Reconstruction|Kazhdan 2006]] 的 Table 2：263 s / 310 MB / 911,390 三角形）。
+- **代价**：**不该填的地方也填**。Happy Buddha 两脚之间没有样本 ⇒ Poisson 把两脚连在一起；而 VRIP 用**视线**（扫描仪的几何先验）做 space carving，反而能分开（[[Kazhdan 2006 — Poisson Surface Reconstruction|Kazhdan 2006]] 的 Fig. 6）。**「水密」对碰撞体/布尔/加工是资产，对分离部件/孔隙/布料是 bug** —— 这是**语义**问题，不是几何问题。
+
+> **判据：没有「哪种重建最好」，只有「你愿意把哪种信息交给算法、愿意丢哪种信息」。** Poisson 丢掉了视线与置信度（采集模态）；VRIP 保住了它们，却把距离函数的增长方向绑在视线上 ⇒ 锐折处出现「lipping」。
+
+### 五、整体朝向是规范，局部一致性是硬约束
+
+这是本库 12-14 建 [[Normal Orientation]] 时立下的判据，在 Poisson 上看得最清楚：
+
+- 法线整体翻转 ⇒ $\vec V\to-\vec V$ ⇒ $\tilde\chi\to-\tilde\chi$ ⇒ $\gamma\to-\gamma$ ⇒ **等值面不变**。所以「整体向内还是向外」是一个**规范（gauge）**，不影响重建出的面。
+- 但**局部**翻转不是缩放：它改变 $\vec V$ 的方向分布，散度把它当真实信号 ⇒ 面变形。**「哪边是外」可以随便选，「每一点哪边是外不能打架」必须做对。**
+
+### 六、「有保证」和「好用」没有在同一篇里出现过
+
+| 年代 | 方法 | 保证 | 好用 |
+|---|---|---|---|
+| 1992 | Hoppe SDF | 作者自陈 *"unable to give guarantees"* | 定义了骨架 |
+| 1998 | Cocone（本库外） | **有**（$\varepsilon$-sample 条件下同胚） | 插值、怕噪声、要采样条件 |
+| 2006 | Poisson | **无**（纯经验） | 工业标准入口 |
+| 2026 | Shi 2026 | 连续世界唯一 + $L+3$ 探针 + 条件 Lipschitz | **零离散化、零实验** |
+
+**这不是巧合，是分工**：有保证的那一支被采样条件绑得太紧；好用的那一支不追求保证。**中间那一段（离散化的连续理论）是本库 12-15 注意到的空白** —— Shi 2026 明写 *"Discretization and numerical solution are deliberately left to future work"*，且明说离散系统不保证继承这些性质。
+
+## Prerequisites
+
+- **法线估计**：$k$ 近邻 + PCA 最小特征向量。**噪声下方向不稳，直接传到 ⓿。**
+- **隐函数与等值面**（[[Isosurface Extraction]]）：$\{f=0\}$ 是曲面、SDF 的 $\lvert\nabla f\rvert=1$、Marching Cubes 的机制。
+- **散度定理 / 拉普拉斯方程**（读 Poisson 才需要）：$\nabla\cdot(\chi*\tilde F)=\int \tilde F\vec N$、$\Delta\chi=\nabla\cdot\vec V$、最小二乘的欧拉–拉格朗日方程。
+- **稀疏线性系统与多重网格**（[[Multigrid]]）：八叉树节点函数、共轭梯度、块 Gauss–Seidel。
+- **采样条件 / $\varepsilon$-sample**（读 Cocone 才需要）：本库这一支是空的（见 Learning Gap #3）。
+
+## Historical Evolution
+
+```text
+1992 ★ Hoppe（本库）：无序点 → PCA 切平面 → MST 定向 → 有符号距离 → MC 零集
+        · 唯一理论支点：零是 f 的正则值（隐函数定理保证流形）
+        · 假设：单连通、可估噪声界；作者：unable to give guarantees
+1996  Curless–Levoy VRIP（本库外）：深度图 → 体积网格；用视线做 space carving
+1998  Amenta–Bern Cocone（本库外）：采样条件下第一次"给出保证"（组合路线）
+2001  Power Crust（本库外）：Voronoi / 中轴；Amenta–Choi–Kolluri
+2001  Carr FastRBF（本库外）：全局 RBF；稠密病态 → 快速多极
+2003  Ohtake MPU（本库外）：八叉树 + 局部隐式 + 单位分解混合
+2005  Kazhdan FFT（本库外）：指示函数 + Stokes → Fourier 系数（r³ 网格）
+  ↓
+2006 ★ Kazhdan–Bolitho–Hoppe Poisson（本库）：全局解 Δχ = ∇·V
+        · 八叉树局部支撑基 + 多重网格 CG + 块 Gauss–Seidel
+        · 等值面均值 γ ⇒ 尺度与整体符号无关
+        · 密度 KDE + 宽度自适应；深度 11 David 头 2.15 亿样本 1.9 h / 5.2 GB
+  ↓
+2013  Kazhdan–Hoppe Screened Poisson（本库外，记名）：把样本约束加回来
+2013  Jacobson GWN（本库）：绕数场；阈值 0.5 要求【绝对朝外】
+2018  Barill 快速绕数（本库）：树近似 O(log m)，定义推到点云
+2020s 神经隐式 / 3DGS 重建（本库外）：场 = 网络；优化代替解方程
+  ↓
+2026  G3R（Wu–Xiao–Chen，SIGGRAPH 2026；本库外，记名）：Green 第三恒等式
+2026 ★ Shi（本库）：Green 互易 + Gauss 恒等式 ⇒ 连续适定性理论（L+3 探针）
+        · 但：离散化未做；开曲面 / 自交 / 非流形在定理之外
+```
+
+**这条线没变的那一句**：**曲面是一个场的等值面。** 1987 Marching Cubes 给提取器，1992 给场，2006 给场的方程，2013 换核，2020s 换参数化，2026 回头问「连续世界里这个场被什么信息唯一决定」—— **没有一家换掉「先有场、再取等值面」。**
+
+## Important Papers
+
+| 论文 | 年 | 在本页的位置 |
+|---|---|---|
+| [[Hoppe 1992 — Surface Reconstruction from Unorganized Points\|Hoppe 1992]] | 1992 | **定义者。** 第一次把「无序点 → 曲面」写成「先定朝向、再取零集」的骨架；「零是 $f$ 的正则值」是隐式重建的合法性来源 |
+| [[Kazhdan 2006 — Poisson Surface Reconstruction\|Kazhdan 2006]] | 2006 | **枢纽。** 指示函数的梯度 = 被平滑的法线场 → 泊松方程；八叉树 + 多重网格把全局解做到亿级样本；工业工具链的默认入口 |
+| [[Jacobson 2013 — Robust Inside-Outside Segmentation using Generalized Winding Numbers\|Jacobson 2013]] | 2013 | **绕数路线。** 不靠等值面而靠体积分；开放 / 非流形 / 自交全接；要求绝对朝外 |
+| [[Barill 2018 — Fast Winding Numbers for Soups and Clouds\|Barill 2018]] | 2018 | **把绕数推到点云。** 面积加权偶极子和 + 树近似 $O(\log m)$ |
+| [[2026-12-15-Shi — Green Reciprocity for Globally Consistent Normal Orientation\|Shi 2026]] | 2026 | **理论侧。** 连续世界：Green 互易 + Gauss 恒等式 ⇒ 唯一解 = 外法线；$L+3$ 探针；条件 Lipschitz；**无离散化** |
+| Amenta–Bern Cocone（SGP 1998） | 1998 | **唯一的「保证」来源**（组合 / 插值路线，采样条件）。⚠️ 本库无原文，记名 |
+| Curless–Levoy VRIP（SIGGRAPH 1996） | 1996 | **采集模态路线。** 深度图融合 + 视线 space carving；Poisson 的对照面。⚠️ 本库无原文，记名 |
+| Kazhdan–Hoppe Screened Poisson（TOG 2013） | 2013 | Poisson 的工业版：加回样本值约束。⚠️ 本库无原文，记名 |
+
+## Related Concepts
+
+- [[Normal Orientation]] —— 重建的**第 0 步**。朝向是二元标记问题（NP-hard），Poisson 的整体朝向是规范、局部不一致致命。
+- [[Isosurface Extraction]] —— 重建的**最后一步**；它的「决定 ⓿：场从哪来」正是本页的 ①。
+- [[Generalized Winding Number]] —— 另一条隐式路线（绕数场）。与 Poisson 的对照：阈值翻面不对称。
+- [[Multigrid]] —— Poisson 2006 的数值机器（八叉树 + 受限空间 CG + 块 Gauss–Seidel）。
+- [[Sparse Volumetric Representation]] —— 场的存储形态（稀疏体积 / VDB / 八叉树），重建的输出往这里进。
+- [[Walk on Spheres]] —— 解泊松方程的 Monte Carlo 路线，与多重网格的确定性路线相对。
+- [[Self-Intersection]] —— 重建的输入（扫描）常有自交/重叠；Shi 2026 的定理明确排除自交。
+- [[Mesh Simplification]] —— 重建的下游：减面 / 重拓扑；两条线共享「自由度分配」的语言。
+- [[Level of Detail]] —— 八叉树深度 $D$ 是一条天然的 LOD 链（Table 1 的 ×4 律就是预算表）。
+- [[Radiance Fields]] / [[Gaussian Splatting]] —— **另一种「重建」**：从多视图图像重建辐射场/高斯；与本页的几何重建在「输入输出」上分道。
+
+## Technologies
+
+- **PoissonRecon**（Kazhdan 维护的 C++ 参考实现，GitHub `mkazhdan/PoissonRecon`）—— 本页「场方程」路线的参考实现。
+- **CGAL** `poisson_surface_reconstruction_3`；**MeshLab** 的 Screened Poisson 滤镜；**CloudCompare** 的 PoissonRecon 插件；**Open3D** 的 `create_from_point_cloud_poisson` —— 开源工具链里的常见入口（默认多为 2013 Screened 变体）。
+- **摄影测量 / 深度图融合**（Meshroom / RealityCapture / Metashape）—— 走 TSDF / 深度图融合一系，与松弛泊松并列而非同源；**采集模态（视线、置信度）在这一支里保留**。
+- **VRIP**（Curless–Levoy 一系，较老的扫描软件）—— 扫描仪原生管线。
+- **神经隐式重建**（instant-ngp / NeuS / 2DGS / SuGaR 一系）—— 研究态，未产品化。
+- **libigl** `winding_number` / `igl::copyleft::cgal`（绕数分割）—— GWN 一族入口。
+
+## Game Applications
+
+| 用途 | 为什么是重建问题 |
+|---|---|
+| **实景扫描 / 摄影测量道具入库** | 点云或深度图 → 水密网格；Poisson 一处解决噪声、洞、非均匀 |
+| **角色头部 / 服装 / 高精度道具扫描** | 高密度扫描（David 头 2.15 亿样本）→ 网格再减面/重拓扑 |
+| **碰撞体 / 物理代理** | 水密是碰撞的前提；用较低八叉树深度得到低面数代理 |
+| **体素化 / 破坏 / SDF 上游** | 指示函数本身就是可体素化的场 |
+| **扫描资产 QA** | 洞、粘连（不该连的连了）、薄壳厚度 —— **都是「水密」的副作用** |
+
+**成本形态**：离线一次、用很久。**不是运行时算法。**
+
+**一个工程上的取舍**：**要分离的部件必须在重建前分开跑或事后切**（佛像两脚、手指粘连、枝叶成片）—— 因为 Poisson 看不见「视线」。
+
+## Personal Knowledge
+
+`Normal`。
+
+**Easy 入口**：点云、法线、Marching Cubes、深度图、扫描仪 —— 做资产的人天天碰。
+
+**Normal 的核心是三条**：
+1. **四步拆分**：⓿ 朝向 → ① 表示 → ② 解 → ③ 提取；**本页管 ① ②**，其余两步各有专页。
+2. **两条大路**：组合/插值（有保证、怕噪声、保锐边）vs 隐式/逼近（抗噪、水密、平滑）；**「插值 vs 逼近」= 「噪声当信号还是误差」**。
+3. **场的方程决定失败模式**：Poisson 的水密 ⇒ 粘连；GWN 的阈值 0.5 ⇒ 绝对朝向；神经场 ⇒ floater。**换方程就是换失败模式，不是换「更好」。**
+
+**Hard**：
+- **采样条件与拓扑保证**（$\varepsilon$-sample、Cocone 的「同胚」证明）—— 本库空白；
+- **Poisson 的数值分析**：八叉树节点函数空间的性质、$L$ 的零空间与条件数、块 Gauss–Seidel 的收敛（原文只给类多重网格的启发式）；
+- **Shi 2026 的层势五条事实与条件 Lipschitz**（那是另一个页面的 Hard，见 [[2026-12-15-Shi — Green Reciprocity for Globally Consistent Normal Orientation|Shi 2026]]）。
+
+## Learning Gap
+
+1. **「保证」这一支在本库完全空白**：Cocone（Amenta–Bern 1998）、$\varepsilon$-sample、拓扑保证 —— **这是重建领域唯一「有定理」的一支**。没它，本页的「保证 vs 好用」那张表（见 §六）只有二手转述。
+2. **Screened Poisson 2013 没有一页**：工业工具链默认跑的是它，而本库只有 2006 原版。**「screening 项长什么样、为什么解决低采样过平滑」无一手。**
+3. **VRIP / 采集模态没有一页**：line-of-sight、confidence、space carving —— 只有 Poisson 论文 §5.2 与 Fig. 6 的转述。**「水密 vs 分离」的取舍缺一手。**
+4. **神经隐式重建（NeuS / 2DGS / SuGaR）无承载页**：本库有 [[Radiance Fields]] / [[Gaussian Splatting]]，但「从神经场里取 mesh」这条线没有页。
+5. **G3R（Wu–Xiao–Chen，SIGGRAPH 2026）本库外**：只在 Shi 2026 §8 被提到（Green 第三恒等式）；「Green 三条恒等式分别对应什么重建方法」缺一手。
+6. **没有一次同资产的横向实测**：同一点云跑 Hoppe / Poisson / GWN / 神经，比水密率、粘连、细节、时间 —— 本库所有对比数字都来自论文自己的表（Table 2）。
+7. **Shi 2026 的 $L+3$ 探针离散化未做**（原文 future work）。
+
+## Next Step
+
+1. **半小时实测（最便宜）**：拿一件扫描件或合成点云（两个分离球 + 一个厚壁壳），跑 Open3D `create_from_point_cloud_poisson` 的 depth 7 / 8 / 9，记录**时间 / 面数 / 是否把两个球连起来**。对照 [[Kazhdan 2006 — Poisson Surface Reconstruction|Kazhdan 2006]] Table 1 的 ×4 律 —— **这是把本页的「水密代价」与「深度预算」变成自己数字的最短路径。**
+2. **补 Gap #2/#3（各约 40 分钟）**：先读 Kazhdan–Hoppe 2013（Screened Poisson）的摘要 + §2 + §4；再读 Curless–Levoy 1996 的 §3（VRIP 的距离场与 space carving）。**两篇都是 TOG / SIGGRAPH 经典，作者主页应有 PDF。**
+3. **（可选，1 小时）用 20 行 numpy 在 2D 复现 Poisson 重建**：$\vec V$ → 散度 → 解 $\Delta\chi=\nabla\cdot\vec V$（FFT）→ 等值线；与 [[Multigrid]] 的 Next Step 第 3 条（二维 V-cycle）是同一个实验的两半。
+4. **待办（>1 小时）**：读 Cocone 1998 的 §3 采样条件与定理陈述（不必读证明），把 Gap #1 补成一手。
+
+## Notes
+
+- **建页依据（2026-12-15）**：`grep -ril "surface reconstruction"`（Research 内）命中 **12 个文件**（含今天新建的两篇论文与 Index），中文 `曲面重建|表面重建|泊松重建` 命中 **12 个文件**，`point cloud|点云` 命中 **69 个文件**，而 `ls Concepts/ | grep -i "surface reconstruction"` **为空** —— **库里到处在说「重建」，却没有一页承载它。**
+- **本页是第 95 个概念页**（2026-12-14 建 [[Normal Orientation]] 为第 94 个）。两天连着建两页不是巧合：12-14 问「哪边是外」，12-15 的 Shi 2026 与 Kazhdan 2006 都链到 `[[Surface Reconstruction]]`（红链）—— **红链逼出了主题页。**
+- **与 [[Hoppe 1992 — Surface Reconstruction from Unorganized Points|Hoppe 1992]] 的分工**：那一页讲 **1992 这一个答案**（为什么必须有符号、图传播怎么选、边界怎么来）；本页讲**整个领域的地图**（四步拆分、两条大路、方程决定失败模式、保证停在哪）。
+- **与 [[Isosurface Extraction]] 的分工**：那一页讲「给定场怎么取出面」；本页讲「场从样本怎么来」（它的「决定 ⓿」是本页 ① 的一节）。
+- **命名**：`Surface Reconstruction` 与 arXiv `cs.GR` 的用词一致；aliases 收了「曲面重建 / 表面重建 / 点云重建 / 泊松重建」。**「泊松重建」只是其中一条路线，不应作为主名** —— 主名用中性的 `Surface Reconstruction`。
+- **一句话总结这条线**：**「有保证」和「好用」从未在同一篇里出现过** —— 1998 Cocone 有保证难用，2006 Poisson 好用无保证，2026 Shi 有理论无离散。**中间那一步（把连续理论离散化并且证明它继承性质）还是空的。**
+- **未建页的邻居（记名）**：VRIP（Curless–Levoy 1996）、Cocone（Amenta–Bern 1998）、Power Crust（ACK01）、FastRBF（Carr 2001）、MPU（Ohtake 2003）、Screened Poisson（Kazhdan–Hoppe 2013）、G3R（Wu–Xiao–Chen 2026）、神经隐式（NeuS / 2DGS / SuGaR）。
