@@ -289,7 +289,7 @@ $$(\partial_t-\mathcal L^*)(h_T)_+=-\delta(h_T)\,\nabla h_T^{\mathsf T}D\nabla h
 
 ### Extends
 
-- **Sawhney et al. 2023《Walk on Stars》（库外）** —— 星形域 + Neumann；本文把"星"改成**相空间的星**，并给出三条动理学证书。
+- **[[Sawhney 2023 — Walk on Stars A Grid-Free Monte Carlo Method for PDEs with Neumann Boundary Conditions|Sawhney et al. 2023《Walk on Stars》]]** —— 星形域 + Neumann；本文把"星"改成**相空间的星**，并给出三条动理学证书。
 - **[[2026-09-15-Grid-Free Monte Carlo for Time-Dependent Diffusion|Zhou et al. 2026]]** —— 把时间预算编进游走；本文把"时间"升级成"时空等值面"。
 - **Bao et al. 2026（Walk on Heat Stars）** —— 抛物等值面；本文的等值面是**相空间椭球**，方向不再均匀。
 

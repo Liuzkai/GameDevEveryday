@@ -229,7 +229,7 @@ Hessian 也有闭式，但**要求源项的梯度已知**（否则 $\nabla^2G$ �
 ### Followed By
 
 - **Sawhney et al. 2022** —— 变系数（步长按系数调）。
-- **Sawhney et al. 2023《Walk on Stars》** —— Neumann 边界（星形域）。
+- **[[Sawhney 2023 — Walk on Stars A Grid-Free Monte Carlo Method for PDEs with Neumann Boundary Conditions|Sawhney et al. 2023《Walk on Stars》]]** —— Neumann 边界（星形域；2026-12-16 入库）。
 - **Miller et al. 2023 / Bakbouk & Peers 2023 / Zhou 2025** —— 三类缓存。
 - **Miller et al. 2024《Walkin' Robin》** —— Robin 边界。
 - **Sugimoto et al. 2023** —— Walk on Boundary（曲面 PDE）。

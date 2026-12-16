@@ -116,7 +116,7 @@ $$\Theta_T(t)=\log\frac{\det\Sigma_T}{\det\Sigma_t}+2\operatorname{Tr}(A)(t-T),\
 |---|---|---|
 | Muller 1956（库外） | 起点 | 球面截断 + $\varepsilon$ 壳 |
 | [[Sawhney 2020 — Monte Carlo Geometry Processing A Grid-Free Approach to PDE-Based Methods on Volumetric Domains\|Sawhney & Crane 2020]] | 定量化 | "减一个调和常数"；$\varepsilon$ 是唯一偏差；$O(\log\frac1\varepsilon)$ |
-| Sawhney et al. 2023《Walk on Stars》（库外） | 穿边界 | 星形域 + 正性证书 $n\cdot(z-x)\ge0$ |
+| [[Sawhney 2023 — Walk on Stars A Grid-Free Monte Carlo Method for PDEs with Neumann Boundary Conditions\|Sawhney et al. 2023《Walk on Stars》]] | 穿边界 | 星形域 + 正性证书 $n\cdot(z-x)\ge0$ |
 | Miller et al. 2024《Walkin' Robin》（库外） | 第三类边界 | $k_N-\alpha G\ge0$ |
 | [[2026-09-15-Grid-Free Monte Carlo for Time-Dependent Diffusion\|Zhou et al. 2026]] | 时间维 | 时间预算 + exit time 采样 |
 | Bao et al. 2026（库外） | 抛物等值面 | heat star |

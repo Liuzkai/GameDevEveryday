@@ -109,21 +109,35 @@ $$K_B(p,z)=\frac{1}{|\partial B|}\cdot\frac{R^2-\|p-c\|^2}{R\,\|p-z\|^3}\quad(\t
         MsFEM 基函数 = 首达概率 ⇒ Schur 补 = 次随机转移矩阵
 2026  ★★ Liao & Li《WoGLS / WoGSt》—— **换算子**：位置被速度拖着走（动理学扩散），
         等值面从球变成相空间椭球；截断项必须解伴随 ODE（见 [[Kernel Truncation]]）
+2026  ★ Liao & Li《Constellations of Clusters》—— **改联合分布**：同一球里的查询用最大耦合让出口相同
+        ⇒ 共享后续；簇内是 [[Maximal Coupling]]，簇外是 CRN 长边 + 在飞调度
 ```
 
-> WoMM 见 [[2026-10-30-Liao — Walk on Multiscale Media Compiling Editable and Composable Transport Medium Prefabs|Walk on Multiscale Media]]（2026-11-01 入库）；WoGLS 见 [[2026-12-08-Liao — Beyond Spheres and Stars Unified Gaussian Level-Set Walks for Higher-Order Kinetic Diffusion|Beyond Spheres and Stars]]（2026-12-08 入库）。
+> WoMM 见 [[2026-10-30-Liao — Walk on Multiscale Media Compiling Editable and Composable Transport Medium Prefabs|Walk on Multiscale Media]]（2026-11-01 入库）；WoGLS 见 [[2026-12-08-Liao — Beyond Spheres and Stars Unified Gaussian Level-Set Walks for Higher-Order Kinetic Diffusion|Beyond Spheres and Stars]]（2026-12-08 入库）；**WoSt 见 [[Sawhney 2023 — Walk on Stars A Grid-Free Monte Carlo Method for PDEs with Neumann Boundary Conditions|Walk on Stars]]（2026-12-16 入库）；耦合见 [[2026-12-16-Liao — Constellations of Clusters Coupling Random Walks for Multi-Query Monte Carlo PDE Solvers|Constellations of Clusters]]（2026-12-16 入库）**。
 
-**两条演化轴，值得分开记**：
+**四条演化轴，值得分开记**：
 
 ```text
 轴一：能解什么      Laplace → 变系数 → Neumann（WoSt）→ 时间依赖（热方程）→ 可微 → 动理学（相空间）
 轴二：怎么变便宜    纯采样 → 缓存值（2023）→ 缓存展开（2025）→ 缓存轨迹图（2026）→ 缓存介质（2026）
 轴三：几何查询      最近点 → 最近点 → 射线求交 → 时间预算 → 三次曲线求交（2026）
+轴四：几条游走      独立采样 → 邻居重加权（2026）→ CRN 长边 → 最大耦合共享后续（2026）
 ```
 
 **轴三（2026-12-08 补）是这三年才显形的一条**：每一步的边界形状变了，找它所需的查询就升一阶——**最近点（2020）→ 射线（2023）→ 三次曲线（2026）**。**算法的通用性与查询的阶数是同一件事的两个说法。**
 
 **轴二的方向极其清楚：粒度一路上移（值 → 函数 → 邻域 → 图 → 被查询的对象本身）。而每一次上移都在做同一个交易——用"构建成本前置"换"后续查询变便宜"。**
+
+**轴四（2026-12-16 补）是唯一「不动一条游走、只动它们之间关系」的轴**：
+
+| 阶段 | 对联合分布的态度 | 代表 |
+|---|---|---|
+| **独立采样**（1956–2025） | 联合分布 = 边际的乘积（「各走各的」） | WoS / WoSt / 所有缓存工作 |
+| **邻居重加权**（2026） | 一条游走的返回**重加权**给邻居 | Czekanski et al.《Talking to Neighbors》；WoP |
+| **CRN 长边**（2026） | 远处查询共享同一串方向（相关但不合并） | [[2026-12-16-Liao — Constellations of Clusters Coupling Random Walks for Multi-Query Monte Carlo PDE Solvers\|Constellations of Clusters]] |
+| **最大耦合**（2026） | 让几条游走**出口相同 → 共享后续**（合并成一条） | 同上；概念见 [[Maximal Coupling]] |
+
+**判据**：$\mathrm{Var}[X-Y]=\mathrm{Var}[X]+\mathrm{Var}[Y]-2\mathrm{Cov}(X,Y)$ —— 「独立」只是联合分布里最省事的一个；把 $\mathrm{Cov}$ 做大是梯度域重建唯一在意的事。**代价是调度**：在飞耦合每档省 25% BVH 调用，但原始 Gear 上还不够付调度费（最细分 1.17×，time–MSE 1.05×）。
 
 ### 轴三：存什么 —— 答案、证据、算子
 
@@ -149,7 +163,8 @@ $$K_B(p,z)=\frac{1}{|\partial B|}\cdot\frac{R^2-\|p-c\|^2}{R\,\|p-z\|^3}\quad(\t
 | [[2026-10-30-Liao — Walk on Multiscale Media Compiling Editable and Composable Transport Medium Prefabs\|WoMM]] | 轴二/轴三：存介质 | **异质介质 → 带端口预制件**；MsFEM 基函数 = 首达概率 ⇒ **Schur 补 = 次随机转移矩阵**；在线 22.4–28.2×，编辑面积 <5% 时局部更新快 25.9–42.9× |
 | [[Sawhney 2020 — Monte Carlo Geometry Processing A Grid-Free Approach to PDE-Based Methods on Volumetric Domains\|Sawhney & Crane 2020]] | 轴一：奠基 | 把这套方法带进几何处理，建立"无网格 MC 几何处理"这个方向；**$\varepsilon$ 是唯一偏差、代价 $O(\log\frac1\varepsilon)$**（2026-12-08 入库） |
 | [[2026-12-08-Liao — Beyond Spheres and Stars Unified Gaussian Level-Set Walks for Higher-Order Kinetic Diffusion\|Liao & Li 2026《WoGLS/WoGSt》]] | 轴一：换算子 | 动理学扩散（相空间）；等值面 = 椭球；**截断项解伴随 ODE**；$\chi^2$ 时钟 + 各向异性方向；三条散射边界证书 |
-| Sawhney et al. 2023《Walk on Stars》（库外） | 轴一：边界条件 | Neumann 边界（星形域） |
+| [[Sawhney 2023 — Walk on Stars A Grid-Free Monte Carlo Method for PDEs with Neumann Boundary Conditions\|Sawhney et al. 2023《Walk on Stars》]] | 轴一：边界条件 | **星形域 ⇒ Neumann 边界**；BIE 统一三种 $(A,C)$（BEM / WoS / WoSt）；一步一次射线求交 + SNCH；$r_{\min}$ 与 $d_{\mathrm{silhouette}}$（2026-12-16 入库） |
+| [[2026-12-16-Liao — Constellations of Clusters Coupling Random Walks for Multi-Query Monte Carlo PDE Solvers\|Liao & Li 2026《Constellations of Clusters》]] | 轴四：联合分布 | **多路最大耦合**共享出口与后续；紧凑簇方差界（Prop 3.2，与 $s$ 无关）；CRN 长边 + 在飞调度；GD 重建 + A-最优分配（2026-12-16 入库） |
 | Qi et al. 2022（库外） | 轴一：方向 | 双向形式（反向 Green 输运） |
 | Miller et al. 2023 / Bakbouk 2023 / Zhou 2025（库外） | 轴二：前身 | 三类缓存（边界值 / 体积均值 / 局部展开） |
 
@@ -162,6 +177,8 @@ $$K_B(p,z)=\frac{1}{|\partial B|}\cdot\frac{R^2-\|p-c\|^2}{R\,\|p-z\|^3}\quad(\t
 - [[Neural Physics Simulation]] — **对照路线**：学一个解算子代替采样。**WoS 的优势是"任意几何、任意精度、无需训练"，劣势是"每点独立、无摊销"——而学习路线的优劣正好相反**；
 - [[Differentiable Rendering]] — 同一件事在 PDE 侧的对应：**Differential Walk on Spheres**（2025）让几何/边界可微。
 - [[Kernel Truncation]]（★ 2026-12-08 新建）—— **本页的"为什么合法"**：截断项必须落在伴随算子的零空间里。**2020 年"减一个调和常数"是 Laplace 的特权；2026 年换算子之后要解一个 ODE。**
+- [[Maximal Coupling]]（★ 2026-12-16 新建）—— **轴四的工具**：边际不动、联合自由；几条游走出口相同时共享后续，差分的共享后缀精确抵消（[[2026-12-16-Liao — Constellations of Clusters Coupling Random Walks for Multi-Query Monte Carlo PDE Solvers|Coupling]]）。
+- [[Sawhney 2023 — Walk on Stars A Grid-Free Monte Carlo Method for PDEs with Neumann Boundary Conditions|Walk on Stars]] — **轴一的第二站**：把「球」换成「星形域」，Neumann 边界第一次可以「不反射、不分支」地走完（2026-12-16 入库）。
 
 ## Technologies
 
@@ -209,3 +226,4 @@ $$K_B(p,z)=\frac{1}{|\partial B|}\cdot\frac{R^2-\|p-c\|^2}{R\,\|p-z\|^3}\quad(\t
 - **一个常见误解**：WoS 只能解 Laplace。**不对**——加源项就是 Poisson（球内多采几个点算 Green 函数加权），变系数、Neumann、时间依赖都有对应扩展，代价是每一步更贵；
 - **这条线在 2026 年的状态**：从"能不能解"转向"能不能交互"。**判据已经从"精度"变成了"改一次输入要多久"**——这正是今天那篇论文的位置。
 - **2026-12-08 补一句更根本的**：**"球"不是几何对象，是热核的等值面。** Laplace 算子的各向同性让等值面恰好是球，于是"球面均匀采样"免费；换成动理学算子（位置被速度拖着走），等值面变成相空间椭球，**同一句话就变成"$\chi^2$ 时钟 × 各向异性方向"**。**本页讲的是"怎么走"，[[Kernel Truncation]] 讲的是"为什么这一步合法"——两页要一起读。**
+- **2026-12-16 补（两篇同一天入库）**：**WoSt（2023）补齐了轴一的第二格**（Neumann：星形域 + 一次射线求交 + SNCH）；**Liao 2026 开了轴四**（联合分布：最大耦合共享后续）。两条都在「一步的边界是几何面」这个框架里 —— **WoSt 只是换 `(A,C)`，耦合只是换联合律**。**判据再一次是：换什么最便宜？**

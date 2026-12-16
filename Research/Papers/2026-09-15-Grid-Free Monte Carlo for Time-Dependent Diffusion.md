@@ -106,7 +106,7 @@ Walk-on-Stars（混合边界，Sawhney et al. 2023）
 ### Based On
 
 - Walk on Spheres（Sawhney & Crane 2020）
-- Walk on Stars（Sawhney, Miller 等 2023）
+- [[Sawhney 2023 — Walk on Stars A Grid-Free Monte Carlo Method for PDEs with Neumann Boundary Conditions|Walk on Stars]]（Sawhney, Miller 等 2023）
 - 热核理论 / Feynman–Kac 公式（扩散过程与 PDE 的概率表示）
 
 ### Contrasts
