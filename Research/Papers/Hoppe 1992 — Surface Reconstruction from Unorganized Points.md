@@ -298,6 +298,7 @@ $$i=\arg\min_i\lVert p-o_i\rVert,\quad z=o_i-((p-o_i)\cdot\hat n_i)\,\hat n_i,\q
 
 - [[Kazhdan 2006 — Poisson Surface Reconstruction|Kazhdan 2006（Poisson）]] —— **本库**（2026-12-15 入库）。它换掉了③④，保留了"要朝向"这个前提，并且把"局部"从 $k$ 近邻放大到全局。**整体朝向翻号是规范（等值面均值，面不变），局部不一致仍直接污染散度场。**
 - [[Barill 2018 — Fast Winding Numbers for Soups and Clouds|Barill 2018]] —— 顺带把绕数的定义推到了**点云**（面积加权偶极子和），而那正是本文的输入形态。**两条线在"点云"这个输入上汇合了，只是要的东西不同（一只要符号，一只要求值）。**
+- [[Hou 2022 — Iterative Poisson Surface Reconstruction (iPSR) for Unoriented Points|Hou 2022（iPSR）]] —— 2022：**把符号的来历从「图」换成「解」** —— 不再用 MST 传播一致，而是每轮从重建等值面的向内法线（面积加权平均，奇偶层多数票）把符号读回来。**本文是「图上的传播」，iPSR 是「解上的读」。**
 - **神经隐式（NeuS / 2DGS / SuGaR）** —— 本库外。朝向从"算出来"变成"学出来"。
 
 ## Personal Knowledge State

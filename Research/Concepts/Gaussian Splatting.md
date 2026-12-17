@@ -247,6 +247,18 @@ RDT（Restricted Delaunay Triangulation）建完连接就不能再动，于是"�
 
 **两个可搬走的数字**：① T2-Splat 把面数从 7.3 M 降到 **2.7 M**（-63%）而 PSNR **+0.71 dB**、帧率 **126 → 236 FPS**——**"面少了质量反而高"只在"面本来不是瓶颈"时成立，这就是过度细分的定义**；② HIBS 的**矩匹配合并在 CityWalk 上值 −2.27 dB**（去掉它），比它所有在线机制加起来大一个量级——**LOD 层级怎么建是主项，在线怎么 spawn 是次项。**
 
+### 几何质量线：从高斯场里提面，法线的符号怎么办（2026-12-17 补，随 PNFSurf 入库）
+
+3DGS 的「几何」长期是弱项：光栅化只约束颜色与深度，不强约束面在哪。这条线上「从高斯提网格」的做法（SuGaR / 2DGS / PGSR / AmbiSuR 一系）本质都是**加几何正则**（平面约束、深度法线一致）。**但它们都绕不过一个前提：高斯协方差的最小特征向量只给一条「轴」，没有符号** —— 同 [[Normal Orientation]] 里那个老问题。
+
+[[2026-12-17-Zou — PNFSurf Gaussian Surface Reconstruction Guided by Projective Normal Fields|Zou 2026（PNFSurf）]] 把新出现的 [[Projective Normal Field]]（PNF，Kong 等）搬进 3DGS：
+
+- **表示**：每个高斯一个软张量 $P_i\in\mathcal C=\{X\succeq0,\operatorname{tr}X=1\}$（秩一投影子 $n_en_e^\top$ 的凸包）；谱间隙 $c_i=\lambda_{i1}-\lambda_{i2}$ 当置信度。**翻号不变** ⇒ 不用猜符号。
+- **三块证据**：可见性/外观门控图（kNN + 四道硬门 + 六因子权，随训练刷新）、局部锚（$\eta_iQ_i^G+(1-\eta_i)A_i^{PCA}$）、渲染项 $E_{img}=\frac12\sum_p\omega_p\|T_p(\mathbf P)-D_p\|_F^2$（$T_p=\sum_ib_{pi}R_mP_iR_m^\top$ 线性，$D_p$ 来自当前渲染深度法线）。
+- **反向拧高斯**：四个损失 $L_{axis}$（高斯自己的轴要对齐 $u_1$）、$L_{tan}$、$L_{sv}$（同视图深度法线一致）、$L_{cv}$（跨视图一致）；总 $L=L_{base}+\lambda_aL_{axis}+\lambda_tL_{tan}+\lambda_sL_{sv}+\lambda_cL_{cv}$。
+- **数字**：接在 PGSR / AmbiSuR 上（15k 步开启），DTU CD PGSR **0.52→0.45** / AmbiSuR 0.46→0.44；Replica 8.51→4.95；ScanNet++ 6.04→3.75；MuSHRoom 11.30→5.91（NC 仍 < AmbiSuR）。**时间从 0.5–0.7 h 涨到 1.7–1.9 h（约 3×）**；Mip-NeRF 360 上 PSNR 只与基线持平或略降（**几何换外观的净零**）。
+- **一句判据**：**「无符号轴 + 凸松弛」这条路第一次在 3DGS 里走通** —— 但它只保证「固定证据的子问题」强凸唯一，交替整体无收敛保证（作者明写）。
+
 ## 动态线：时间维上的参数化（2026-11-27 开线）
 
 本页此前四条线（排序 / 训练成本 / 压缩 / 网格化）**全部把场景当成静止的**。动态 GS 一直存在，但它的账没人按"参数化"这个角度算过——[[2026-11-27-Or-El — MEMO A Mesh for Every Moment|MEMO 2026]] 第一次把它算清。

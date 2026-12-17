@@ -141,6 +141,14 @@ $p$ 与 $q$ 是全局最近的一对点，而它们的法线**恰好最不可比
 2020s 神经隐式：朝向由网络输出 + eikonal 正则间接约束
         · 问题没消失：从"估计器"搬到"监督信号"
   ↓
+2022  iPSR（本库）：不要先验朝向 —— 每轮用等值面的【向内法线】面积加权平均回灌
+        · 从重建结果里「读」符号（奇偶层多数票：射线穿过等值面奇数次）
+        · 随机初始化也能 5–30 轮收敛；但无收敛证明、只出水密、不保锐边
+  ↓
+2026  PNF / PNFSurf（本库）：不要符号 —— 轴张量 nn^T 松弛到凸集
+        · 翻号不变；谱间隙 λ1−λ2 = 置信度；固定证据下强凸 ⇒ 唯一解
+        · PNF 本体（Kong 等 arXiv:2609.34784）为点云 UDF；PNFSurf 搬进 3DGS
+  ↓
 2026  Shi：Green 互易 —— 连续世界的理论版（本库）
         · 「哪边是外」被 Gauss 恒等式 + Green 互易唯一钉死
         · 信息量 = 嵌套深度 L + 3 个探针；条件 Lipschitz
@@ -158,10 +166,13 @@ $p$ 与 $q$ 是全局最近的一对点，而它们的法线**恰好最不可比
 | [[Barill 2018 — Fast Winding Numbers for Soups and Clouds\|Barill 2018]] | 2018 | **把边界划清。** 明确写"无朝向的点云只能定到差一个符号"—— 朝向是上游责任，不是求值器能补的 |
 | [[Kazhdan 2006 — Poisson Surface Reconstruction\|Kazhdan 2006]] | 2006 | **下游消费者。** 整体朝向翻号是规范（等值面取均值，面不变），局部不一致仍直接污染散度场 —— 「定向必须在上游做对」的工程源头 |
 | [[2026-12-15-Shi — Green Reciprocity for Globally Consistent Normal Orientation\|Shi 2026]] | 2026 | **理论侧。** 把「哪边是外」写成连续反问题：边界 Gauss 恒等式 + 弱 Green 互易 ⇒ 唯一解 = 外法线；信息量 $L+3$ 个探针。**但离散化未做** |
+| [[Hou 2022 — Iterative Poisson Surface Reconstruction (iPSR) for Unoriented Points\|Hou 2022（iPSR）]] | 2022 | **迭代读符号。** 每轮重建 → 取等值面 → 每个样本最近 $k$ 个三角面的**向内**法线面积加权平均 → 回灌 screened PSR。奇偶层多数票（射线穿过等值面奇数次 ⇒ 向内 $n+1$ 票）；随机初始化 5–30 轮；无收敛证明 |
+| [[2026-12-17-Zou — PNFSurf Gaussian Surface Reconstruction Guided by Projective Normal Fields\|Zou 2026（PNFSurf）]] | 2026 | **不要符号。** 用 [[Projective Normal Field]]（轴张量 $nn^\top$ 的凸松弛）替代有向法线；翻号不变、谱间隙 = 置信度、固定证据下强凸唯一。搬到 3DGS 上（PNFSurf-P/A） |
 | Borodin et al.（SMI 2004） | 2004 | **网格侧的对照。** 图用面片邻接、权用二面角；对非流形与多壳体的处理比 1992 细（**本库外，记名**） |
 
 ## Related Concepts
 
+- [[Projective Normal Field]] —— **不要符号的那条路（2026-12-17 新增）。** 不存有向法线、存轴张量 $nn^\top$；翻号不变的凸集 $\mathcal C=\{X\succeq0,\operatorname{tr}X=1\}$ 一松弛，法线场推断就是凸问题（固定证据下强凸、唯一解）；谱间隙 $\lambda_1-\lambda_2$ = 置信度。**本页的「绝对 vs 相对」问的是「要不要补上绝对」；PNF 的回答是「那个绝对根本不需要」。**
 - [[Isosurface Extraction]] —— **朝向是它的"第 0 个决定"的前置。** 那一页的三个决定都假设场已在手上；场要有符号，符号要朝向。
 - [[Generalized Winding Number]] —— 最严格的消费者。**它对朝向的要求（绝对）比 SDF（相对）高，而这一点此前从未被写清。**
 - [[Self-Intersection]] —— 自交资产同时是"朝向难修"资产：交叠处的"内外"本身多值，任何基于"哪边是外"的判据在那里都会给两个答案。
@@ -201,6 +212,7 @@ $p$ 与 $q$ 是全局最近的一对点，而它们的法线**恰好最不可比
 3. **组间朝向的判据没有统一答案**：射线奇偶 / 最大投影面积 / 有符号体积，三者在"嵌套壳体"（一个壳在另一个壳里面）上会给出**不同**答案，而哪一个对取决于语义（刀鞘里的刀，刀应该朝外还是朝内？）。**这是资产语义问题，不是几何问题。**
 4. **薄片的"约定"没有名字**：单面片资产的朝向约定（朝相机 / 朝上 / 朝外扩）在管线里没有统一，导致同一份资产在不同环节被翻来翻去。
 5. **离散化那一半还空着（2026-12-15 补）**：[[2026-12-15-Shi — Green Reciprocity for Globally Consistent Normal Orientation|Shi 2026]] 给了连续唯一性理论，但明写「离散化与数值解留作 future work」，并承认离散系统不一定继承识别性/可解性/稳定性。**「怎么把 $L+3$ 个探针在点云/网格上真算出来」是开放问题。** 另：G3R（Wu–Xiao–Chen，SIGGRAPH 2026，Green 第三恒等式）作为同年的另一条 Green 路线本库外（记名）。
+6. **两条「绕开符号」的路没有横向实测（2026-12-17 补）**：[[Hou 2022 — Iterative Poisson Surface Reconstruction (iPSR) for Unoriented Points|iPSR]]（迭代读符号）与 [[Projective Normal Field|PNF]]（不要符号）在同一份无向数据上谁更准、谁更贵、谁更不容易失败 —— 没有同一指标对照。iPSR 有官方代码，PNF 原文（arXiv:2609.34784）无代码。**这是本页第一条「两边都能动手」的待做实验。**
 
 ## Next Step
 
@@ -215,3 +227,4 @@ $p$ 与 $q$ 是全局最近的一对点，而它们的法线**恰好最不可比
 - **与 [[Hoppe 1992 — Surface Reconstruction from Unorganized Points|Hoppe 1992]] 的分工**：那一页讲 1992 给了什么答案（以及它为什么必须有符号）；本页讲**这个问题本身的结构**（三种图、三种权、绝对 vs 相对、多壳体分层）。**不要把"1992 的做法"当成"这个问题"** —— 2013 之后要求变了，2020s 之后来源变了。
 - **一条没写进正文的观察**：这个问题的"难度"在 34 年里**没有下降**（仍是 NP-hard，仍用启发式）。变的只是**要不要解它** —— SDF 那条线说"不用解那么准"，绕数那条线说"必须解准"。**这是本库少见的"技术没进步，但需求变了"的样本。**
 - **2026-12-15 补记（下游与理论各来一篇）**：[[Kazhdan 2006 — Poisson Surface Reconstruction|Kazhdan 2006]] 入库，给 §三 的「相对 vs 绝对」表补上第三个实例 —— **Poisson 的等值面均值让整体朝向变成规范**（翻号无害），但局部不一致会污染散度场；[[2026-12-15-Shi — Green Reciprocity for Globally Consistent Normal Orientation|Shi 2026]] 入库，把「哪边是外」从离散标记推进到**连续反问题**：两条线性约束下唯一解就是外法线，信息量 $L+3$ 个探针（$L$ = 最大边界嵌套深度）。**上面那条观察因此要改半个字：难度没降，但 2026 年第一次出现「连续世界里它是适定的」这个回答 —— 代价是离散化没做。** 新页 [[Surface Reconstruction]]（第 95 个概念）把这两篇挂在一起。
+- **2026-12-17 补记（两家都不去「定符号」了）**：[[Hou 2022 — Iterative Poisson Surface Reconstruction (iPSR) for Unoriented Points|iPSR 2022]] 入库 —— 它不预测符号，而是**每轮从等值面的向内法线把符号读回来**（奇偶层多数票，随机初始化 5–30 轮收敛，无收敛证明）；新页 [[Projective Normal Field]]（第 97 个概念）与 [[2026-12-17-Zou — PNFSurf Gaussian Surface Reconstruction Guided by Projective Normal Fields|Zou 2026（PNFSurf）]] 入库 —— 它们**连符号都不要**，只要轴（$nn^\top$ 凸松弛）。**本页框架里多了一格：过去只有「相对 vs 绝对」，现在有「根本不给符号」；并且「能不能不补绝对」的答案是能 —— 只要能接受「多轴混合」这种半确定状态（$c_i=\lambda_1-\lambda_2$ 当置信度）。** 这两篇都是 2026-12-17 当天入库，并同时回填 [[Surface Reconstruction]] 与 [[Gaussian Splatting]]。

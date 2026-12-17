@@ -346,6 +346,8 @@ $$\hat\chi=-\frac{1}{\lvert\zeta\rvert^2}\widehat{\nabla\cdot\vec V}=\frac{i}{\l
 ### Followed By
 
 - **Kazhdan & Hoppe 2013, Screened Poisson Surface Reconstruction**（ACM TOG 32(3):29；**本库外，记名**）—— 本文的直接续作。
+- [[Hou 2022 — Iterative Poisson Surface Reconstruction (iPSR) for Unoriented Points|Hou 2022（iPSR）]] —— 2022：把本文**当黑盒**迭代 —— 每轮用本文的 screened 变体重建，再用等值面的向内法线回灌法线，**删掉「输入必须定向」这个前提**（随机初始化 5–30 轮收敛；无收敛证明、只出水密）。
+- [[2026-12-17-Zou — PNFSurf Gaussian Surface Reconstruction Guided by Projective Normal Fields|Zou 2026（PNFSurf）]] —— 2026：换战场到 3DGS —— 以 [[Projective Normal Field]]（轴张量 $nn^\top$ 的凸松弛）替代有向法线，再拧高斯朝向/位置。
 - [[2026-12-15-Shi — Green Reciprocity for Globally Consistent Normal Orientation|Shi 2026]] —— 12 年后回到同一条恒等式的理论侧。
 
 ## Personal Knowledge State

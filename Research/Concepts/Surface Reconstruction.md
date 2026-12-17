@@ -129,6 +129,9 @@ Poisson 的目标（§4.3 的 $\Delta\tilde\chi=\nabla\cdot\vec V$）是**一次
 2018  Barill 快速绕数（本库）：树近似 O(log m)，定义推到点云
 2020s 神经隐式 / 3DGS 重建（本库外）：场 = 网络；优化代替解方程
   ↓
+2022  Hou iPSR（本库）：把第 0 步删掉 —— 迭代用等值面的向内法线回灌法线；5–30 轮；无收敛证明
+2026  PNF（Kong 等 arXiv:2609.34784，库外）/ PNFSurf（本库）：法线 = 无符号轴张量，凸松弛 ⇒ 固定证据下唯一解
+  ↓
 2026  G3R（Wu–Xiao–Chen，SIGGRAPH 2026；本库外，记名）：Green 第三恒等式
 2026 ★ Shi（本库）：Green 互易 + Gauss 恒等式 ⇒ 连续适定性理论（L+3 探针）
         · 但：离散化未做；开曲面 / 自交 / 非流形在定理之外
@@ -145,13 +148,16 @@ Poisson 的目标（§4.3 的 $\Delta\tilde\chi=\nabla\cdot\vec V$）是**一次
 | [[Jacobson 2013 — Robust Inside-Outside Segmentation using Generalized Winding Numbers\|Jacobson 2013]] | 2013 | **绕数路线。** 不靠等值面而靠体积分；开放 / 非流形 / 自交全接；要求绝对朝外 |
 | [[Barill 2018 — Fast Winding Numbers for Soups and Clouds\|Barill 2018]] | 2018 | **把绕数推到点云。** 面积加权偶极子和 + 树近似 $O(\log m)$ |
 | [[2026-12-15-Shi — Green Reciprocity for Globally Consistent Normal Orientation\|Shi 2026]] | 2026 | **理论侧。** 连续世界：Green 互易 + Gauss 恒等式 ⇒ 唯一解 = 外法线；$L+3$ 探针；条件 Lipschitz；**无离散化** |
+| [[Hou 2022 — Iterative Poisson Surface Reconstruction (iPSR) for Unoriented Points\|Hou 2022（iPSR）]] | 2022 | **删掉第 0 步。** 不要求定向点：每轮 screened PSR → 等值面 → 最近 $k$ 个三角面向内法线面积加权平均 → 回灌。AIM@SHAPE 72.1% 模型 $\varepsilon<2\%$（DPSR 63.8%）；代价是 ×轮数、无收敛证明、只出水密 |
+| [[2026-12-17-Zou — PNFSurf Gaussian Surface Reconstruction Guided by Projective Normal Fields\|Zou 2026（PNFSurf）]] | 2026 | **「不要符号」的第 0 步。** 3DGS 上用法线轴张量（[[Projective Normal Field]]）凸松弛；接 PGSR / AmbiSuR，DTU CD 0.52→0.45 / 0.46→0.44 |
+| Kong 等 Projective Normal Fields（arXiv:2609.34784） | 2026 | **PNF 概念出处。** 点云图上的强凸推断 + 谱间隙置信度 + UDF 构造。⚠️ 本库无原文，记名 |
 | Amenta–Bern Cocone（SGP 1998） | 1998 | **唯一的「保证」来源**（组合 / 插值路线，采样条件）。⚠️ 本库无原文，记名 |
 | Curless–Levoy VRIP（SIGGRAPH 1996） | 1996 | **采集模态路线。** 深度图融合 + 视线 space carving；Poisson 的对照面。⚠️ 本库无原文，记名 |
 | Kazhdan–Hoppe Screened Poisson（TOG 2013） | 2013 | Poisson 的工业版：加回样本值约束。⚠️ 本库无原文，记名 |
 
 ## Related Concepts
 
-- [[Normal Orientation]] —— 重建的**第 0 步**。朝向是二元标记问题（NP-hard），Poisson 的整体朝向是规范、局部不一致致命。
+- [[Normal Orientation]] —— 重建的**第 0 步**。朝向是二元标记问题（NP-hard），Poisson 的整体朝向是规范、局部不一致致命。**2026-12-17 起它多了两条「不去定符号」的路**：[[Hou 2022 — Iterative Poisson Surface Reconstruction (iPSR) for Unoriented Points|iPSR]]（迭代读）与 [[Projective Normal Field]]（不要符号）。
 - [[Isosurface Extraction]] —— 重建的**最后一步**；它的「决定 ⓿：场从哪来」正是本页的 ①。
 - [[Generalized Winding Number]] —— 另一条隐式路线（绕数场）。与 Poisson 的对照：阈值翻面不对称。
 - [[Multigrid]] —— Poisson 2006 的数值机器（八叉树 + 受限空间 CG + 块 Gauss–Seidel）。
@@ -206,7 +212,7 @@ Poisson 的目标（§4.3 的 $\Delta\tilde\chi=\nabla\cdot\vec V$）是**一次
 1. **「保证」这一支在本库完全空白**：Cocone（Amenta–Bern 1998）、$\varepsilon$-sample、拓扑保证 —— **这是重建领域唯一「有定理」的一支**。没它，本页的「保证 vs 好用」那张表（见 §六）只有二手转述。
 2. **Screened Poisson 2013 没有一页**：工业工具链默认跑的是它，而本库只有 2006 原版。**「screening 项长什么样、为什么解决低采样过平滑」无一手。**
 3. **VRIP / 采集模态没有一页**：line-of-sight、confidence、space carving —— 只有 Poisson 论文 §5.2 与 Fig. 6 的转述。**「水密 vs 分离」的取舍缺一手。**
-4. **神经隐式重建（NeuS / 2DGS / SuGaR）无承载页**：本库有 [[Radiance Fields]] / [[Gaussian Splatting]]，但「从神经场里取 mesh」这条线没有页。
+4. **神经隐式重建（NeuS / 2DGS / SuGaR）无承载页**：本库有 [[Radiance Fields]] / [[Gaussian Splatting]]，但「从神经场里取 mesh」这条线没有页。**（2026-12-17 记：[[2026-12-17-Zou — PNFSurf Gaussian Surface Reconstruction Guided by Projective Normal Fields|Zou 2026（PNFSurf）]] 入库，是 3DGS 几何正则的一步 —— 它接在 PGSR / AmbiSuR 之上用法线轴张量拧几何 —— 但不等于覆盖 NeuS / 2DGS / SuGaR；本页 Gap #4 仍开着。）**
 5. **G3R（Wu–Xiao–Chen，SIGGRAPH 2026）本库外**：只在 Shi 2026 §8 被提到（Green 第三恒等式）；「Green 三条恒等式分别对应什么重建方法」缺一手。
 6. **没有一次同资产的横向实测**：同一点云跑 Hoppe / Poisson / GWN / 神经，比水密率、粘连、细节、时间 —— 本库所有对比数字都来自论文自己的表（Table 2）。
 7. **Shi 2026 的 $L+3$ 探针离散化未做**（原文 future work）。
@@ -227,3 +233,4 @@ Poisson 的目标（§4.3 的 $\Delta\tilde\chi=\nabla\cdot\vec V$）是**一次
 - **命名**：`Surface Reconstruction` 与 arXiv `cs.GR` 的用词一致；aliases 收了「曲面重建 / 表面重建 / 点云重建 / 泊松重建」。**「泊松重建」只是其中一条路线，不应作为主名** —— 主名用中性的 `Surface Reconstruction`。
 - **一句话总结这条线**：**「有保证」和「好用」从未在同一篇里出现过** —— 1998 Cocone 有保证难用，2006 Poisson 好用无保证，2026 Shi 有理论无离散。**中间那一步（把连续理论离散化并且证明它继承性质）还是空的。**
 - **未建页的邻居（记名）**：VRIP（Curless–Levoy 1996）、Cocone（Amenta–Bern 1998）、Power Crust（ACK01）、FastRBF（Carr 2001）、MPU（Ohtake 2003）、Screened Poisson（Kazhdan–Hoppe 2013）、G3R（Wu–Xiao–Chen 2026）、神经隐式（NeuS / 2DGS / SuGaR）。
+- **2026-12-17 补记（第 0 步被删了两次）**：今日入库 [[Hou 2022 — Iterative Poisson Surface Reconstruction (iPSR) for Unoriented Points|Hou 2022（iPSR）]] 与 [[2026-12-17-Zou — PNFSurf Gaussian Surface Reconstruction Guided by Projective Normal Fields|Zou 2026（PNFSurf）]]，并把新概念 [[Projective Normal Field]]（第 97 个）建页 —— **两篇都在拆本页 §一 的第 0 步（朝向）**：iPSR 不要求先验朝向（每轮从等值面向内法线读回来，奇偶层多数票）；PNF 干脆不要符号（轴张量 $nn^\top$ 的凸松弛，固定证据下强凸唯一）。**对本页四条结论的修正**：① §四「水密是全局解的必然」—— iPSR 继承它（只出水密、不保锐边）；② §五「整体朝向是规范」—— PNF 把这句话推到极限：**连规范都不需要**，因为 $nn^\top$ 翻号不变；③ §六「有保证和好用没在同一篇里」—— PNF 给了「固定子问题强凸」，但交替整体仍无保证（Thm A.1 只限固定证据）；④ 唯一被真正改写的：**第 0 步不再是必经之路**（Gap #4 仍开，但已不是「整条线空白」）。**iPSR 的 `Table 1` 也顺手把本页 §三 的「场方程决定成本」补了一个数字：1400 万点 Lucy 在 $D=14$ 下 5 轮约 1.2 h、输出 2000 万顶点**。
