@@ -104,6 +104,8 @@ $$v_n^+=\mu\|v_t^+\|\quad(\text{滑移升离，dilatancy})$$
 
 **proximal blueprint**（Beker 2026 的 Alg 14）是近年的第三条路：外层更新 $\Gamma$ 与 proximal 锚点，内层仍是便宜的逐点扫——目的是**用外层迭代把精确性买回来**，代价从"数学欠账"变成"每帧迭代预算"。
 
+**2026-12-18 补：ADMM 在图形学里最近是「耦合器」而不是「接触求解器」。** 今天入库的 [[2026-12-18-Lu — Realistic Composite Fabrics|Lu 2026]] 里，ADMM 不在壳里面解接触（壳内部用 Zheng 2026 的**增广拉格朗日无势垒接触**），而是站在**两个求解器之间**：接口粒子一份位置副本 $z_p$（壳当厚接触点、MPM 当二次目标），乘子 $u_p$ 攒分歧，末尾补一次求解保动量守恒。**「每步解一次」这一行（Table 六）说的是单系统内的 ADMM；跨系统的 ADMM 解的是「两个求解器同不同意」，不是「接触力的互补条件」。** 另外，**增广拉格朗日（无势垒）** 这条线（Zheng 2026）把 1991 年那个「拉格朗日乘子破坏正定性 / 罚函数不精确」的两难，用「乘子 + 无 barrier」的方式重新解了一遍 —— 库内尚无原文（Gap #5）。
+
 ### 七、解不唯一时，求解器是模型的一部分
 
 这是整个领域最容易被忽视的一条设计原则：
@@ -186,6 +188,7 @@ $$C(p)=(p-q_c)\cdot n_c\ \ge\ 0,\qquad k=1\ (\text{XPBD 里 }\alpha=0)$$
 | [[2026-11-21-Beker — A Tutorial on Complementarity-Based Contact Models for Robotics]] | 地图 | 把五种精确转写、四种松弛、十四个算法收进一张分类表；给出 proximal blueprint |
 | [[Baraff 1996 — Linear-Time Dynamics using Lagrange Multipliers]] | 骨架 | 乘子法的两种写法（$A$ vs $H$）：$A=JM^{-1}J^{\mathsf T}$ **是 $H$ 的 Schur 补** ⇒ 消元把稀疏性吃掉。关节（主约束）成树时 $O(n)$，$k$ 个接触/限位（辅助约束）$O(nk)+O(k^3)$ 且 **$O(nk)$ 主导**——**这就是"接触为什么贵"的定量答案**：贵在 $n\times k$ 这个乘积，不在"约束条数" |
 | [[Catto 2005 — Iterative Dynamics with Temporal Coherence]] | 落地 | **"PGS + 盒式摩擦 + Baumgarte + warm start"这套行业默认的原始说明书**：不等式退化成 $\lambda$ 的界（$(0,\infty)$）、每次迭代 $O(1)$、上一帧的 $\lambda$ 当初值。**它把摩擦上界从 $\mu\lambda_n$ 换成常数 $\mu m_c g$——等于删掉"摩擦 ∝ 正压力"，作者自陈堆叠摩擦因此不真实** |
+| [[2026-12-18-Lu — Realistic Composite Fabrics\|Lu 2026]] | 耦合 | **ADMM 当「跨求解器耦合器」**：接口粒子位置副本 $z_p$ + 乘子 $u_p$；壳（增广拉格朗日无势垒接触）+ MPM Lite 交替，末尾补一次填料求解保动量守恒；冻力分裂法穿 52 mm / ±2 kg·m/s vs 本文 0.003 kg·m/s |
 
 ## Related Concepts
 
@@ -235,7 +238,8 @@ $$C(p)=(p-q_c)\cdot n_c\ \ge\ 0,\qquad k=1\ (\text{XPBD 里 }\alpha=0)$$
 1. **PGS 到底在什么条件下收敛**：只知道"$G$ 对角占优时收敛"，不知道摩擦项如何破坏这个条件、以及工程上怎么补救（warm start / 子步 / 松弛因子）。
 2. **$\Gamma$ 的量级**：滑移升离 $v_n^+=\mu\|v_t\|$ 在实际参数下有多大？为什么工程上看不见？需要一次数值实验。
 3. **proximal blueprint 的外层收敛性**：它靠什么保证外层迭代收敛？这是"买回精确性"这个说法的技术核心，还没读到。
-4. **ADMM 与 PGS 的实际差距**：都号称实时，什么时候该选哪个？
+4. **ADMM 与 PGS 的实际差距**：都号称实时，什么时候该选哪个？**（2026-12-18 补一半：先分清 ADMM 站在哪一层 —— [[2026-12-18-Lu — Realistic Composite Fabrics|Lu 2026]] 里它是「跨求解器耦合器」（位置副本 $z_p$），不是单系统接触求解器；「每步解一次」的 ADMM 与 PGS 的比较仍待做。）**
+5. **增广拉格朗日（无势垒）接触原文未读（2026-12-18 新增）**：Zheng 等 2026（TOG 45(5)，arXiv:2512.12151）是 Lu 2026 壳子问题的接触求解器 —— 「无势垒的增广拉格朗日」如何同时避开罚函数的不精确与拉格朗日乘子破坏正定性的两难，本库无原文。
 
 ## Next Step
 
@@ -250,3 +254,4 @@ $$C(p)=(p-q_c)\cdot n_c\ \ge\ 0,\qquad k=1\ (\text{XPBD 里 }\alpha=0)$$
 - **未入库的历史节点**（1995 Anitescu–Potra / 1996 Stewart–Trinkle / 2012 Todorov / 2019 TGS）在此只作时间线占位，**没有读过原文，不写具体数字**；日后入库需回来替换为一手结论。
 - **2026-12-07 补**：上述占位中，**1989/1990 两格已有一手结论**（[[Baraff 1990 — Curved Surfaces and Coherence for Non-penetrating Rigid Body Simulation|Baraff 1990]] 一次读取）。同时更正一处年份：**"一致性判定 NP-完全"的出处是 Cornell TR 90-1112（1990）**，1991 只是正式发表；本页 1991 行已就地加注、不改写原行，保留可追溯的差异。**Stewart–Trinkle 1996 / Anitescu–Potra 1997 仍为零篇**——2026-12-07 试过 Wiley / Springer / HAL / OpenAlex 四条路，均不可得（详见当日 Daily）。
 - **一个容易混的点**：$\Gamma$（de Saxcé 的锥修正项）与 $\gamma_n$（约束稳定化/Baumgarte 项）是两个完全不同的东西，符号像、作用完全不同——前者修物理，后者修数值穿透。见 [[Baraff 1991 — Coping with Friction for Non-penetrating Rigid Body Simulation]] 与 Beker 2026 §8 的对照。
+- **2026-12-18 补**：[[2026-12-18-Lu — Realistic Composite Fabrics|Lu 2026]] 入库 —— ADMM 在图形学里以「跨求解器耦合器」身份出现（接口粒子位置副本 $z_p$ + 乘子 $u_p$；壳内部另外用 Zheng 2026 的增广拉格朗日无势垒接触）；§六 加一段、Important Papers 加一行、Learning Gap #4 补一半并新增 #5。**判据**：看到 ADMM 先问它是在解单系统的互补条件，还是在让两个求解器「同意」同一个位置。

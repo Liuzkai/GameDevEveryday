@@ -76,7 +76,7 @@ MPM 在图形学里的地位来自两件事：**能处理拓扑改变**（雪、
 
 ```text
 1994-96  Sulsky et al.：MPM 从 PIC 扩展到固体力学（中子/流体圈的方法搬进力学）
-2013  ★ Stomakhin et al.《A Material Point Method for Snow Simulation》—— MPM 引爆图形学
+2013  ★ [[Stomakhin 2013 — A Material Point Method for Snow Simulation|Stomakhin et al.]]《A Material Point Method for Snow Simulation》—— MPM 引爆图形学
 2014  Stomakhin et al.：Augmented MPM（相变、多材料）
 2015  Jiang et al.：APIC（仿射粒子，角动量守恒，大幅降不稳定）
 2016  Klár et al.：Drucker-Prager 砂；Bardenhagen & Kober 的 GIMP（cell-crossing 修补）
@@ -231,7 +231,7 @@ $$\tilde E=(1-\alpha)E$$
 
 ### Based On
 
-- [[Fluid Simulation]] / MPM 家族（Sulsky 1994 → Stomakhin 2013 → MLS-MPM 2018）—— 传递与网格框架；
+- [[Fluid Simulation]] / [[Material Point Method]] 家族（Sulsky 1994 → [[Stomakhin 2013 — A Material Point Method for Snow Simulation|Stomakhin 2013]] → MLS-MPM 2018）—— 传递与网格框架；
 - TLMPM（de Vaucorbeil 2020，库外）—— "参考网格编码连接"这个想法来自它；
 - SPH 的梯度修正（Westhofen 2023 / Kugelstadt 2021，库外）—— $L_p$ 与零能抑制的势函数形式都借自这里。
 

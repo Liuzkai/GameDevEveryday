@@ -115,6 +115,7 @@ Müller 2002 原文：*"instability may emerge when more than one rotation matri
 2002  ★ Müller 等：stiffness warping —— 【每个顶点一个】R，K 只算一次（[[Müller 2002 — Stable Real-Time Deformations]]）
 2004  Irving / Teran / Fedkiw：可逆有限元 —— 反相时能量仍有定义
 2012  Stomakhin / Howes / Schroeder / Teran：能量一致可逆弹性 —— 反相时能量单调
+2013  Stomakhin / Schroeder / Chai / Teran / Selle：fixed corotated + 奇异值钳位 + 指数硬化 → 雪的本构（[[Stomakhin 2013 — A Material Point Method for Snow Simulation|Stomakhin 2013]]；[[Material Point Method]]）
 2018  Smith / de Goes / Kim：Stable Neo-Hookean —— Hessian 处处正定
 2019  Smith / de Goes / Kim：各向同性畸变能量的解析特征系统 —— 主拉伸形式的闭式 Hessian
 2026  ★ Chitalu：这个能量的奇异集在哪 —— 差分母可去、和分母是真折角（[[Chitalu 2026 — On the Singularities of Corotated Elasticity]]）
@@ -133,11 +134,12 @@ Müller 2002 原文：*"instability may emerge when more than one rotation matri
 | **Müller / Dorsey / McMillan / Jagnow / Cutler, Stable Real-Time Deformations** | **2002** | **每个顶点一个 $R$；$K$ 常数；刚度扭曲** | ✅ [[Müller 2002 — Stable Real-Time Deformations]] |
 | Irving / Teran / Fedkiw, Invertible Finite Elements | 2004 | 反相时能量仍有定义（几何修法） | 未入库 |
 | Stomakhin / Howes / Schroeder / Teran, Energetically Consistent Invertible Elasticity | 2012 | 反相时能量单调（能量修法） | 未入库 |
+| **Stomakhin / Schroeder / Chai / Teran / Selle, A Material Point Method for Snow Simulation** | **2013** | **fixed corotated 进 MPM：奇异值钳位 $[1-\theta_c,1+\theta_s]$ + $\mu,\lambda$ 随 $J_P$ 指数硬化 ⇒ 压缩变硬 / 拉伸变弱** | ✅ [[Stomakhin 2013 — A Material Point Method for Snow Simulation]]（[[Material Point Method]]） |
 | Smith / de Goes / Kim, Stable Neo-Hookean Flesh Simulation | 2018 | Hessian 处处正定 | 未入库 |
 | Smith / de Goes / Kim, Analytic Eigensystems for Isotropic Distortion Energies | 2019 | 主拉伸形式的闭式 Hessian（flip / twist 模式命名） | 未入库 |
 | **Chitalu, On the Singularities of Corotated Elasticity** | **2026** | **奇异集：两个分母只有一个是真的** | ✅ [[Chitalu 2026 — On the Singularities of Corotated Elasticity]] |
 
-> **库内两个节点（2002 / 2026），正好是"发明"与"诊断"两端。** 中间四格（2004 / 2012 / 2018 / 2019）全是纯文本——**它们构成"反相怎么办"这条支线，是下一步最该补的一段**（见 Learning Gap）。
+> **库内三个节点（2002 / 2013 / 2026）：发明（2002）→ 进 MPM 的工程用法（2013：奇异值钳位 + 指数硬化）→ 诊断（2026）。** 中间四格（2004 / 2012 / 2018 / 2019）全是纯文本——**它们构成"反相怎么办"这条支线，是下一步最该补的一段**（见 Learning Gap）。
 
 ## Related Concepts
 
@@ -190,3 +192,4 @@ Müller 2002 原文：*"instability may emerge when more than one rotation matri
 - **为什么单独建页而不塞进 [[Cloth Simulation]]**：这条判据**与宿主无关**——布料、软组织、肌肉、可破坏物、蒙皮辅助都成立；而且它的核心（极分解的奇异结构）属于**数值线性代数**，不属于任何一个应用场。
 - **术语边界**：本页写"共转弹性"时指 **fixed corotated linear elasticity**（$\psi=\mu\|F-R\|^2+\frac\lambda2(J-1)^2$）。文献里还有 *corotational*（把旋转提取作用于任意非线性模型，如 corotational StVK），**那是更宽的一类，本页不覆盖**。
 - **与 [[Position Based Dynamics]] 的分界**：PBD 的约束也是"位置的非线性函数"，但**它不是应力–应变关系**——它没有参考构型、没有材料参数、没有 $J$。**"看起来都像物理"不等于"同一个层"。**
+- **2026-12-18 补**：[[Stomakhin 2013 — A Material Point Method for Snow Simulation|Stomakhin 2013]] 入库（MPM 雪）—— 本页的 fixed corotated 能量在那一篇里被加了**指数硬化的 $\mu(F_P),\lambda(F_P)$** 与**奇异值钳位** $[1-\theta_c,1+\theta_s]$（压缩变硬 / 拉伸变弱 ⇒ 粘住 / 断裂）；时间线与 Important Papers 各加一行。与 [[Material Point Method]] 连起来看：弹性本构这一层在 MPM 里是「$F$ 在粒子上」的用法。

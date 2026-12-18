@@ -171,6 +171,25 @@ Baraff-Witkin 1998 的 Table 1 是这条最干净的证据：换成隐式后步�
 
 **而"本构层没有病"是个误会**：本页前面说"软，是因为没解完"（PBD 语言），今天要补一句——**有本构层的模型也会坏，但坏法完全不同**：它不是在某个参数上变软，而是在**某个构型上没有梯度**。前者的修法是加预算，后者的修法是换能量或退回去。**看到"这块布在某个姿态突然炸"，先问它走的是哪条路。**
 
+### 复合面料：一层壳 + 一袋填料，两个求解器怎么住在一起（2026-12-18 补）
+
+本页前面把布当成**单层壳**来解（本构 / 积分 / 接触三层）。但羽绒被、枕头、羽绒服不是一块布 —— 是**缝成腔的布壳 + 腔内松散的纤维填料**（composite fabric）。今天入库的 [[2026-12-18-Lu — Realistic Composite Fabrics|Lu 2026]] 把这一格打开，并在经典页 [[Stomakhin 2013 — A Material Point Method for Snow Simulation|Stomakhin 2013]] 与新建的 [[Material Point Method]] 上接住了「填料」那半边。
+
+| | 壳（shell） | 填料（filler） |
+|---|---|---|
+| 是什么 | 薄布缝成腔（sewn-through / baffle box / gathered seam） | 腔内松散纤维，高可压、可塑、会慢回弹 |
+| 能量 / 本构 | StVK + 离散壳弯曲 + 缝合 / 抽紧弹簧 | van Wyk 压实 + Hencky 剪切 + 帽盖塑性 + 慢回弹（$\tau_{air}$） |
+| 求解器 | 隐式 FEM + 增广拉格朗日**无势垒**接触（Zheng 2026） | 隐式 **MPM Lite**（Feng 2026） |
+| 耦合 | 接口粒子的**位置副本 $z_p$**：壳当厚接触点、MPM 当二次目标 | consensus ADMM；乘子 $u_p$；末尾补一次填料求解保动量守恒 |
+
+**三条可搬走的判读**（与前面「成本搬家」「接触三格」接上）：
+
+1. **只用壳** ⇒ 像气球一样鼓（空气模型，Fig 22a）；**三层空气模型** ⇒ 像硬板（Chen 2013，Fig 22b）；**有填料** ⇒ 沉底起皱（Fig 22c）。**「外观由两种材料同时决定」** —— 单层壳不是简化，是**换了材料**。
+2. **耦合先问界面冲量**：冻结力分裂（Dynamic Duo 2024）在 1 kg 布落 24 kg 球时**穿 52 mm**、界面凭空 ±2 kg·m/s；ADMM **0.003 kg·m/s**、无穿透。**「位置共识」比「力冻结」多花的是一步里的几次 sweep（11.2–13.5 次），买的是不穿 + 守恒。**
+3. **sag-free 初始化**：复合面料没有自然起始态 ⇒ 正向（壳在静水压目标下鼓到目标形状）+ 反向（解填料静止态使压力自洽）两段；**不做反向下垂 12.1 mm、体积 −12%，做了 1.1 mm、2%**。**「纸样 → 可仿真资产」这一步对离线服装 / 床品管线直接可用。**
+
+**成本口径（别把它当实时）**：每步 **80 ms 至数秒**（$h=0.5$–1 ms），铺床 3,789 ms/步、被子落球 332 ms/步；原文明确 "rules out games and interactive design"；瓶颈是**衣物接触子问题（48%）**。**游戏里仍是单层壳 / 顶点动画的世界 —— 本篇告诉你的不是「游戏快要做到了」，而是「你糊弄掉的那两层东西是什么」。**
+
 ## Prerequisites
 
 - [[Particle Systems]] — 同一套"粒子 + 力 + 时间步"骨架；布料多的是连接与静止坐标 $(u,v)$。
@@ -199,6 +218,7 @@ Baraff-Witkin 1998 的 Table 1 是这条最干净的证据：换成隐式后步�
 2024  HOOD / ContourCraft：跨拓扑自监督 + 多层穿插（摩擦仍是训练常数）
 2026  **Truong 等：把摩擦搬到推理之后**（闭式库仑修正 + 体表行走 + 限应变传播）（[[2026-10-24-Truong — Explicit Frictional Contact Modeling in Neural Garment Simulation]]）
 2026  **EPIC：把"预防"搬进训练——只在交叉还浅的那一帧改**（$d=\min(p,q)$；不保证无交，只保证"不长大"）（[[2026-12-12-Wang — EPIC Early Prevention of Self-Intersection in Neural Cloth Simulation|Wang 2026]]）
+2026  **Lu 等：复合面料（壳 + 填料）—— 隐式壳 + MPM Lite 填料，consensus ADMM 耦合**（[[2026-12-18-Lu — Realistic Composite Fabrics|Lu 2026]]）
 ```
 
 **读这条时间线的正确方式**：不要读成"越来越准"，要读成"**每一次都把某个不可调的东西变得可调，同时把另一个可调的东西变得不可调**"——
@@ -206,7 +226,8 @@ Baraff-Witkin 1998 的 Table 1 是这条最干净的证据：换成隐式后步�
 - 隐式（1998）让**步长**可调（不再被刚度绑），代价是每步要解方程；
 - PBD（2007）让**每次迭代**可调（不再解方程），代价是刚度变得依赖步长；
 - 学习（2022+）让**每帧成本**可调（一次前向），代价是**μ/刚度这些旋钮被烧进权重**；
-- 事后算子（2026）把**μ**找回来，代价是它不再是"解"（穿透率差 30 倍）。
+- 事后算子（2026）把**μ**找回来，代价是它不再是"解"（穿透率差 30 倍）；
+- 复合面料（2026）把**填料**找回来（壳 + MPM 填料，ADMM 耦合），代价是每步 80 ms 至数秒、**彻底离线**。
 
 ## Important Papers
 
@@ -221,14 +242,16 @@ Baraff-Witkin 1998 的 Table 1 是这条最干净的证据：换成隐式后步�
 | Macklin 等, XPBD | 2016 | 刚度—步长一致性 + 约束力 | ✅ [[Macklin 2016 — XPBD Position-Based Simulation of Compliant Constrained Dynamics]] |
 | **Truong 等, Explicit Frictional Contact in Neural Garment Simulation** | **2026** | **摩擦搬到推理后：闭式库仑 + 可调 μ** | ✅ [[2026-10-24-Truong — Explicit Frictional Contact Modeling in Neural Garment Simulation]] |
 | **Wang 等, EPIC（自交的 onset 预防）** | **2026** | **只修"还浅"的交叉；不保证无交，只保证不长大** | ✅ [[2026-12-12-Wang — EPIC Early Prevention of Self-Intersection in Neural Cloth Simulation\|Wang 2026]] |
+| **Lu 等, Realistic Composite Fabrics（复合面料）** | **2026** | **壳 + 填料：两个求解器 + consensus ADMM；sag-free 纸样初始化** | ✅ [[2026-12-18-Lu — Realistic Composite Fabrics\|Lu 2026]] |
 
-> 库内现在是**六个节点**（1998 / 2002 / 2007 / 2016 / 2026×2）：两端 + 中间三格 + 前沿两格。**唯一还缺的历史节点是 1995 Provot**（"步后改位置"的源头）——它的替代品（Bridson 2002 的"改速度"）已有页，所以这条欠账现在只影响"时间线的完整度"，不影响可用性。
+> 库内现在是**七个节点**（1998 / 2002 / 2007 / 2016 / 2026×3）：两端 + 中间三格 + 前沿三格。**唯一还缺的历史节点是 1995 Provot**（"步后改位置"的源头）——它的替代品（Bridson 2002 的"改速度"）已有页，所以这条欠账现在只影响"时间线的完整度"，不影响可用性。
 
 ## Related Concepts
 
 - [[Skinning]] — **必须分清的一对**。蒙皮是"网格按骨骼权重变形"（零自由度、纯几何）；布料是"独立自由度 + 碰撞约束"（有自由度、要解算）。**衣服穿模看起来像蒙皮问题，八成是碰撞体问题**。
 - [[Fluid Simulation]] — 同一个"稳定性 vs 步长"母题的两个答案：[[Stam — Stable Fluids (1999)]] 用"无条件稳定"取消步长限制（但步长大了会失真），Baraff-Witkin 用"隐式 + 约束"取消刚度限制（但每步变贵）。
 - [[Particle Systems]] — 布料是"有连接的粒子系统"；Niagara 的约束模块与布料解算器在数学上是同一类东西。
+- [[Material Point Method]] — 填料的机器（粒子带 $F$ + 网格求解）；复合面料的另一半（壳 + 填料耦合）在本页「复合面料」一节。
 - [[Neural Physics Simulation]] — 布料是这条线上最成熟的子域（有自监督目标、有明确的接触语义）。
 - [[Animation Compression]] — 无关（仅备注：布料的"每帧成本"与动画压缩的"每帧字节"是两条独立的预算线）。
 
@@ -262,6 +285,7 @@ Baraff-Witkin 1998 的 Table 1 是这条最干净的证据：换成隐式后步�
 4. **1995 Provot 未入库**（~~2002 Bridson~~ ✅ **2026-12-12 结清**）：**"无穿透碰撞处理的分水岭"这一格已补**（[[Bridson 2002 — Robust Treatment of Collisions, Contact and Friction for Cloth Animation]]——路径级检测 + 软排斥/"硬"兜底 + 冲击区 + 改速度不改位置）。**剩下"步后修正的源头"这一格**（Provot 1995 改位置、Provot 1997 impact zone 的原始形式）；不过 2002 那篇已经把两者的缺陷都写明了（改位置会诱发自交 / 角速度公式有错），**所以这条现在只影响时间线完整度，不影响可用性。**
 5. **"多少子步才够"没有标定曲线**（2026-11-29 新增）：[[Macklin 2019 — Small Steps in Physics Simulation]] 全是"同预算对比"，没有"给定误差目标反推 $n$"的流程。工程上仍然是"调到看起来不拉长为止"。
 6. **"反相怎么办"四格全空**（2026-12-01 新增）：[[Corotated Elasticity]] 现在能说清"$\alpha=0$ 时能量没有梯度"（$J<0$ 且 $s_2=s_3$），**但说不出工程上该怎么处理**——钳位 / 回退 / 换能量（Irving 2004 / Stomakhin 2012 / Smith 2018）三条路的代价，库内零篇一手对照。这也是"布料在某个姿态突然炸"最常见、最不会被归因到的一类。
+7. **复合面料 / 分层织物**（2026-12-18 新增）：[[2026-12-18-Lu — Realistic Composite Fabrics|Lu 2026]] 开了「壳 + 填料」这一格，但**空气**没建模（压一腔邻腔鼓 ⇒ 作者留作孔隙压力模型）；**羽绒服的压缩实测曲线**（压力–体积）与仿真对照本库零篇；分层服装（内衣 / 外套之间空气层）仍无一手。
 
 ## Next Step
 
@@ -278,3 +302,4 @@ Baraff-Witkin 1998 的 Table 1 是这条最干净的证据：换成隐式后步�
 - **2026-12-01 更新**：补上「本构那一格」——新建 [[Corotated Elasticity]]（2002 发明 / 2026 诊断两端各一篇），并在本页加一张"有本构层 vs 无本构层"的分岔表。**本页与那页的分工**：本页讲"布料这一个应用场怎么解"，那页讲"材料这一层怎么定义、它在哪里坏"。
 - **2026-12-12 更新**：结清建页起挂着的"2002 Bridson"欠账（[[Bridson 2002 — Robust Treatment of Collisions, Contact and Friction for Cloth Animation]]），并把"接触"那一格里的**自交**拆出独立概念页 [[Self-Intersection]]（含 EPIC 2026 的 onset 窗口）。**本页与那页的分工**：本页讲"布料这一个应用场怎么解"（本构 / 积分 / 接触三层），那页讲"薄壳穿模这一件事"（检测 / 度量 / 修复位置 / 验收）——**穿戴与蒙皮的自穿也在那页**，因为检测与度量是同一套。**本页新增的第 4 条归因**：穿透如果"指标看着很好但每帧都在穿"，是**度量账**（SENC 的 T-shirt：$L$ 很低、88.3% 的帧有交）。
 - **术语**：cloth（布）与 garment（服装）在文献里常混用；差别在于 garment 强调"穿在人身上 + 与身体接触"，所以摩擦/接触是它的核心问题，而 cloth 可以只是"一块布"。
+- **2026-12-18 更新**：入库 [[2026-12-18-Lu — Realistic Composite Fabrics|Lu 2026]]（复合面料）与 [[Stomakhin 2013 — A Material Point Method for Snow Simulation|Stomakhin 2013]]（MPM 雪），新建 [[Material Point Method]]；本页新增「复合面料：一层壳 + 一袋填料」一节、时间线 2026 节点、Important Papers 一行（七节点）、Learning Gap 第 7 条。**本页与 [[Material Point Method]] 的分工**：本页讲布这个应用场怎么解；那页讲「粒子 + 网格」这台机器（雪、沙、橡胶、填料）。
