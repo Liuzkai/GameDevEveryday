@@ -236,6 +236,7 @@ $M$ 是质量矩阵，$\Delta t^{-2}$ 充当**屏蔽项**（screening）——**
 - [[Contact Dynamics]] —— 同一层（物理引擎最里面）的另一个"解不出来"的家族：那边的困难是**非凸/无解**，这边的困难是**太慢**。两页合起来才是"物理引擎的求解层"。
 - [[Cloth Simulation]]、[[Fluid Simulation]] —— 消费者。
 - [[Level of Detail]] —— 结构上同构："不同尺度用不同精度的表示"；差别是 LOD 省的是渲染，MG 省的是迭代。
+- [[2026-12-19-Zhu — NePO Matrix-Free Multilevel Preconditioning and Learned Optimization for Injective Surface Parameterization|NePO 2026]]（2026-12-19 补）—— **同一年、同一大类、不同的路**：ParaBMG 用「块划分 + 层级复用」处理 G 演化系统；NePO 用「缝三角对角 Galerkin BPX + 学习 V-cycle」处理带障碍能量的参数化（矩阵每步变、要 100+ 次迭代的 V-cycle 型问题）。两篇合起来正好覆盖 [[Multigrid]] ⑦ 的「演化系统里 setup 是主角」与「只解一次」两端之外的第三类：**每步都解、但每步的矩阵都在变**。
 
 ### Followed By
 

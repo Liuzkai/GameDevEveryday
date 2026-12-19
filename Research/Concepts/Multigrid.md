@@ -122,7 +122,9 @@ $$
 
 [[Stam 1995 — Multiple Scattering as a Diffusion Process|Stam 1995]] 把扩散方程第一次带进图形学，用的是多重网格：$512	imes512$、v-cycle 深 5、每层 3 次松弛、**30 秒**（SGI Indigo / RS4000）。
 
-**但这个场景不满足 ⑦ 的前提**：光只解**一次**（每盏灯一次），$T_{m setup}$ 没法摊薄，$N_{m 解}=1$。于是作者做了一件和多重网格正相反的事——**不优化层级，改掉未知量**：把 $\phi$ 展开成 **76 个高斯 blob**，在 blob 中心配点。
+**但这个场景不满足 ⑦ 的前提**：光只解**一次**（每盏灯一次），$T_{
+m setup}$ 没法摊薄，$N_{
+m 解}=1$。于是作者做了一件和多重网格正相反的事——**不优化层级，改掉未知量**：把 $\phi$ 展开成 **76 个高斯 blob**，在 blob 中心配点。
 
 | 解法 | 未知量 | 时间 |
 |---|---|---|
@@ -134,6 +136,28 @@ $$
 > **两条判据**：
 > 1. **多重网格省的是"迭代次数"，不是"未知量个数"。** 当解只做一次、且未知量本身可以换基时，**换基比换层级划算得多**；
 > 2. **但换基要求你有一个"好基"**——Stam 的高斯基是**为求解临时造的**，JADE 2026 的高斯基是**渲染本来就在用的 Voronoi 格子**。前者要论证"这个基够用"，后者不用——**这是三十一年里真正的进步**。
+
+### ⑨ 一个 2026 的新变体：**缝三角对角 Galerkin BPX** —— 分段常数聚合下的「精确块对角」（2026-12-19 补）
+
+[[2026-12-19-Zhu — NePO Matrix-Free Multilevel Preconditioning and Learned Optimization for Injective Surface Parameterization|NePO 2026]] 要给一种**每步 Hessian 都在变的带障碍能量**（[[Symmetric Dirichlet Energy]]，见 [[Mesh Parameterization]]）做 GPU 无矩阵预条件。它用的仍是 ⑤ 里的**加法 BPX** 形式：
+
+$$
+M^{-1}_{\mathrm{BPX}} = H_0^{-1} + w_c \sum_{\ell=1}^{L} P_\ell H_\ell^{-1} P_\ell^\top,
+$$
+
+但把「粗层算子 $H_\ell = P_\ell^\top H_{\mathrm{FEM}} P_\ell$ 怎么算」这件事**做成了零矩阵**：
+
+- **聚合是分段常数**（每簇一个常数，簇内顶点取同一个粗自由度）；
+- **有限元梯度对整体平移不变** ⇒ 簇内三角形的贡献之和为零（$\sum_a w_{T,a}=0$）⇒ **纯簇内三角形对 $P_\ell^\top H_{\mathrm{FEM}}P_\ell$ 的对角块零贡献**；
+- 只剩**跨簇的缝三角**：2-簇缝三角把对面角块 $B_{T,d}$ scatter 给两个簇，3-簇缝三角把三块 $B_{T,a}$ 各 scatter 给三簇；
+- 于是**每一层的精确 2×2 对角块都只需 $O(F)$ 次 scatter 累加**（不是近似；是 Galerkin 积的块对角恒等式），细层 SVD 复用，**零稀疏矩阵、零簇内剪切**；贪心 MIS-1 并行聚合每层粗化 ≈5.5×，$L\le5$。
+
+**实测**（NePO Table 1/2 + Fig 4c，Apple M4 GPU）：
+- 在**无矩阵家族内部**（对角 / 块 Jacobi、SA-AMG、缝三角 BPX 的 5 个基准 + 1K→250K 的 5 档分辨率）：Seam-BPX 比 Jacobi **快 1.7×–3.4×**（T2T），250K 处 PCG 残差低 **7×**（2.63e-2 vs 1.80e-1，50 次内 CG）；比 SA-BPX 快 1.2×–3.2×；外层迭代数几乎不随 $N$ 涨（4–6 直到 250K）；
+- **但仍输给 CPU 超节点 Cholesky**（250K Dome：Accelerate METIS 0.80 s vs Seam-BPX PCG 2.92 s vs 学习版 NePO 20.17 s）；
+- 3D 四面体版（Seam-Tet）失败：**旋转锁定** —— 3D 弹性近零空间每簇有 3 个转动刚体模态，只有平移基的 3×3 对角块表达不了（10 个网格输 9 个）。
+
+> **对 ④ 的补充**：这个变体说明 ④ 的「粗层怎么来」还有第三种答案 —— 不是 GMG 的几何重连、不是 AMG 的强连接、也不是 MAS 的非重叠块，而是**「单元能量 + 分段常数聚合 ⇒ 粗对角 = 缝边 scatter」**。它的甜点是「按元素 / 按三角形」的能量（有限元族），代价是粗层只有块对角、没有完整粗算子（靠加法 BPX 的 $w_c$ 与学习块补）。
 
 ## Prerequisites
 
@@ -165,12 +189,15 @@ $$
 2022–2026 MAS              非重叠块 + 就地块逆 ⇒ 弹性仿真 SOTA
   ↓
 2026  ParaBMG              承认"演化"是一等公民：层级复用 + 块结构一鱼两吃
+  ↓
+2026  NePO（Zhu）          缝三角对角 Galerkin BPX：分段常数聚合下粗对角只要 O(F) 次缝边 scatter（无矩阵、零稀疏矩阵）
 ```
 
 ## Important Papers
 
 - [[Kazhdan 2006 — Poisson Surface Reconstruction|Kazhdan 2006]] —— **几何侧样本**：八叉树节点函数 + 受限空间 CG + 块 Gauss–Seidel，把 $\Delta\chi=\nabla\cdot\vec V$ 解到 2.15 亿样本 / 5.2 GB。**「多重网格用于几何」在本库的第一手**（见 Game Applications 第 5 条）。
 - [[2026-11-24-Lyu — ParaBMG A Parallel Block Multigrid Framework for Large-Scale Evolving Sparse Systems on Unstructured Meshes|ParaBMG 2026]] —— 本页的当代样本：块划分既是粗化产物又是平滑器单位；40,987 个演化系统；$\alpha$ 扫描给出"什么时候乘法赢"的实测边界。
+- [[2026-12-19-Zhu — NePO Matrix-Free Multilevel Preconditioning and Learned Optimization for Injective Surface Parameterization|NePO 2026]] —— **2026 的另一个样本（加法 BPX 的 GPU 版）**：缝三角对角 Galerkin BPX（见 ⑨）；Seam-BPX 比 Jacobi 快 1.7–3.4×、250K 残差低 7×，但总墙钟仍输超节点 Cholesky；3D 版因「旋转锁定」失败。
 - [[Shewchuk 1994 — An Introduction to the Conjugate Gradient Method Without the Agonizing Pain|Shewchuk 1994]] —— 不是多重网格文献，但它给出"$\kappa$ 决定的 $\sqrt\kappa$ 台阶"，**这是理解多重网格为什么还要再降一级的坐标系**。
 - ⚠️ **未入库（本页最大缺口）**：
   - **Brandt 1977**, *Multi-Level Adaptive Solutions to Boundary-Value Problems*, Math. Comp. 31(138):333–390 —— 这条线的源头。**已试 4 条路径（AMS 403 / Weizmann 404 / fatcat TLS 失败 / 各镜像无直链）**，需换 `scholar.archive.org` 或大学课程镜像。
@@ -180,6 +207,7 @@ $$
 
 ## Related Concepts
 
+- [[2026-12-19-Zhu — NePO Matrix-Free Multilevel Preconditioning and Learned Optimization for Injective Surface Parameterization|NePO 2026]] 与 [[Rabinovich — Scalable Locally Injective Mappings (2017)|SLIM 2017]]（2026-12-19 入库）—— 同一场参数化（[[Symmetric Dirichlet Energy]]）：SLIM 的全局步用**稀疏直接法**（符号分解复用），NePO 换成**缝三角 BPX 预条件的 PCG / 学习 V-cycle**。两篇合起来正好演示 ⑥ 的判据：**参数化是「全局低频主导」的椭圆问题 ⇒ 该用乘法 / BPX 这类把低频一次抹掉的路线**。
 - [[Level of Detail]]、[[Scalability and Quality Tiers]] —— **结构同构但目的不同**：LOD 用不同精度省**渲染**，MG 用不同精度省**迭代**。共同点是"不同尺度用不同表示"，差别是 MG 的每一层处理的是**上一层明确没处理的那段误差**（LOD 没有这个承诺）。
 - [[Mesh Simplification]]、[[Subdivision Surfaces]] —— 粗化/细化的几何侧亲戚；MG 的层级构造本质上是一次"保结构的简化"。
 - [[Stam 1995 — Multiple Scattering as a Diffusion Process|Stam 1995]] —— **扩散型问题的第一个实例**：方程是扩散，解用多重网格（$512^2$，30 s），并被 blob FEM 以 150× 反超（见 ⑧）。

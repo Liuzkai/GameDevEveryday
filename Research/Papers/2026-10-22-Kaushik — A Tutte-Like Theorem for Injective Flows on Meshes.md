@@ -216,6 +216,7 @@ status: unread
 ### Related
 
 - **[[Mesh Parameterization]]**：同一个数学家族的另一半——参数化问"这张网格能不能摊平且不叠"，本文问"这张网格上的点能不能流动且不撞"。二者共享 Tutte 的根；
+- **[[Rabinovich — Scalable Locally Injective Mappings (2017)|SLIM 2017]] 与 [[2026-12-19-Zhu — NePO Matrix-Free Multilevel Preconditioning and Learned Optimization for Injective Surface Parameterization|NePO 2026]]**（2026-12-19 补）：参数化一侧的「局部单射」刚被两代求解器（CPU 矩阵权重 + 线搜索 / GPU 无矩阵 + 学习块）做成工程标准，能量是 [[Symmetric Dirichlet Energy]]；本文则是「单射」在**流**上的数学对应物 —— 同一词的两种对象，读时别混。
 - **Neural ODE / Riemannian flow matching**：连续场路线的代表。差别是：它们靠 Lipschitz 保证单射（连续），本文靠组合条件（离散）——**互为补充：一个适合学习，一个适合离线构造**；
 - **[[2026-10-22-Liu — AnyGameRenderer Entity-Consistent Generative Rendering Across Games\|AnyGameRenderer]]**：今天的另一篇。**两者在"什么该被证明、什么只能被测量"上是镜像**——那边是"实体对应关系"（语义性质，只能建 benchmark 去测，连真值都有 34% 的度量噪声）；这边是"轨迹不相交"（几何性质，可以证）。
 

@@ -62,7 +62,7 @@ status: unread
 2003  Floater《Mean value coordinates》：MVC 权重的正式版本（2026 那篇的对照组之一）
 2005  ARAP（Liu et al. / Sorkine & Alexa）：把"角度"换成"局部刚性"，成为今天的默认之一
 2016  Campen, Silva & Zorin：simplicial foliations —— 给出组合意义上的**全局单射**充分条件
-2017  SLIM：可扩展的局部单射映射（把"无翻转"做成可优化的约束）
+2017  SLIM：可扩展的局部单射映射（把"无翻转"做成可优化的约束）→ 2026 年 NePO 把它搬到 GPU（本库 2026-12-19 补）
 2024  TutteNet：用"2D 形变复合"直接构造单射 3D 形变——Tutte 的现代工程版
 2026  [[2026-10-22-Kaushik — A Tutte-Like Theorem for Injective Flows on Meshes|Kaushik & Aigerman]]：
       把 Tutte 定理从"映射"推广到"流"——同一条思路的第三个对象
@@ -206,7 +206,7 @@ $$\min_{U}\ \sum_{T}\frac{1}{d_T}\left|(W_{j_1,T}\ W_{j_2,T}\ W_{j_3,T})\,(U_{j_
   ↓  但"重叠"在光照贴图上是要命的
 2016  Campen：组合条件给出**全局单射**（把保证找回来）
   ↓
-2017  SLIM：把"局部单射"做成可优化约束（工业级求解器）
+2017  SLIM：把"局部单射"做成可优化约束（工业级求解器；2026-12-19 已入库）
   ↓
 2024  TutteNet：用 2D 单射形变复合出 3D 单射形变
   ↓
@@ -231,12 +231,13 @@ $$\min_{U}\ \sum_{T}\frac{1}{d_T}\left|(W_{j_1,T}\ W_{j_2,T}\ W_{j_3,T})\,(U_{j_
 
 - **Sander et al. 2001（stretch metric）**：不是竞争关系，是**互补关系**——本文负责"角度对"，它负责"面积对"。表 1 那个"优化前 3.5 / 优化后 1.52"就是两者串联的结果；
 - **ABF / ABF++（Sheffer & de Sturler 2001/2005）**：同样追求角度最优，但走"直接解角度 + 约束优化"，慢一个量级；今天的 DCC 里两者常同时提供（"Conformal" vs "Angle-Based"）；
-- **[[Mesh Parameterization]]**：本篇是这个概念页的"工业转折点"——从"数学上正确"转向"工程上可用"。
+- **[[Mesh Parameterization]]**：本篇是这个概念页的"工业转折点"——从"数学上正确"转向"工程上可用"；它后来把「保证」这一列交给了 [[Rabinovich — Scalable Locally Injective Mappings (2017)|SLIM 2017]]。
 
 ### Followed By
 
 - **ARAP 系（2005–）**：把目标从"保角"换成"局部刚性"，在低扭曲与单射之间取另一个点；
-- **SLIM（2017）/ 可证单射参数化（Fu 系）**：直接把"无翻转"写成优化约束，成为今天商业展开器的内核之一；
+- **[[Rabinovich — Scalable Locally Injective Mappings (2017)|SLIM 2017]] / 可证单射参数化（Fu 系）**：直接把"无翻转"写成优化约束（能量是 [[Symmetric Dirichlet Energy]]），成为今天研究 / 工具链的默认基线（libigl `igl::slim`）；
+- **[[2026-12-19-Zhu — NePO Matrix-Free Multilevel Preconditioning and Learned Optimization for Injective Surface Parameterization|NePO 2026]]**：同一 SD 能量、GPU 无矩阵（缝三角对角 Galerkin BPX + 学习 V-cycle + Local-LIT）—— 2026-12-19 入库；
 - **[[2026-10-22-Kaushik — A Tutte-Like Theorem for Injective Flows on Meshes|Kaushik & Aigerman 2026]]**：四十年后回到 Tutte，把"调和 ⇒ 单射"从静态映射推广到动态流。
 
 ## Personal Knowledge State
