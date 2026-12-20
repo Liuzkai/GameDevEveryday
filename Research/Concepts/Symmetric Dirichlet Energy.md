@@ -3,7 +3,7 @@ type: concept
 user_level: Normal
 aliases: ["Symmetric Dirichlet Energy", "Symmetric Dirichlet", "SD 能量", "对称狄利克雷能量", "bijective energy", "Bijective Parameterization"]
 prerequisites: ["Mesh Parameterization", "变形梯度 J 与奇异值", "能量最小化与线搜索", "ARAP"]
-first_introduced: "2015（Smith & Schaefer：双射参数化的 Symmetric Dirichlet 能量）；工程化求解器见 SLIM 2017"
+first_introduced: "2015（Smith & Schaefer《Bijective Parameterization with Free Boundaries》式 1 的 $E_D$；原文未用此名）；工程化求解器见 SLIM 2017"
 ---
 
 # Symmetric Dirichlet Energy
@@ -62,6 +62,8 @@ ARAP 的畸变 $D_{ARAP}=\lVert J-R(J)\rVert_F^2$（$R$ 是最近旋转）在「
 
 **工程后果**：光照贴图 UV 的「漏光」来自重叠而不是翻转 —— **SD 能给你「无翻转」，给不了「无重叠」**（见 [[Mesh Parameterization]] 的「保证对照表」）。
 
+**2026-12-20 补（边界不交那一行被谁管）**：原论文 [[Smith 2015 — Bijective Parameterization with Free Boundaries|Smith & Schaefer 2015]] 自己就回答了——**单 chart 内**用局部支撑的边界障碍 $E_B=\max(0,\epsilon/d-1)^2$（$\epsilon$ = 3D seam 边长均值/4，空间哈希加速）+ 内点法解析奇点线搜索，把「边界不交」这一格补成 ✅（**边界自由、每步双射**）。SD / SLIM / NePO 之所以常被写成「只保局部单射」，是因为它们把 $E_B$ 那一半留给了外部（凸边界、Planar-DAT、检测后处理）——**不是 SD 管不了，是默认的求解器没带 $E_B$**。
+
 ### ④ 为什么它难优化：没有二次 majorizer
 
 这是 SLIM 2017 §4 的**关键否定结论**，也是理解「为什么参数化求解器都长这样」的锁：
@@ -111,7 +113,7 @@ SLIM Table II 列的是「可分离等距能量」$D(\sigma)=\sum_i f_i(\sigma_i
 2002  Lévy 等 LSCM                            共形、线性、自由边界、可证无翻转（本库）
 2004–2007  ARAP                               局部/全局；但会翻面、有收缩偏置（本库外）
 2012  Lipman                                 Bounded distortion 空间（本库外）
-2015  Smith–Schaefer                         Symmetric Dirichlet + 无翻转最大步长（本库外；今日能量的正式化）
+2015  ★ Smith–Schaefer                      ED（式 1）+ 边界障碍 EB + 解析奇点内点法：自由边界、每步双射（本库；今日能量的正式化）
 2016  Kovalsky 等 AQP                        固定 Laplacian 的二次代理（本库外）
 2017  ★ Rabinovich 等 SLIM                  加权 proxy（2×2 矩阵权重，SVD 下逐轴）+ 线搜索；SD 的工业级求解器（本库）
 2017  Shtengel 等 Composite Majorization      复合 majorizer（本库外）
@@ -126,7 +128,7 @@ SLIM Table II 列的是「可分离等距能量」$D(\sigma)=\sum_i f_i(\sigma_i
 
 | 论文 | 年 | 在本页的位置 |
 |---|---|---|
-| Smith & Schaefer，*Bijective Parametric Mappings with the Symmetric Dirichlet*（arXiv:1502.03808） | 2015 | **能量的正式化 + 无翻转最大步长**（$\alpha_{\max}$）—— 库外，SLIM 与 NePO 都引 |
+| [[Smith 2015 — Bijective Parameterization with Free Boundaries\|Smith & Schaefer 2015]] | 2015 | **能量的正式化（式 1）+ 无翻转最大步长 $t_{\max}$（式 4）+ 边界障碍 $E_B$** —— 原文叫 "our isometric distortion $E_D$"；**库内**（2026-12-20 入库） |
 | [[Rabinovich — Scalable Locally Injective Mappings (2017)\|Rabinovich et al. 2017（SLIM）]] | 2017 | **工业级求解器**：矩阵权重 $W$ 的闭式（式 20 / 28 / 32）、无 majorizer 的论证、线搜索、百万面级；**库内** |
 | [[2026-12-19-Zhu — NePO Matrix-Free Multilevel Preconditioning and Learned Optimization for Injective Surface Parameterization\|Zhu 2026（NePO）]] | 2026 | **同一 SD 的 GPU 路线**：缝三角对角 Galerkin BPX + 学习 V-cycle + Local-LIT；Table 1/2 全部是 SD 口径（$E-2$）—— **库内** |
 | Fu 等，*Computing Locally Injective Mappings by Advanced MIPS*（AMIPS，2015） | 2015 | 指数型非旋转不变能量 —— 库外；SLIM Table II 对照 |
@@ -186,7 +188,7 @@ SLIM Table II 列的是「可分离等距能量」$D(\sigma)=\sum_i f_i(\sigma_i
 
 | 缺口 | 为什么重要 | 补法 |
 |---|---|---|
-| **Smith & Schaefer 2015 原文未读** | SD 能量的正式化与无翻转最大步长 $\alpha_{\max}$ 是 SLIM 线搜索的全部来源；库内只有二手 | 读 arXiv:1502.03808（库外，值得入库为经典） |
+| ~~**Smith & Schaefer 2015 原文未读**~~ ✅ **2026-12-20 已结清** | SD 能量的正式化与无翻转最大步长 $\alpha_{\max}$ 是 SLIM 线搜索的全部来源；库内只有二手 | 已入库 [[Smith 2015 — Bijective Parameterization with Free Boundaries\|Smith & Schaefer 2015]]（11 图 + PDF）：式 1–3 的能量、§3.3 的奇点线搜索、§3.2 的 $E_B$ |
 | **「无翻转」的判定与生产验收** | 「无翻转 ≠ 无重叠」这条会直接影响 lightmap 输出现场 | 见 [[Mesh Parameterization]] 的 Next Step：拿一个 lightmap UV 在 Blender 里看岛有没有叠 |
 | **Hessian 的解析特征系（Smith 2019）** | NePO 用它做 4×4 特征分解；不理解就看不懂 $H^{\pm1/2}$ 的闭式 | 先接受「4×4 对称矩阵，逐三角形解析特征值」的结论；要用时再补 |
 | **$\det J$ 在 3D 的对应物** | 3D 体参数化里 $\det J>0$ 的障碍怎么写、为什么更难 | SLIM §7 的 3D 应用只是转述；需查 3D SD / Garanzha / LIM 一手 |
@@ -196,7 +198,7 @@ SLIM Table II 列的是「可分离等距能量」$D(\sigma)=\sum_i f_i(\sigma_i
 1. **（20 分钟）读 [[Rabinovich — Scalable Locally Injective Mappings (2017)|SLIM 2017]] 的 §4（式 11–20）**：亲手把 $W=\big(\frac12\nabla D(J)(J-R)^{-1}\big)^{1/2}$ 从「梯度匹配」推一遍；
 2. **（30 分钟）读 [[2026-12-19-Zhu — NePO Matrix-Free Multilevel Preconditioning and Learned Optimization for Injective Surface Parameterization|NePO 2026]] 的 §1 与 §3（两个病）**：把「尖点 $\sigma_2\sim10^{-4}$ ⇒ Hessian $10^{16}$」与「$\lVert J^{-1}\rVert_F^2$ 的 $\sigma^{-2}$ 爆炸」连起来 —— **墙的高度就是数值困难的源头**；
 3. **（可选 30 分钟实验）**：在 libigl 里调 `igl::slim` 跑一个小网格，改能量（SD / 指数 / ARAP）看翻面数 —— 把「ARAP 会翻、SD 不会」变成手感；
-4. **待办**：若批次里出现「Smith & Schaefer 2015 的 PDF 可下载源」，把它入库为经典。
+4. ~~**待办**：若批次里出现「Smith & Schaefer 2015 的 PDF 可下载源」，把它入库为经典。~~ ✅ **2026-12-20 已做**：作者主页 PDF 已入库（[[Smith 2015 — Bijective Parameterization with Free Boundaries|Smith & Schaefer 2015]]，11 图）。
 
 ## Notes
 
@@ -209,4 +211,6 @@ SLIM Table II 列的是「可分离等距能量」$D(\sigma)=\sum_i f_i(\sigma_i
   - 比较两篇论文的数字前，**先乘 2 或除 2**。
 - **与 [[Corotated Elasticity]] / ARAP 的分工**：那几页讲「$\lVert J-R\rVert_F^2$ 与局部/全局」；本页只讲「加了 $\lVert J^{-1}\rVert_F^2$ 这一道墙之后发生了什么」。
 - **与 [[Mesh Parameterization]] 的分工**：那一页是「领域地图」（三个目标、三步流水线、保证对照表）；本页是「一种能量」（定义、为什么、怎么算、局限）。
-- **库内时间线（可点）**：[[Levy — Least Squares Conformal Maps for Automatic Texture Atlas Generation (2002)|LSCM 2002]] → [[Rabinovich — Scalable Locally Injective Mappings (2017)|SLIM 2017]]（SD 的工业级求解器）→ [[2026-12-19-Zhu — NePO Matrix-Free Multilevel Preconditioning and Learned Optimization for Injective Surface Parameterization|NePO 2026]]（SD 的 GPU 无矩阵路线）。
+- **库内时间线（可点）**：[[Smith 2015 — Bijective Parameterization with Free Boundaries|Smith & Schaefer 2015]]（式 1 的定义 + $E_B$ + $t_{\max}$）→ [[Levy — Least Squares Conformal Maps for Automatic Texture Atlas Generation (2002)|LSCM 2002]] → [[Rabinovich — Scalable Locally Injective Mappings (2017)|SLIM 2017]]（SD 的工业级求解器）→ [[2026-12-19-Zhu — NePO Matrix-Free Multilevel Preconditioning and Learned Optimization for Injective Surface Parameterization|NePO 2026]]（SD 的 GPU 无矩阵路线）。
+- **2026-12-20 入库补记**：原文（[[Smith 2015 — Bijective Parameterization with Free Boundaries|Smith & Schaefer 2015]]）把式 1 叫 **"our isometric distortion $E_D$"**，**没有出现 "Symmetric Dirichlet" 字样**——「SD」这个名字是后来（SLIM 2017 一系）叫开的；更早的相近形式是 Schreiner 等 2004 的 symmetric stretch energy（面积加权不同）。原文的允许度量族（$\sigma_1\to0\Rightarrow\infty$）正是本页 ② 的出处：共形 $\sigma_2/\sigma_1$、MIPS、max isometric、isometric $\sqrt{\sigma_2^2+\sigma_1^{-2}}$、SD；LSCM $(\sigma_1-\sigma_2)^2$ 与 ARAP $(\sigma_1-1)^2+(\sigma_2-1)^2$ 在 $\sigma_1=0$ 有限 ⇒ 会翻面。
+- **⚠️ 书目纠错（2026-12-20）**：本页旧版在 Important Papers 里把原文记成《Bijective Parametric Mappings with the Symmetric Dirichlet》+ `arXiv:1502.03808`。实测该 arXiv 号是 James 等《Gravitational Lensing by Spinning Black Holes in Astrophysics, and in the Movie Interstellar》（完全无关）；正确书目是 **ACM TOG 34(4):1–9, 2015-07-27, DOI 10.1145/2766947**。[[Rabinovich — Scalable Locally Injective Mappings (2017)|SLIM 2017]]、[[2026-12-19-Zhu — NePO Matrix-Free Multilevel Preconditioning and Learned Optimization for Injective Surface Parameterization|NePO 2026]]、[[2026-12-19]] 已同步改正。

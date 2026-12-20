@@ -65,7 +65,7 @@ status: unread
 2009  Bommes 等              贪心 stiffening（标量权重 IRLS 一系）（本库外；SLIM 的对照）
 2013  Martin 等              多尺度梯度滤波的非线性优化（SLIM 比它快 >200×）
 2014  Poranne–Kimmel        AQP 的前身 / 加速二次代理（本库外）
-2015  Smith–Schaefer         Symmetric Dirichlet + 无翻转最大步长 arXiv:1502.03808（本库外；SLIM 的能量与线搜索）
+2015  ★ Smith–Schaefer       SD 式 1 + 边界障碍 EB + 解析奇点内点法：自由边界、每步双射、tmax（本库；SLIM 的能量与线搜索）
 2016  Kovalsky 等             AQP：固定 cotangent Laplacian 的可复用分解（本库外；SLIM 的主要对照）
 2017  ★ Rabinovich 等        SLIM：加权 proxy + 线搜索 + 任意能量（本库；今日经典）
 2017  Shtengel 等            Composite Majorization（本库外）
@@ -258,7 +258,7 @@ AQP（Kovalsky 2016）用**固定 cotangent Laplacian** 替代真 Hessian：$d_k
 2002  LSCM          线性、复解析、自由边界（本库）
 2004–2007  ARAP      非线性能量 + local/global（本库外）
 2008  Liu 等         local/global 的收敛加速（本库外）
-2015  Smith–Schaefer SD + 无翻转最大步长（本库外）
+2015  Smith–Schaefer  SD 式 1 + 边界障碍 EB + 最大无翻转步长 tmax（本库）
 2016  AQP            二次代理 + 固定 Laplacian（本库外）
 2017  ★ SLIM        加权 proxy（2×2 矩阵权重）+ 线搜索 → 百万面级、任意能量（本库）
 2017  CM（Shtengel）  复合 majorizer（本库外）
@@ -275,7 +275,7 @@ AQP（Kovalsky 2016）用**固定 cotangent Laplacian** 替代真 Hessian：$d_k
 ### Based On
 
 - **ARAP local/global**：Liu 等 2008（*A Local/Global Approach to Mesh Parameterization*，SGP 2008）与 Sorkine & Alexa 2007（*As-Rigid-As-Possible Surface Modeling*） —— 局部旋转 $R=UV^\top$ + 全局稀疏系统的范式；SLIM 的 $W=I$ 特例就是它。
-- **Smith & Schaefer 2015**（*Bijective Parametric Mappings with the Symmetric Dirichlet*）：[[Symmetric Dirichlet Energy]] 的定义与「最大无翻转步长 $\alpha_{\max}$」的公式（§3.3）—— SLIM 的能量 + 线搜索基础。
+- **[[Smith 2015 — Bijective Parameterization with Free Boundaries|Smith & Schaefer 2015]]**（*Bijective Parameterization with Free Boundaries*，ACM TOG 34(4):1–9，DOI 10.1145/2766947）：[[Symmetric Dirichlet Energy]] 的定义（式 1）与「最大无翻转步长 $t_{\max}=\alpha_{\max}$」的解析式（§3.3：三角形退化与边界边–顶点共线共用一个二次式的最小正根）—— SLIM 的能量 + 线搜索基础。**（2026-12-20 改正：库内旧记的标题《Bijective Parametric Mappings with the Symmetric Dirichlet》与 `arXiv:1502.03808` 都是错的；那个 arXiv 号是一篇黑洞透镜论文，本文不在 arXiv）**
 - **Bergou 等 2008 / Bommes 2009**：二次代理 / 重加权的一系（SLIM 把「标量权重」升级成「矩阵权重」）。
 - **Liu 等 2008（reweighted）**：标量 IRLS 权重 $w^k_f=D(J^{k-1}_f)/\lVert J^{k-1}_f-R^k_f\rVert_F^2$ —— 被 §5 与 Fig 4 证明不够。
 
@@ -330,7 +330,7 @@ AQP（Kovalsky 2016）用**固定 cotangent Laplacian** 替代真 Hessian：$d_k
 - 式（19）→（20）的推导：为什么 $W^\top W+WW^\top=\nabla D(J)(J-R)^{-1}$ 有唯一对称 PSD 解、为什么是主平方根；
 - 式（29）的条件 $\nabla_S D(S_J)(S_J-I)\succeq0$ 对哪些能量成立（可分离等距定理）；
 - 式（37）–（39）的一般 $\Lambda$ 推广与 App B.2 的证明；
-- 线搜索里 $\alpha_{\max}$（Smith & Schaefer 2015 §3.3）的解析式；
+- 线搜索里 $\alpha_{\max}$（= [[Smith 2015 — Bijective Parameterization with Free Boundaries|Smith & Schaefer 2015]] §3.3 的 $t_{\max}$）的解析式：式 4 的二次式最小正根（三角形退化 + 边界边–顶点共线）；
 - 「为什么 $d_k$ 是下降方向」：只有梯度匹配（没有 majorizer）时仍能保证 $\nabla E^\top d_k<0$ 的条件；
 - 与 AQP 的关系：$d_k=-L_w^{-1}g$、$L_w$ 每步变、真 Hessian = Newton。
 

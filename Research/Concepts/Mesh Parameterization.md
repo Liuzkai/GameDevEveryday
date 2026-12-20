@@ -115,6 +115,8 @@ LSCM 的处置方式很有代表性（图 6）：**用 stencil 把参数域画�
        → "一键展开"从此能落地；代价是放弃了全局单射
 2001/2003  ABF / ABF++（Sheffer & de Sturler）：直接解角度，质量更好，更慢
 2005  ARAP（Liu et al. / Sorkine & Alexa）：目标从"保角"换成"局部刚性"
+2015  ★ Smith & Schaefer：SD 式 $E_D$ + 局部支撑边界障碍 $E_B$ + 解析奇点内点法（本库）
+      自由边界（不钉凸边界、不改 seam）+ 每步都是双射；SLIM 的 $\alpha_{\max}$ = 它的 $t_{\max}$
 2016  Campen, Silva & Zorin：simplicial foliations —— 组合意义上的**全局单射**条件
 2017  SLIM：把"局部单射"写成可优化的约束（工业级求解器；能量 = Symmetric Dirichlet）
 2024  TutteNet（Sun, Groueix, Song, Huang, Aigerman）：用 2D 单射形变复合出 3D 单射形变
@@ -145,6 +147,7 @@ Campen/SLIM/TutteNet  用"组合条件 / 约束优化 / 复合构造"把保证�
 | Sheffer & de Sturler — ABF | 2001 | 角度最优路线 | 角度最优（需后处理保单射） | 未入库 |
 | Sander et al. — Texture Mapping Progressive Meshes | 2001 | **度量**（stretch） | —（是尺子，不是方法） | 未入库 |
 | [[2026-10-30-Liu — Texture Consolidation of Generated Multi-View Renderings\|Liu et al. — Texture Consolidation]] | 2026 | **消费者**（atlas 的下游：多份贴图怎么合成一张） | —（不产生 UV，但**暴露了接缝误差的结构**） | Normal（已读） |
+| [[Smith 2015 — Bijective Parameterization with Free Boundaries\|Smith & Schaefer — Bijective Parameterization with Free Boundaries]] | 2015 | **自由边界的双射**：能量 $E_D$（SD 式 1）+ 局部支撑边界障碍 $E_B$ + 解析奇点内点法 | **双射（单 chart 可证：无翻转 + 边界不交）；边界自由** | Normal |
 | Campen, Silva & Zorin — Bijective Maps from Simplicial Foliations | 2016 | **全局单射的回归** | 组合条件下的全局单射 | Hard |
 | [[Rabinovich — Scalable Locally Injective Mappings (2017)\|Rabinovich et al. — Scalable Locally Injective Mappings (SLIM)]] | 2017 | **局部单射的工程化**（任意能量、百万面级） | 无翻转（$\infty$ 障碍 + 线搜索）+ 低畸变；**不保证全局单射** | Normal |
 | [[2026-12-19-Zhu — NePO Matrix-Free Multilevel Preconditioning and Learned Optimization for Injective Surface Parameterization\|Zhu — NePO: Matrix-Free Multilevel…]] | 2026 | **GPU 无矩阵多尺度 + 学习块**（同一 SD 能量） | 0 翻转由 Local-LIT 保证；不保证全局单射 | Hard |
@@ -160,11 +163,14 @@ Campen/SLIM/TutteNet  用"组合条件 / 约束优化 / 复合构造"把保证�
 | **LSCM 2002** | ❌ **不保证** | ✅ **可证** | ✅ **只需钉 2 点** | 好（共形） | 一次线性求解 |
 | ABF / ABF++ | ❌（需后处理） | 通常 ✅ | ✅ | **最好** | 约束优化，慢 |
 | ARAP | ❌（需局部单射约束） | 可约束 | ✅ | 好（低拉伸） | 非线性，中 |
+| [[Smith 2015 — Bijective Parameterization with Free Boundaries\|Smith–Schaefer 2015]] | ✅ **单 chart 可证**（无翻转 + $E_B$ + 解析奇点步长） | ✅（$E_D$，min 4） | ✅（$E_B$ + 空间哈希） | 好（SD 畸变） | 非线性 L-BFGS；2 万面 35.5 s（2015 i7-3770K） |
 | [[Rabinovich — Scalable Locally Injective Mappings (2017)\|SLIM 2017]] / 双射方法 | ❌（只证**局部**单射；无重叠不保证） | ✅（$\infty$ 障碍 + 线搜索） | ✅ | 可调（SD / ARAP / AMIPS…） | 非线性；每步一个稀疏系统（2017 CPU：470K 面 13.5 s） |
 | [[2026-12-19-Zhu — NePO Matrix-Free Multilevel Preconditioning and Learned Optimization for Injective Surface Parameterization\|NePO 2026]]（GPU 无矩阵） | ❌（同上；Planar-DAT 的边界不交叉是软约束） | ✅（Local-LIT 逐顶点截断） | ✅（+Planar-DAT） | 可调（SD / ARAP / untangling） | 100–200 步 V-cycle；250K 面 20 s vs 直接法 0.8 s |
 | **2026 流版本** | ✅（**流**的单射，非映射） | — | ✅（任意正权 Laplacian） | 由权重决定 | 一次线性求解 + 可微优化 |
 
 **2026-12-19 补**：上表「SLIM / 双射方法」一行现在可以拆成两个具体实现 —— [[Rabinovich — Scalable Locally Injective Mappings (2017)|SLIM 2017]]（CPU 稀疏直接法 + 线搜索）与 [[2026-12-19-Zhu — NePO Matrix-Free Multilevel Preconditioning and Learned Optimization for Injective Surface Parameterization|NePO 2026]]（GPU 无矩阵 + 逐顶点截断）；两者的能量都是 [[Symmetric Dirichlet Energy]]。**注意「无翻转」那一列的 ✅ 指的是局部单射**；全局单射（无重叠）在 2016 之后只有组合条件 / 凸边界 / 显式检测能保证。
+
+**2026-12-20 补（自由边界的那一格被补上了）**：表里新加的 **[[Smith 2015 — Bijective Parameterization with Free Boundaries|Smith & Schaefer 2015]]** 是「双射」这条线里唯一**既自由边界、又单 chart 可证双射**的方法：$E_D$（SD 式 1）管局部不翻，$E_B$（边界障碍，$\epsilon$ = seam 边长均值 /4）管边界不交，内点法的式 4 二次式（三角形退化 + 边界边–顶点共线的最小正根）算 $t_{\max}$ ⇒ **每一步都还是双射**。代价：非凸无全局极小保证（Fig 10）、起点仍需 Tutte 凸边界、比 ARAP 慢（Table 2）；而且**它管的「全局」只到单 chart 边界——多 chart 之间的重叠（packing）仍不在范围内**。**读法**：这一页的「保证对照表」现在从 Tutte 1963 到 2026 是完整的：凸边界 → 自由边界（LSCM）→ 局部单射（SLIM/NePO）→ 自由边界双射（Smith–Schaefer）→ 组合全局单射（Campen）→ 流的单射（Kaushik 2026）。
 
 ## Related Concepts
 
@@ -172,9 +178,7 @@ Campen/SLIM/TutteNet  用"组合条件 / 约束优化 / 复合构造"把保证�
 - **[[Skinning]]**：另一个"把一个空间的东西搬到另一个空间"的问题。**结构上同源**（都是"用一组权重把若干变换/位置混合起来"），**但保证完全不同**：蒙皮要的是"混合后仍是刚体"（[[Kavan — Geometric Skinning with Approximate Dual Quaternion Blending (2008)|DQS]] 解决），参数化要的是"映射后仍是单射"。**两篇经典可以并读**：都在问"混合/求解之后，那个好性质还在不在"；
 - **[[Physically Based Rendering]]**：UV 的下游消费者。**参数化的失真会以"贴图看起来被拉长"的形式出现在 PBR 材质里**——而美术往往归因于贴图本身；
 - **[[Multigrid]]**（**2026-11-24 补：那张表最后一列的价钱**）：上面"保证对照表"的成本列有七行写着"一次线性求解"——**而"一次"是骗人的**：边界控制点一动、手柄一拖，就要重解一次，一拖就是几十上百次。[[2026-11-24-Lyu — ParaBMG A Parallel Block Multigrid Framework for Large-Scale Evolving Sparse Systems on Unstructured Meshes|ParaBMG 2026]] 把 QHM（变边界约束的准调和映射）做成"拖边界点、UV 实时跟"，靠的不是更快的求解器，是**层级复用**（稀疏结构不变 ⇒ 建一次用一万次）。**判据：'一次线性求解'的成本要看你要解多少次。**
-- **[[Symmetric Dirichlet Energy]]**（2026-12-19 新建，第 99 个）：本页「无翻转」那一列的**数学实现**——$D(J)=\lVert J
-Vert_F^2+\lVert J^{-1}
-Vert_F^2$、翻转 $+\infty$、为什么没有二次 majorizer、SLIM 的 2×2 矩阵权重与 NePO 的截断。
+- **[[Symmetric Dirichlet Energy]]**（2026-12-19 新建，第 99 个）：本页「无翻转」那一列的**数学实现**——$D(J)=\lVert JVert_F^2+\lVert J^{-1}Vert_F^2$、翻转 $+\infty$、为什么没有二次 majorizer、SLIM 的 2×2 矩阵权重与 NePO 的截断；**2026-12-20 补**：原文 [[Smith 2015 — Bijective Parameterization with Free Boundaries|Smith & Schaefer 2015]] 入库，式 1 的定义与边界障碍 $E_B$ 都在那里。
 - **[[2026-10-22-Kaushik — A Tutte-Like Theorem for Injective Flows on Meshes|Kaushik & Aigerman 2026]]**：把"参数化"的数学搬到"流"上。**参数化是"每点去哪"，流是"每点沿什么路径走"**——同一套调和理论的两个用途。
 - **[[Rabinovich — Scalable Locally Injective Mappings (2017)|SLIM 2017]] 与 [[2026-12-19-Zhu — NePO Matrix-Free Multilevel Preconditioning and Learned Optimization for Injective Surface Parameterization|NePO 2026]]**（2026-12-19 入库）：本页「保证对照表」最后两行的两个实现 —— 一代 CPU 直接法（470K 面 13.5 s，25M 面 80 min）与一代 GPU 无矩阵（NePO 的 Table 1/2 把 libigl SLIM 当头号基线）。**读法**：先看本页的「保证」三列，再看这两篇的「怎么解」。
 - **[[2026-10-30-Liu — Texture Consolidation of Generated Multi-View Renderings|Liu 2026]]**：atlas 的**下游消费者**，也是把"接缝"从美术问题变成数学问题的第一篇。它的两步（曲面域对齐 → 梯度域融合）正好对应本页的两条老约束：曲面域对齐是在**绕开"UV 展开的扭曲"**，梯度域融合是在**绕开"多片 chart 的 DC 不一致"**。**如果一个任务要给同一张曲面拼 N 份证据（多视角生成、扫描重建、贴花叠加、Lightmap 修补），先问"这 N 份在哪个域对齐"。**

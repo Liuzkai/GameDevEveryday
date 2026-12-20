@@ -69,7 +69,7 @@ status: unread
 2002  ★ Lévy 等             LSCM：复线性最小二乘，自由边界 + 可证无翻转（本库）
 2004  Liu 等 / 2007 Sorkine–Alexa   ARAP：局部-全局（local/global）求解范式（本库外）
 2008  Liu 等                ARAP 的局部/全局迭代与加速（本库外）
-2015  Smith–Schaefer        Symmetric Dirichlet + 无翻转的最大步长（arXiv:1502.03808）
+2015  ★ Smith–Schaefer     SD 式 1 + 边界障碍 EB + 最大无翻转步长 tmax（TOG 34(4)；本库）
 2016  Kovalsky 等           AQP：固定 Laplacian 的二次代理，每次可复用数值分解（本库外）
 2017  ★ Rabinovich 等       SLIM：加权 proxy（每三角形一个 2×2 矩阵权重）+ 线搜索（本库，今日经典）
 2017  Claici 等             AKVF：isometry-aware preconditioning（本库外）
@@ -334,7 +334,7 @@ $$
 ### Based On
 
 - **[[Rabinovich — Scalable Locally Injective Mappings (2017)|SLIM 2017]]** —— **最重要的祖先与直接基线**：同一个 [[Symmetric Dirichlet Energy]] 目标、同一条「局部/全局 + 每步一个稀疏线性系统」的路线（SLIM 的解是 NePO 要替掉的「全局步」）。NePO 的 SLIM 基线来自 libigl 的 `igl::slim`。
-- **Smith & Schaefer 2015**（Symmetric Dirichlet / 无翻转最大步长）—— 能量定义与「$\infty$ 障碍」的源头；SLIM 的线搜索也基于它。
+- **[[Smith 2015 — Bijective Parameterization with Free Boundaries|Smith & Schaefer 2015]]**（Symmetric Dirichlet 式 1 / 边界障碍 / 无翻转最大步长 $t_{\max}$）—— 能量定义与「$\infty$ 障碍」的源头；SLIM 的线搜索也基于它；**Local-LIT 的逐三角形截断（$\det J(t)=0$ 的最小正根）就是它的式 4**。
 - **Bramble–Pasciak–Xu 1990（BPX）** —— 加法多层预条件 $M^{-1}=H_0^{-1}+w_c\sum_\ell P_\ell H_\ell^{-1}P_\ell^\top$ 的出处；NePO 的贡献是「分层精确对角块在分段常数聚合下 = 缝三角 scatter」。
 - **Vaněk 等 1996（SA-AMG）** —— SA-BPX 对照的出处；**Smith 等 2019（解析特征系）** —— 4×4 解析特征值分解的来源；**Shtengel 等 2017（Composite Majorization）** —— 另一条 CPU 基线。
 - **Tutte 1963 / Floater 1997** —— 无翻转初始化（凸边界重心嵌入），整个流水线的起点。
