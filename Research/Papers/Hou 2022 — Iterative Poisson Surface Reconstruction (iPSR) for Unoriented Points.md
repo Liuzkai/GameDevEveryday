@@ -41,7 +41,7 @@ status: unread
 
 - **1992 · [[Hoppe 1992 — Surface Reconstruction from Unorganized Points|Hoppe 1992]]**：第一个把「无向点 → 一致朝向」当核心问题处理的工作。局部切平面 + 最小生成树传播符号，代价函数编码「跳变代价」。**朝向是沿图传播出来的，依赖局部平面假设。**
 - **2006 · [[Kazhdan 2006 — Poisson Surface Reconstruction|Kazhdan 2006（PSR）]]**：把场改成全局解 $\Delta\chi=\nabla\cdot\vec V$，要求「整片朝外」而不是「相邻一致」—— 局部一处翻号就污染散度场。**朝向的担子更重了。**
-- **2013 · Screened PSR（Kazhdan & Hoppe，库外）**：加 screened 项（$\alpha$）保细节、Dirichlet 边界。iPSR 全文把它当唯一内核。
+- **2013 · [[Kazhdan 2013 — Screened Poisson Surface Reconstruction|Screened PSR]]（Kazhdan & Hoppe，本库 2026-12-21 入库）**：加 screened 项（$\alpha$）保细节、Dirichlet 边界。iPSR 全文把它当唯一内核。
 - **2019–2021 · 绕开朝向的三条路（库外）**：VIPSS（Huang 等 2019，变分）、Dipole Propagation（Metzer 等 2021，偶极子场）、DPSR（Peng 等 2021，固定 $256^3$ 体素化）。它们**换表示**来绕开定向要求，代价是慢、内存大、或分辨率锁死。
 - **2022 · iPSR（本文）**：不换表示，**换流程** —— 把「先定向、再重建」的串行依赖变成「重建 ↔ 重定向」的交替迭代。**方向反了：不是从点算朝向，而是从等值面读朝向。**
 - **2026 · [[2026-12-17-Zou — PNFSurf Gaussian Surface Reconstruction Guided by Projective Normal Fields|Zou 2026（PNFSurf）]]**：把同一件事推进到高斯 —— 连「符号」都不要了，只要「轴」：把秩一投影子松弛到凸集、用凸优化解张量场，**翻号不变**。iPSR 与 PNF 是「无向 → 一致」的两条正交路（迭代 vs 张量）。
@@ -215,7 +215,7 @@ status: unread
 ### Based On
 
 - [[Kazhdan 2006 — Poisson Surface Reconstruction|Kazhdan 2006（PSR）]] —— 每轮的黑盒内核；向内法线的符号约定也来自它。
-- **Screened PSR（Kazhdan & Hoppe 2013，库外）** —— 实际调用的是它（$\alpha=10$，Dirichlet 边界）。
+- **[[Kazhdan 2013 — Screened Poisson Surface Reconstruction|Screened PSR（Kazhdan & Hoppe 2013）]]（本库已入库）** —— 实际调用的是它（$\alpha=10$，Dirichlet 边界）。
 - [[Lorensen 1987 — Marching Cubes A High Resolution 3D Surface Construction Algorithm|Lorensen & Cline 1987]] —— 八叉树版 marching cubes，负责每轮从 $\chi$ 取等值面（等值 = 样本处 $\chi$ 的均值）。
 - **Katz 2007（HPR，库外）** —— 可见性初始化。
 - [[Hoppe 1992 — Surface Reconstruction from Unorganized Points|Hoppe 1992]] —— 思想祖先：最早把「朝向传播」当成核心问题；iPSR 用全局等值面替代 MST 邻接图做同一件事。
@@ -312,3 +312,4 @@ status: unread
 - **一处作者自己的提醒（值得记住）**：iPSR 输出前用预测法线**再跑一遍** screened PSR；流程是「迭代出法线 → 用最后一组法线求一次解」，不要在循环中途取结果。
 - **与 12-15 的 Shi 2026 的关系**：Shi 2026 做的是「相对一致性」（邻域一致），iPSR 做的是「从等值面读绝对向内」—— 两者可以互补：一个管「在哪里断」（相对朝向的全局优化），一个管「哪个方向算内」（由重建给出）。
 - **未做的对照**：iPSR vs PNF 没有横向实测（没有代码 / 不同输入域 —— iPSR 是纯点，PNF 绑定 3DGS 高斯）。若日后有同时输出两套结果的工作，可补。
+- **2026-12-21 补记（Screened PSR 入库）**：[[Kazhdan 2013 — Screened Poisson Surface Reconstruction|Kazhdan & Hoppe 2013]] 已入库（ACM TOG 32(3):29，[[Screened Poisson Equation]] 第 100 个概念）—— 本页两处「库外」改链接。对本页关键接口的补充：① iPSR 用的是 **$\alpha=10$ + Dirichlet** 是为保闭合输出（2013 默认是 $\alpha=4$ + Neumann；同一实现两组参数按「要不要闭口」各取所需）；② 2013 **$\alpha=0$ 严格退回 2006**，所以「screened PSR」与「PSR」在内核上是同一份代码；③ 2013 的 $\chi\in\{\pm\frac12\}$、**零点就是等值面**（不再是 2006 的样本均值 $\gamma$）—— iPSR 读 inward normal 时等值面的阈值口径不变（零）。

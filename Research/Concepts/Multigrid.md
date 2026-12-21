@@ -102,7 +102,7 @@ $$
 \left(K + \alpha M\right)x = b,\qquad \alpha = \Delta t^{-2}
 $$
 
-质量项 $M$ 充当**屏蔽项**——**这正是 screened Poisson 方程**（$\alpha$ 就是屏蔽系数的平方）。
+质量项 $M$ 充当**屏蔽项**——**这正是 screened Poisson 方程**（$\alpha$ 就是屏蔽系数的平方）。**同一个代数形状在点云重建里是 $L+\alpha m$**：[[Kazhdan 2013 — Screened Poisson Surface Reconstruction|Kazhdan & Hoppe 2013]] 把点值约束写成点质量矩阵 $\alpha m$（与 $L$ **同稀疏**，多重网格照用），并证明细化一层要乘 $2^d$ 才保持尺度无关（否则远离样本回到 0、包围盒附近长出假面片）——三种内积并排见 [[Screened Poisson Equation]]。
 
 - $\alpha$ 大（短时间步、几乎纯惯性）：远处的影响被屏蔽 ⇒ **耦合短程** ⇒ 局部校正够用 ⇒ **加法赢**（MAS 的便宜占上风）。
 - $\alpha\to0$（静态极限）：耦合贯穿整个网格 ⇒ **低频主导** ⇒ **乘法赢**（且差距随 $n$ 放大）。
@@ -194,6 +194,7 @@ $$
 ## Important Papers
 
 - [[Kazhdan 2006 — Poisson Surface Reconstruction|Kazhdan 2006]] —— **几何侧样本**：八叉树节点函数 + 受限空间 CG + 块 Gauss–Seidel，把 $\Delta\chi=\nabla\cdot\vec V$ 解到 2.15 亿样本 / 5.2 GB。**「多重网格用于几何」在本库的第一手**（见 Game Applications 第 5 条）。
+- [[Kazhdan 2013 — Screened Poisson Surface Reconstruction|Kazhdan & Hoppe 2013]] —— **同一台机器的升级版**：$L+\alpha m$ 与 $L$ 同稀疏（见 ⑥）；**层级点聚簇**（QSplat 式）消掉筛选的 $\log^2$、**共形八叉树 + 累积向量**（$\hat x_{d-1}=P\hat x_{d-2}+x_{d-1}$，每层只减一层约束）消掉 $\log$ ⇒ $O(|P|)$ 线性；逐层权重 $2^d$。实现上把 2006 原版加速 2–3×，**带筛选也比原版快**（David d11：609 s vs 1710 s）。
 - [[2026-11-24-Lyu — ParaBMG A Parallel Block Multigrid Framework for Large-Scale Evolving Sparse Systems on Unstructured Meshes|ParaBMG 2026]] —— 本页的当代样本：块划分既是粗化产物又是平滑器单位；40,987 个演化系统；$\alpha$ 扫描给出"什么时候乘法赢"的实测边界。
 - [[2026-12-19-Zhu — NePO Matrix-Free Multilevel Preconditioning and Learned Optimization for Injective Surface Parameterization|NePO 2026]] —— **2026 的另一个样本（加法 BPX 的 GPU 版）**：缝三角对角 Galerkin BPX（见 ⑨）；Seam-BPX 比 Jacobi 快 1.7–3.4×、250K 残差低 7×，但总墙钟仍输超节点 Cholesky；3D 版因「旋转锁定」失败。
 - [[Shewchuk 1994 — An Introduction to the Conjugate Gradient Method Without the Agonizing Pain|Shewchuk 1994]] —— 不是多重网格文献，但它给出"$\kappa$ 决定的 $\sqrt\kappa$ 台阶"，**这是理解多重网格为什么还要再降一级的坐标系**。
@@ -205,6 +206,7 @@ $$
 
 ## Related Concepts
 
+- [[Screened Poisson Equation]] —— ④ ⑥ 里那个「$+\alpha$ 零阶项」的专页：全定义域 $(K+\Delta t^{-2}M)x=b$、稀疏点 $L+\alpha m$（[[Kazhdan 2013 — Screened Poisson Surface Reconstruction|Kazhdan & Hoppe 2013]]）、传统 $(\Delta-\alpha)u=f$ 三种内积并排；⑥ 的「耦合长度」在重建里就是屏蔽长度 $1/\sqrt{\alpha}$。
 - [[2026-12-19-Zhu — NePO Matrix-Free Multilevel Preconditioning and Learned Optimization for Injective Surface Parameterization|NePO 2026]] 与 [[Rabinovich — Scalable Locally Injective Mappings (2017)|SLIM 2017]]（2026-12-19 入库）—— 同一场参数化（[[Symmetric Dirichlet Energy]]）：SLIM 的全局步用**稀疏直接法**（符号分解复用），NePO 换成**缝三角 BPX 预条件的 PCG / 学习 V-cycle**。两篇合起来正好演示 ⑥ 的判据：**参数化是「全局低频主导」的椭圆问题 ⇒ 该用乘法 / BPX 这类把低频一次抹掉的路线**。
 - [[Level of Detail]]、[[Scalability and Quality Tiers]] —— **结构同构但目的不同**：LOD 用不同精度省**渲染**，MG 用不同精度省**迭代**。共同点是"不同尺度用不同表示"，差别是 MG 的每一层处理的是**上一层明确没处理的那段误差**（LOD 没有这个承诺）。
 - [[Mesh Simplification]]、[[Subdivision Surfaces]] —— 粗化/细化的几何侧亲戚；MG 的层级构造本质上是一次"保结构的简化"。

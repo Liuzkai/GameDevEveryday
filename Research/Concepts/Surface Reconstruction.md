@@ -67,11 +67,11 @@ first_introduced: "1992（Hoppe et al.，非组织点云的有符号距离重建
 
 **为什么这条表比「方法年表」有用**：它一眼看出每个方法「对朝向有多严」「对噪声怎么抗」「会在哪里坏」。**方程决定失败模式**：
 
-- Poisson 是**椭圆全局方程** ⇒ 水密是必然而非选项 ⇒ 它「多补」的东西（两脚之间的空隙）是方程的推论，不是 bug；
+- Poisson 是**椭圆全局方程 + Dirichlet 边界** ⇒ 水密（**不是方程单独推出来的**：2013 的 Neumann 选项下缺数据处面可开到边界，见 §四 修正）⇒ 它「多补」的东西（两脚之间的空隙）在 Dirichlet 下是解的推论，不是 bug；
 - GWN 是**积分** ⇒ 不需要采样条件、面可以开放/自交 ⇒ 但它要绝对朝外，朝向错一个面片就致命；
 - 神经隐式是**优化拟合** ⇒ 没有方程可证，失败面在优化与数据覆盖。
 
-### 四、水密是全局解的必然，也是它的代价
+### 四、水密是全局解 × Dirichlet 边界的产物，也是它的代价（2026-12-21 修正）
 
 Poisson 的目标（§4.3 的 $\Delta\tilde\chi=\nabla\cdot\vec V$）是**一次性考虑所有样本**。于是：
 
@@ -79,6 +79,8 @@ Poisson 的目标（§4.3 的 $\Delta\tilde\chi=\nabla\cdot\vec V$）是**一次
 - **代价**：**不该填的地方也填**。Happy Buddha 两脚之间没有样本 ⇒ Poisson 把两脚连在一起；而 VRIP 用**视线**（扫描仪的几何先验）做 space carving，反而能分开（[[Kazhdan 2006 — Poisson Surface Reconstruction|Kazhdan 2006]] 的 Fig. 6）。**「水密」对碰撞体/布尔/加工是资产，对分离部件/孔隙/布料是 bug** —— 这是**语义**问题，不是几何问题。
 
 > **判据：没有「哪种重建最好」，只有「你愿意把哪种信息交给算法、愿意丢哪种信息」。** Poisson 丢掉了视线与置信度（采集模态）；VRIP 保住了它们，却把距离函数的增长方向绑在视线上 ⇒ 锐折处出现「lipping」。
+
+> **⚠️ 2026-12-21 修正（读完 2013 原文后）**：本节旧版把水密记成「Poisson 是椭圆全局方程 ⇒ **水密是必然而非选项**」—— **不准确**。水密需要两件事同时成立：① 全局解 + ② **Dirichlet 边界条件**（边界上把 $\chi$ 钉在 $-1/2$）。[[Kazhdan 2013 — Screened Poisson Surface Reconstruction|Kazhdan & Hoppe 2013]] §4.4 把实现扩展到 **Neumann**（$\partial\chi/\partial n=0$）：数据缺失时（Angel 只扫了正面，Fig. 3）Dirichlet 在到达包围盒边界前封口，**Neumann 让曲面一直延伸到边界（输出是开口的）**。所以 **「水密」是边界条件的选择，不是方程的必然** —— [[Hou 2022 — Iterative Poisson Surface Reconstruction (iPSR) for Unoriented Points|iPSR 2022]] 固定用 α=10 + **Dirichlet**，正是为了保闭合输出。本节标题与判据据此改正；旧的「水密 = 必然」只在 2006 的实现（只做了 Dirichlet）下成立。
 
 ### 五、整体朝向是规范，局部一致性是硬约束
 
@@ -124,7 +126,9 @@ Poisson 的目标（§4.3 的 $\Delta\tilde\chi=\nabla\cdot\vec V$）是**一次
         · 等值面均值 γ ⇒ 尺度与整体符号无关
         · 密度 KDE + 宽度自适应；深度 11 David 头 2.15 亿样本 1.9 h / 5.2 GB
   ↓
-2013  Kazhdan–Hoppe Screened Poisson（本库外，记名）：把样本约束加回来
+2013 ★ Kazhdan–Hoppe Screened Poisson（本库）：(Δ − αĨ)χ = ∇·V；点上值约束（对偶 screening，L + αm 同稀疏）
+        · 2^d 尺度无关；Neumann 边界（缺失数据处不封口）；聚簇 + 共形八叉树 ⇒ O(|P|)
+        · 工具链默认的「Poisson」；iPSR 2022 的内核（α=10、Dirichlet）
 2013  Jacobson GWN（本库）：绕数场；阈值 0.5 要求【绝对朝外】
 2018  Barill 快速绕数（本库）：树近似 O(log m)，定义推到点云
 2020s 神经隐式 / 3DGS 重建（本库外）：场 = 网络；优化代替解方程
@@ -153,14 +157,15 @@ Poisson 的目标（§4.3 的 $\Delta\tilde\chi=\nabla\cdot\vec V$）是**一次
 | Kong 等 Projective Normal Fields（arXiv:2609.34784） | 2026 | **PNF 概念出处。** 点云图上的强凸推断 + 谱间隙置信度 + UDF 构造。⚠️ 本库无原文，记名 |
 | Amenta–Bern Cocone（SGP 1998） | 1998 | **唯一的「保证」来源**（组合 / 插值路线，采样条件）。⚠️ 本库无原文，记名 |
 | Curless–Levoy VRIP（SIGGRAPH 1996） | 1996 | **采集模态路线。** 深度图融合 + 视线 space carving；Poisson 的对照面。⚠️ 本库无原文，记名 |
-| Kazhdan–Hoppe Screened Poisson（TOG 2013） | 2013 | Poisson 的工业版：加回样本值约束。⚠️ 本库无原文，记名 |
+| [[Kazhdan 2013 — Screened Poisson Surface Reconstruction\|Kazhdan & Hoppe 2013]] | 2013 | **工业默认版。** 把点当值用：$\alpha\langle\chi,\chi\rangle_{(w,\mathcal P)}$ + 对偶 screening $(\Delta-\alpha\tilde I)\chi=\nabla\cdot\vec V$；$L+\alpha m$ 同稀疏；$2^d$；Neumann；$O(\lvert P\rvert)$。**2013 仍要定向点** |
 
 ## Related Concepts
 
 - [[Normal Orientation]] —— 重建的**第 0 步**。朝向是二元标记问题（NP-hard），Poisson 的整体朝向是规范、局部不一致致命。**2026-12-17 起它多了两条「不去定符号」的路**：[[Hou 2022 — Iterative Poisson Surface Reconstruction (iPSR) for Unoriented Points|iPSR]]（迭代读）与 [[Projective Normal Field]]（不要符号）。
 - [[Isosurface Extraction]] —— 重建的**最后一步**；它的「决定 ⓿：场从哪来」正是本页的 ①。
 - [[Generalized Winding Number]] —— 另一条隐式路线（绕数场）。与 Poisson 的对照：阈值翻面不对称。
-- [[Multigrid]] —— Poisson 2006 的数值机器（八叉树 + 受限空间 CG + 块 Gauss–Seidel）。
+- [[Multigrid]] —— Poisson 2006 的数值机器（八叉树 + 受限空间 CG + 块 Gauss–Seidel）；2013 的聚簇 + 共形八叉树把它推到 $O(|P|)$。
+- [[Screened Poisson Equation]] —— 2013 引入的方程（$(\Delta-\alpha\tilde I)\chi=\nabla\cdot\vec V$、$\tilde I=I^{-1}\circ I_{(w,\mathcal P)}$、离散 $L+\alpha m$）的专页，并排比较了「全定义域 / 稀疏点 / 隐式时间积分」三种内积。
 - [[Sparse Volumetric Representation]] —— 场的存储形态（稀疏体积 / VDB / 八叉树），重建的输出往这里进。
 - [[Walk on Spheres]] —— 解泊松方程的 Monte Carlo 路线，与多重网格的确定性路线相对。
 - [[Self-Intersection]] —— 重建的输入（扫描）常有自交/重叠；Shi 2026 的定理明确排除自交。
@@ -210,7 +215,7 @@ Poisson 的目标（§4.3 的 $\Delta\tilde\chi=\nabla\cdot\vec V$）是**一次
 ## Learning Gap
 
 1. **「保证」这一支在本库完全空白**：Cocone（Amenta–Bern 1998）、$\varepsilon$-sample、拓扑保证 —— **这是重建领域唯一「有定理」的一支**。没它，本页的「保证 vs 好用」那张表（见 §六）只有二手转述。
-2. **Screened Poisson 2013 没有一页**：工业工具链默认跑的是它，而本库只有 2006 原版。**「screening 项长什么样、为什么解决低采样过平滑」无一手。**
+2. ~~**Screened Poisson 2013 没有一页**~~ ✅ **2026-12-21 已结清**：[[Kazhdan 2013 — Screened Poisson Surface Reconstruction|Kazhdan & Hoppe 2013]] 入库（9 图 + PDF）—— screening 项是能量的 $\alpha\langle\chi,\chi\rangle_{(w,\mathcal P)}$，方程 $(\Delta-\alpha\tilde I)\chi=\nabla\cdot\vec V$、离散 $L+\alpha m$ 同稀疏；顺带改正本页旧版「水密是必然而非选项」（见 §四 修正）并新建 [[Screened Poisson Equation]]（第 100 个概念）。
 3. **VRIP / 采集模态没有一页**：line-of-sight、confidence、space carving —— 只有 Poisson 论文 §5.2 与 Fig. 6 的转述。**「水密 vs 分离」的取舍缺一手。**
 4. **神经隐式重建（NeuS / 2DGS / SuGaR）无承载页**：本库有 [[Radiance Fields]] / [[Gaussian Splatting]]，但「从神经场里取 mesh」这条线没有页。**（2026-12-17 记：[[2026-12-17-Zou — PNFSurf Gaussian Surface Reconstruction Guided by Projective Normal Fields|Zou 2026（PNFSurf）]] 入库，是 3DGS 几何正则的一步 —— 它接在 PGSR / AmbiSuR 之上用法线轴张量拧几何 —— 但不等于覆盖 NeuS / 2DGS / SuGaR；本页 Gap #4 仍开着。）**
 5. **G3R（Wu–Xiao–Chen，SIGGRAPH 2026）本库外**：只在 Shi 2026 §8 被提到（Green 第三恒等式）；「Green 三条恒等式分别对应什么重建方法」缺一手。
@@ -220,8 +225,8 @@ Poisson 的目标（§4.3 的 $\Delta\tilde\chi=\nabla\cdot\vec V$）是**一次
 ## Next Step
 
 1. **半小时实测（最便宜）**：拿一件扫描件或合成点云（两个分离球 + 一个厚壁壳），跑 Open3D `create_from_point_cloud_poisson` 的 depth 7 / 8 / 9，记录**时间 / 面数 / 是否把两个球连起来**。对照 [[Kazhdan 2006 — Poisson Surface Reconstruction|Kazhdan 2006]] Table 1 的 ×4 律 —— **这是把本页的「水密代价」与「深度预算」变成自己数字的最短路径。**
-2. **补 Gap #2/#3（各约 40 分钟）**：先读 Kazhdan–Hoppe 2013（Screened Poisson）的摘要 + §2 + §4；再读 Curless–Levoy 1996 的 §3（VRIP 的距离场与 space carving）。**两篇都是 TOG / SIGGRAPH 经典，作者主页应有 PDF。**
-3. **（可选，1 小时）用 20 行 numpy 在 2D 复现 Poisson 重建**：$\vec V$ → 散度 → 解 $\Delta\chi=\nabla\cdot\vec V$（FFT）→ 等值线；与 [[Multigrid]] 的 Next Step 第 3 条（二维 V-cycle）是同一个实验的两半。
+2. **补 Gap #3（约 40 分钟）**：读 Curless–Levoy 1996 的 §3（VRIP 的距离场与 space carving）。~~Gap #2（读 Kazhdan–Hoppe 2013 的 §2 + §4）~~ ✅ **2026-12-21 已入库** [[Kazhdan 2013 — Screened Poisson Surface Reconstruction|Kazhdan & Hoppe 2013]]。
+3. **（可选，1 小时）用 20 行 numpy 在 2D 复现 Poisson 重建**：$\vec V$ → 散度 → 解 $\Delta\chi=\nabla\cdot\vec V$（FFT）→ 等值线；**2026-12-21 加一步**：把 $\alpha m$ 加上去解 $(\Delta-\alpha\tilde I)$ 的离散版，看 $\alpha$ 与 $2^d$（见 [[Screened Poisson Equation]] 的 Next Step 1）——与 [[Multigrid]] 的 Next Step 第 3 条（二维 V-cycle）是同一个实验的两半。
 4. **待办（>1 小时）**：读 Cocone 1998 的 §3 采样条件与定理陈述（不必读证明），把 Gap #1 补成一手。
 
 ## Notes
@@ -232,5 +237,6 @@ Poisson 的目标（§4.3 的 $\Delta\tilde\chi=\nabla\cdot\vec V$）是**一次
 - **与 [[Isosurface Extraction]] 的分工**：那一页讲「给定场怎么取出面」；本页讲「场从样本怎么来」（它的「决定 ⓿」是本页 ① 的一节）。
 - **命名**：`Surface Reconstruction` 与 arXiv `cs.GR` 的用词一致；aliases 收了「曲面重建 / 表面重建 / 点云重建 / 泊松重建」。**「泊松重建」只是其中一条路线，不应作为主名** —— 主名用中性的 `Surface Reconstruction`。
 - **一句话总结这条线**：**「有保证」和「好用」从未在同一篇里出现过** —— 1998 Cocone 有保证难用，2006 Poisson 好用无保证，2026 Shi 有理论无离散。**中间那一步（把连续理论离散化并且证明它继承性质）还是空的。**
-- **未建页的邻居（记名）**：VRIP（Curless–Levoy 1996）、Cocone（Amenta–Bern 1998）、Power Crust（ACK01）、FastRBF（Carr 2001）、MPU（Ohtake 2003）、Screened Poisson（Kazhdan–Hoppe 2013）、G3R（Wu–Xiao–Chen 2026）、神经隐式（NeuS / 2DGS / SuGaR）。
+- **未建页的邻居（记名）**：VRIP（Curless–Levoy 1996）、Cocone（Amenta–Bern 1998）、Power Crust（ACK01）、FastRBF（Carr 2001）、MPU（Ohtake 2003）、G3R（Wu–Xiao–Chen 2026）、神经隐式（NeuS / 2DGS / SuGaR）、SSD（Calakli & Taubin 2011）、Wavelet（Manson 2008）。
+- **2026-12-21 补记（Screened 入库；两处改正 + 一处确认）**：今日 [[Kazhdan 2013 — Screened Poisson Surface Reconstruction|Kazhdan & Hoppe 2013]] 入库（结清 Gap #2），并新建 [[Screened Poisson Equation]]（第 100 个概念）。**改正**：① 本页旧版的「水密是全局解的必然」只在 Dirichlet 下成立 —— 2013 的 Neumann 在缺数据时让面延伸到边界（§四 修正）；② 「Poisson 丢掉了置信度」—— 2013 的 $w(p)$ 可以放置信度（虽然论文只设 $w=1$，未展开）。**确认**：$L+\alpha m$ 的稀疏模式不变（$m$ 的支撑 $\subseteq L$ 的支撑）；整体朝向仍是规范、局部不一致仍致命；「无理论保证」仍然成立。另：2013 把指示函数改成 $\chi\in\{\pm\tfrac12\}$，**零点就是等值面**（不再是 2006 的样本均值 $\gamma$）。
 - **2026-12-17 补记（第 0 步被删了两次）**：今日入库 [[Hou 2022 — Iterative Poisson Surface Reconstruction (iPSR) for Unoriented Points|Hou 2022（iPSR）]] 与 [[2026-12-17-Zou — PNFSurf Gaussian Surface Reconstruction Guided by Projective Normal Fields|Zou 2026（PNFSurf）]]，并把新概念 [[Projective Normal Field]]（第 97 个）建页 —— **两篇都在拆本页 §一 的第 0 步（朝向）**：iPSR 不要求先验朝向（每轮从等值面向内法线读回来，奇偶层多数票）；PNF 干脆不要符号（轴张量 $nn^\top$ 的凸松弛，固定证据下强凸唯一）。**对本页四条结论的修正**：① §四「水密是全局解的必然」—— iPSR 继承它（只出水密、不保锐边）；② §五「整体朝向是规范」—— PNF 把这句话推到极限：**连规范都不需要**，因为 $nn^\top$ 翻号不变；③ §六「有保证和好用没在同一篇里」—— PNF 给了「固定子问题强凸」，但交替整体仍无保证（Thm A.1 只限固定证据）；④ 唯一被真正改写的：**第 0 步不再是必经之路**（Gap #4 仍开，但已不是「整条线空白」）。**iPSR 的 `Table 1` 也顺手把本页 §三 的「场方程决定成本」补了一个数字：1400 万点 Lucy 在 $D=14$ 下 5 轮约 1.2 h、输出 2000 万顶点**。

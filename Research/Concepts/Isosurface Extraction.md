@@ -157,6 +157,7 @@ $$\text{MC：三角形数}\;\propto\;\text{表面积}\qquad\text{vs}\qquad\text{
 | [[Lorensen 1987 — Marching Cubes A High Resolution 3D Surface Construction Algorithm\|Marching Cubes]] | 1987 | **定义者**。三个决定的原始拆分；"三角形 ∝ 表面积"这句原话是此后四十年的靶子 |
 | [[Hoppe 1992 — Surface Reconstruction from Unorganized Points\|Hoppe 1992]] | 1992 | **决定 ⓿ 的定义者**。场不是天生的，是"定向切平面 + 符号距离"拼出来的；顺带给出"零必须是 $f$ 的正则值"这条合法性论证，以及"只访问零集穿过的格"这个提取端优化 |
 | [[Kazhdan 2006 — Poisson Surface Reconstruction\|Kazhdan 2006]] | 2006 | **决定 ⓿ 的第二个节点（解方程版）**。指示函数的梯度 = 被平滑的法线场 ⇒ 泊松方程；八叉树 + 多重网格把全局解做到亿级样本；等值面取样本均值 γ ⇒ 尺度与整体符号无关 |
+| [[Kazhdan 2013 — Screened Poisson Surface Reconstruction\|Kazhdan 2013]] | 2013 | **同一格的工业默认版**。$(\Delta-\alpha\tilde I)\chi=\nabla\cdot\vec V$、$\chi\in\{\pm\tfrac12\}$、**零点就是等值面**（不再取样本均值 γ）；Neumann 边界时缺数据处面延伸到包围盒边界（输出开口）—— 等值面第一次与「边界条件」直接相关 |
 | [[2026-11-17-Ohrhallinger — FOMOS Feature-Oriented Meshing of SDFs\|FOMOS]] | 2026 | **第三代**。把密度换成 1/lfs²，复杂度从 $O(n^3)$ 降到输出敏感；水密 / 2-流形 / 同胚 |
 | [[2026-11-17-Della Pietra — TetraCoder Adaptive Tetrahedral Encoding for Neural Fields\|TetraCoder]] | 2026 | **第四代**。重心插值 ⇒ 场分片仿射 ⇒ 等值面变线性方程 |
 | [[2026-11-27-Or-El — MEMO A Mesh for Every Moment\|MEMO]] | 2026 | **不是新提取器，是把③搬到了表示层**。pivots 在哪，场就采在哪；空腔本身变成"vacancy field"被提取填上。**代价：没有输出敏感的自由（要粗只能减少 pivots）** |

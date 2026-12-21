@@ -65,7 +65,7 @@ status: unread
         · 等值面取样本均值 γ → 尺度不变（面积常数/整体翻号不影响）
         · 非均匀：核密度估计 + 滤波宽度自适应（深度随密度变）
   ↓
-2013  Kazhdan–Hoppe Screened Poisson（本库外，记名）：把样本值约束加回来
+2013  ★ Kazhdan–Hoppe Screened Poisson（本库）：点值约束 + 对偶 screening；2^d；Neumann；O(|P|)
 2013  Jacobson 广义绕数（本库）：同样是「场」，但阈值 0.5 要求【绝对朝外】
 2018  Barill 快速绕数（本库）
 2020s 神经隐式 / 3DGS 重建：场换成网络，求解换成优化
@@ -268,7 +268,7 @@ $$\hat\chi=-\frac{1}{\lvert\zeta\rvert^2}\widehat{\nabla\cdot\vec V}=\frac{i}{\l
 5. **非均匀处理是启发式**：KDE + $\log_4$ 深度没有分析（什么时候估错密度、什么时候反而过平滑），$\hat D$ 要人手选（Table 1 用了 6）。
 6. **不做特征保护**：隐式场是平滑的；虽然对 VRIP 的「lipping」完胜，但锐边仍是被平滑近似出来的，没有特征检测/锐化项。（原文 §5.2 的 sharp creases 对比是相对 VRIP 而言。）
 7. **固定最大深度 $D$**：细于 $2^{-D}$ 的细节原理上取不出来；$D$ 与内存/时间直接挂钩。
-8. **后续已被改进的点（本库外，记名）**：2013 年 Kazhdan–Hoppe 的 **Screened Poisson** 把样本值约束加回目标（缓解低采样处过平滑、让等值面更贴样本）—— 今天工具链里的「Poisson」多半是这一版。
+8. **后续已被改进的点（[[Kazhdan 2013 — Screened Poisson Surface Reconstruction|Kazhdan & Hoppe 2013]]，本库已入库）**：2013 的 **Screened Poisson** 把点值约束 $\alpha\langle\chi,\chi\rangle_{(w,\mathcal P)}$ 加回能量（缓解过平滑、让等值面更贴样本），并加 Neumann 边界、把复杂度压到 $O(|P|)$ —— 今天工具链里的「Poisson」多半是这一版。**单靠全局 $\gamma$ 治漂移不够**（噪声 / 离散误差 / 密度估计误差让 $\tilde\chi$ 在样本处漂移不一致）。
 
 ## Game Development Relevance
 
@@ -300,7 +300,7 @@ $$\hat\chi=-\frac{1}{\lvert\zeta\rvert^2}\widehat{\nabla\cdot\vec V}=\frac{i}{\l
         · 等值面均值 γ → 尺度 / 整体符号无关
         · 密度 KDE + 宽度自适应（D + log₄(W/W̄)）
   ↓
-2013  Screened Poisson（Kazhdan–Hoppe）：加回样本约束（本库外，记名）
+2013  ★ Screened Poisson（Kazhdan–Hoppe，本库）：点值约束（对偶 screening）+ Neumann + O(|P|) 求解器
 2013  GWN（本库）：换积分核；阈值 0.5 要求绝对朝向
 2018  Fast WN（本库）：O(log m)
 2020s 神经隐式 / 3DGS 重建：场 = 网络（本库外）
@@ -345,7 +345,7 @@ $$\hat\chi=-\frac{1}{\lvert\zeta\rvert^2}\widehat{\nabla\cdot\vec V}=\frac{i}{\l
 
 ### Followed By
 
-- **Kazhdan & Hoppe 2013, Screened Poisson Surface Reconstruction**（ACM TOG 32(3):29；**本库外，记名**）—— 本文的直接续作。
+- [[Kazhdan 2013 — Screened Poisson Surface Reconstruction|Kazhdan & Hoppe 2013, Screened Poisson Surface Reconstruction]]（ACM TOG 32(3):29，DOI `10.1145/2487228.2487237`）—— 本文的直接续作：**把点当值用**（$\alpha\langle\chi,\chi\rangle_{(w,\mathcal P)}$，$L+\alpha m$ 同稀疏）、$2^d$ 尺度无关、Neumann 边界、聚簇 + 共形八叉树 $O(|P|)$；$\alpha=0$ 严格退回本文。**2026-12-21 入库**。
 - [[Hou 2022 — Iterative Poisson Surface Reconstruction (iPSR) for Unoriented Points|Hou 2022（iPSR）]] —— 2022：把本文**当黑盒**迭代 —— 每轮用本文的 screened 变体重建，再用等值面的向内法线回灌法线，**删掉「输入必须定向」这个前提**（随机初始化 5–30 轮收敛；无收敛证明、只出水密）。
 - [[2026-12-17-Zou — PNFSurf Gaussian Surface Reconstruction Guided by Projective Normal Fields|Zou 2026（PNFSurf）]] —— 2026：换战场到 3DGS —— 以 [[Projective Normal Field]]（轴张量 $nn^\top$ 的凸松弛）替代有向法线，再拧高斯朝向/位置。
 - [[2026-12-15-Shi — Green Reciprocity for Globally Consistent Normal Orientation|Shi 2026]] —— 12 年后回到同一条恒等式的理论侧。
@@ -396,7 +396,8 @@ $$\hat\chi=-\frac{1}{\lvert\zeta\rvert^2}\widehat{\nabla\cdot\vec V}=\frac{i}{\l
 - **与 12-15 Shi 2026 的一句话关系**：**同一条散度定理（$\nabla(\chi*\tilde F)=\int F\nu$）** —— Poisson 把它当构造引理、放在 $\mathbb R^3$ 每一点；Shi 把它当边界约束、放在 $\Sigma$ 上。**Poisson 无理论保证，Shi 无离散化** —— 各自缺的那一半正好是对方有的，但两边都还没接上。
 - **一处读公式时的符号约定**：论文用的是**内向法线**（inward-facing normal），$\nabla\chi$ 指向内（因为内 1 外 0）。今天多数库给的是外向法线 —— **整体翻号不影响等值面**（$\gamma$ 同变），但推导时别把符号搞反。
 - **图的选择**：本库提取并嵌入 Fig. 1（矢量图，区域渲染）、Fig. 2 / 4 / 6 / 7（嵌入位图，xref 92 / 144 / 160 / 163）。未嵌：Fig. 3（dragon 深度 6/8/10 三层）、Fig. 5（Forma Urbis 片 VRIP vs Poisson）、Fig. 8（David 头 depth 11 多视角）。
-- **实现生态（记名，非本库页面）**：作者维护的 **PoissonRecon**（GitHub `mkazhdan/PoissonRecon`）是 C++ 参考实现；CGAL 有 `CGAL::poisson_surface_reconstruction_3`；MeshLab 的滤镜叫 Screened Poisson Surface Reconstruction；CloudCompare 有 PoissonRecon 插件；Open3D 有 `create_from_point_cloud_poisson`。**它们默认跑的多半是 2013 年的 Screened 版**（本库外）。
+- **实现生态（记名，非本库页面）**：作者维护的 **PoissonRecon**（GitHub `mkazhdan/PoissonRecon`）是 C++ 参考实现；CGAL 有 `CGAL::poisson_surface_reconstruction_3`；MeshLab 的滤镜叫 Screened Poisson Surface Reconstruction；CloudCompare 有 PoissonRecon 插件；Open3D 有 `create_from_point_cloud_poisson`。**它们默认跑的多半是 2013 年的 Screened 版**（[[Kazhdan 2013 — Screened Poisson Surface Reconstruction|Kazhdan 2013]]，本库已入库）。
+- **2026-12-21 补记（Screened 入库）**：[[Kazhdan 2013 — Screened Poisson Surface Reconstruction|Kazhdan & Hoppe 2013]] 入库。对本页三处提法的修正 / 补充：① 本页说「水密靠全局解」—— 2013 的 Neumann 边界表明**水密是 Dirichlet 的产物**（缺数据处 Neumann 让面开到边界）；② 本页说「不吃采集模态」—— 2013 的 $w(p)$ 预留了置信度权重（默认 1）；③ 本页的 $\chi\in\{0,1\}$ + 等值面取 $\gamma$，2013 改成 $\chi\in\{\pm\tfrac12\}$、零点即等值面。**本文是「场怎么来」，2013 是「点怎么进」。**
 - **同批被对比的方法（记名）**：Power Crust [ACK01]、Robust Cocone [DG04]、FastRBF [CBC∗01]、MPU [OBA∗03]、VRIP [CL96]、Hoppe et al. [HDD∗92]、FFT [Kaz05] —— 名字留在正文表与 Notes 里，不单独建页。
 - **术语**：$\chi_M$ = 指示函数；$\tilde F$ = 平滑滤波器（compact-support 近似高斯）；$F_o$ = 八叉树节点函数；$\vec V$ = 从样本构造的梯度场；$L$ = 拉普拉斯投影矩阵；$\gamma$ = 等值；$W_{\hat D}$ = 核密度估计。
 - **一个未追的线索**：原文提到梯度域操作（tone mapping [FLW02]、无缝编辑 [PGB03]、网格编辑 [YZX∗04]）与本文同源 —— **「改梯度、解泊松、要全局最一致解」是一整族技术**，本库的 [[Walk on Spheres]] / [[Isosurface Extraction]] 只是一角；若以后撞上梯度域图像处理或 Poisson 网格编辑，可回接。

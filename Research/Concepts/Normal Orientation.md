@@ -165,6 +165,7 @@ $p$ 与 $q$ 是全局最近的一对点，而它们的法线**恰好最不可比
 | [[Jacobson 2013 — Robust Inside-Outside Segmentation using Generalized Winding Numbers\|Jacobson 2013]] | 2013 | **把要求提高一档。** 绕数的阈值 $0.5$ 不具翻面对称性 ⇒ 朝向从"相对"变成"绝对"；并明确写下"单面片翻转影响极剧烈" |
 | [[Barill 2018 — Fast Winding Numbers for Soups and Clouds\|Barill 2018]] | 2018 | **把边界划清。** 明确写"无朝向的点云只能定到差一个符号"—— 朝向是上游责任，不是求值器能补的 |
 | [[Kazhdan 2006 — Poisson Surface Reconstruction\|Kazhdan 2006]] | 2006 | **下游消费者。** 整体朝向翻号是规范（等值面取均值，面不变），局部不一致仍直接污染散度场 —— 「定向必须在上游做对」的工程源头 |
+| [[Kazhdan 2013 — Screened Poisson Surface Reconstruction\|Kazhdan 2013]] | 2013 | **同一个下游。** 值约束 $\alpha\langle\chi,\chi\rangle_{(w,\mathcal P)}$ 把点值写回能量 —— **局部不一致仍直接污染散度场**；$w(p)$ 预留置信度权重（默认 1）；「水密」变成 Dirichlet 边界条件的选择（Neumann 开口） |
 | [[2026-12-15-Shi — Green Reciprocity for Globally Consistent Normal Orientation\|Shi 2026]] | 2026 | **理论侧。** 把「哪边是外」写成连续反问题：边界 Gauss 恒等式 + 弱 Green 互易 ⇒ 唯一解 = 外法线；信息量 $L+3$ 个探针。**但离散化未做** |
 | [[Hou 2022 — Iterative Poisson Surface Reconstruction (iPSR) for Unoriented Points\|Hou 2022（iPSR）]] | 2022 | **迭代读符号。** 每轮重建 → 取等值面 → 每个样本最近 $k$ 个三角面的**向内**法线面积加权平均 → 回灌 screened PSR。奇偶层多数票（射线穿过等值面奇数次 ⇒ 向内 $n+1$ 票）；随机初始化 5–30 轮；无收敛证明 |
 | [[2026-12-17-Zou — PNFSurf Gaussian Surface Reconstruction Guided by Projective Normal Fields\|Zou 2026（PNFSurf）]] | 2026 | **不要符号。** 用 [[Projective Normal Field]]（轴张量 $nn^\top$ 的凸松弛）替代有向法线；翻号不变、谱间隙 = 置信度、固定证据下强凸唯一。搬到 3DGS 上（PNFSurf-P/A） |
