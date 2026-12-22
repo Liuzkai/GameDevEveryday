@@ -139,6 +139,7 @@ $\delta_i$ 是基元的**狄拉克测度**（支撑），$k_i$ 是**核**。**�
 
 ## Important Papers
 
+- [[2026-12-22-Kim — InstantGS Redesigning 3D Gaussian Splatting for Subsecond Training|Kim 2026 — InstantGS]] —— **训练成本线的收口节点（亚秒）**：基座 + evidence-guided density control（$3\times3\times3$ 探针晶格生子 + Adam 二阶矩 $\Delta L_i\approx\tfrac12 v_i/(1-o_i)^2$ 剪枝，**零额外渲染**）+ 整条训练循环的 GPU-native 重设计（CUDA graphs / 去每迭代同步 / 多视角一次前向反向 / MX 精度）；M360 **0.60 s** / T&T 0.53 s / DB 0.31 s（vs 3DGS 960–2900×、vs LiteGS 49–66×）；idle 2875→4 ms、L2 流量 34.93→0.48 TB
 - [[2026-11-26-Pentapati — SplatTok Data-Driven Compression of 3D Gaussian Splats|Pentapati 2026 — SplatTok]] —— **存的那一端的换范式节点**：不编码图元、编码场景潜码，解码器重新合成 ⇒ 码长与图元数脱钩；无训练图像时同 PSNR 下小 FCGS **4–6.5×**，有训练图像时小 HAC++ **13–41%**；**且 Table 6 显示邻居上下文只值 0.4%** ★ 2026-11-26
 - [[TileGS — Tile-Local Depth Binning for Gaussian Splatting Rasterization]]
 - [[2026-09-22-Stochastic GS Denoising — Ultra-fast Neural Inference for Stochastic Gaussian Splatting Denoising]] —— **"排序瓶颈"的第四条路线（取消式）**：随机光栅化 + 时域神经去噪；全管线 2.1×、去噪 +1 ms 常数（与 TileGS 构成同题两端）★ 2026-09-24
@@ -356,6 +357,15 @@ RDT（Restricted Delaunay Triangulation）建完连接就不能再动，于是"�
 
 **未解决**：训练期的预算与运行时的预算**还没有被打通**。PennyGS 的自适应密度化仍按误差走，不看"这个 splat 在目标硬件上要花多少钱"。**这是本页最想要的下一个节点。**
 
+### 2026-12-22 收口节点：亚秒（InstantGS）
+
+[[2026-12-22-Kim — InstantGS Redesigning 3D Gaussian Splatting for Subsecond Training|InstantGS 2026]] 把 Mip-NeRF360 平均训练时间压到 **0.60 s**（Tanks&Temples 0.53 s、Deep Blending 0.31 s；Quality 配置 1.07–2.41 s），相对 3DGS **960–2900×**、相对 LiteGS **49–66×**（快速配置 PSNR 在 M360/T&T 略低于慢基线，SSIM 三数据集最好；Quality 配置 PSNR/SSIM/LPIPS 全优，M360 PSNR 28.17 与 LiteGS Quality 两位小数并列）。
+
+- **它把训练成本公式补全成四项**：`墙钟 = 迭代数 × (有效工作 + 开销 + 空转)`。PennyGS 的三类分母（每原语 / 每像素 / 每对）只算了「有效工作」；InstantGS 的 profile（Table 3，M360 全程）显示 SAD-GS 的 **GPU 空转 2875 ms → 4 ms**、**L2↔显存流量 34.93 TB → 0.48 TB**、**指令 15.41 T → 0.55 T** —— **空转与访存本身可以是主项**。
+- **两次「删」都免费**：生长用固定 $3\times3\times3$ 探针晶格上累积的 loss 梯度幅值（+ 父分裂判据），只给有残余误差的位置生子；剪枝用 Adam 二阶矩 $v_i$ 当对角 Fisher：$\Delta L_i\approx\frac12 v_i/(1-o_i)^2$（推导：Taylor 二阶 → 驻点消一阶 → Fisher ← $v_i$ → logit 链式法则）。**不额外渲染一次**；高斯 −24–29%、时间 −9–18%。
+- **配方是协同设计的一部分**：多视角 batch 把 per-view 开销摊掉 ⇒ 才敢大 batch + **1000 步**（Table 2 最后一步 1.78 → 0.60 s）；不是事后调参。
+- **边界仍在**：① PennyGS 留下的「训练期预算 ↔ 运行期预算」缺口**没有被打通** —— InstantGS 的 growth/prune 仍按重建误差 / 损失走，不看目标硬件每帧成本；② 只测 RTX 5090 单平台；③ 快速配置有质量折衷（PSNR 在 M360/T&T 低于 3DGS / LiteGS）。
+
 ## Personal Knowledge
 
 Current Level: **Easy**（2026-09-11 标 Easy，4 条 Mastery 判据全过）
@@ -390,3 +400,5 @@ Current Level: **Easy**（2026-09-11 标 Easy，4 条 Mastery 判据全过）
 > **2026-10-07 更新**：**排序线第 6 节点（收口性质）** —— [[2026-10-04-SteadySplats — Resampling of Low-Variance Gaussians for High-Fidelity Stochastic Rendering|SteadySplats]]（**"生干净"路线**：训练端方差正则 $\mathcal{L}_{var}$ + 推理端历史感知空间重采样/时域重要度重采样）。**1 spp 31.44 dB（vs 前作 18.34，+13.1 dB）；收敛极限与排序版差距 L1 < 10⁻⁴**——排序免渲染的"画质税"基本取消。**Easy 标记不变** —— 价值在"降噪机制 + 采样-质量权衡"两层；判据：**"噪声的根源在第几层，修补就在第几层"**（对照 [[2026-09-22-Stochastic GS Denoising — Ultra-fast Neural Inference for Stochastic Gaussian Splatting Denoising|Stochastic GS Denoising]] 的"网络偿还"路线）。
 
 > **2026-10-13 更新**：**"分配四端"补齐（生长端）** —— [[2026-10-09-Efficient Confidence-Aware Densification for 3DGS|Efficient Confidence-Aware Densification for 3DGS]]（**固定预算加密从"不透明度驱动"改回"误差驱动"**：梯度排名 × 低置信度加权采样 + 贡献度重定位；"预算跟着缺口走"）。**Easy 标记不变** —— 价值在"分配判据 + 前景偏差诊断"两层；同时 [[2026-10-09-Make It Flow — Animating Water in 3D Gaussian Splatting Scenes|Make It Flow]] 开"场景动态化（注入派）"微线索（静态场景 + ~2 MB 可携带运动场 = 无缝循环水体动效）。
+
+> **2026-12-22 更新**：**训练成本线的收口节点（亚秒）** —— [[2026-12-22-Kim — InstantGS Redesigning 3D Gaussian Splatting for Subsecond Training|InstantGS 2026]]（Kim & Won，arXiv:2612.29510）。**三件事**：① **时间账变四项** `迭代 ×（工作 + 开销 + 空转）`——SAD-GS 的 GPU idle 2875 ms → InstantGS 4 ms，L2 流量 34.93 → 0.48 TB，指令 15.41 → 0.55 T；② **两次密度决策零额外渲染**：$3\times3\times3$ 探针晶格的 loss 梯度幅值选子代 + Adam 二阶矩当对角 Fisher（$\Delta L_i\approx\frac12 v_i/(1-o_i)^2$）剪枝，高斯 −24–29%；③ **多视角 batch 摊薄 per-view 开销**才使大 batch + 1000 步的配方成立。**数字**：M360 0.60 s / T&T 0.53 s / DB 0.31 s；vs 3DGS 960–2900×、vs LiteGS 49–66×；Quality 1.07–2.41 s。**下游**：i3DGS + InstantGS 在线 230 → 24 ms/关键帧（500 步 27.68 dB > 离线精修 27.36）；MoRGS-s + InstantGS 流式 4D 2755 → 24 ms/帧（<33 ms）。**Easy 标记不变** —— 价值在「训练循环的系统级成本账」；**PennyGS 的『训练期预算 ↔ 运行期预算』缺口仍在**（InstantGS 不按每帧成本做密度决策），快速配置 PSNR 在 M360/T&T 略低于慢基线。

@@ -21,7 +21,7 @@ first_introduced: "NeRF (Mildenhall et al., 2020)，概念更早见于光场与�
 
 $$L:\ (\mathbf x,\mathbf d)\ \longmapsto\ (L_o,\ \sigma)$$
 
-它不是一个数据结构，是**一类接口**。凡是能回答这个查询的东西都是辐射场——MLP 可以（[[Mildenhall 2020 — NeRF Representing Scenes as Neural Radiance Fields|NeRF]]），一堆带朝向的椭球也可以（[[Gaussian Splatting]]），哈希网格 + 小网络可以（Instant-NGP），甚至一张多平面图也可以。
+它不是一个数据结构，是**一类接口**。凡是能回答这个查询的东西都是辐射场——MLP 可以（[[Mildenhall 2020 — NeRF Representing Scenes as Neural Radiance Fields|NeRF]]），一堆带朝向的椭球也可以（[[Gaussian Splatting]]），哈希网格 + 小网络可以（[[Müller 2022 — Instant Neural Graphics Primitives with a Multiresolution Hash Encoding|Instant-NGP 2022]]，编码见 [[Multiresolution Hash Encoding]]），甚至一张多平面图也可以。
 
 **本库把"辐射场"与"高斯泼溅"分成两个概念**，不是因为它们数学不同，而是因为**它们的成本结构完全不同**：
 
@@ -120,11 +120,14 @@ $$\hat C=\sum_i T_i\big(1-e^{-\sigma_i\delta_i}\big)L_i,\qquad \alpha_i=1-e^{-\s
 
 **注意最后一步的方向变化**：NeRF 与 3DGS 都在优化"**怎么查得快**"，而 2026 的 L3G 优化的是"**查出来的东西谁能直接用**"——**接口从"通用"走向"专用"，这是任何表示成熟后的必然。**
 
+**2022 那一格补一手（2026-12-22）**：[[Müller 2022 — Instant Neural Graphics Primitives with a Multiresolution Hash Encoding|Instant-NGP 2022]] 把「场怎么存」从「一个 MLP 存一切」改成「**$L=16$ 层可训哈希特征表 + 小 MLP**」——训练从数小时到 5 s–5 min，且**不做任何结构更新**（冲突靠梯度平均 + MLP 消歧，见 [[Multiresolution Hash Encoding]]）；它同时给出了「哈希编码贡献 20–60×」的归因实验。**这一格此前只有一句纯文本，现在有原文与概念页承载。**
+
 ## Important Papers
 
 | 论文 | 角色 |
 |---|---|
 | [[Mildenhall 2020 — NeRF Representing Scenes as Neural Radiance Fields\|NeRF 2020]] | 定义者：5D 函数 + 体渲染 + 位置编码 |
+| [[Müller 2022 — Instant Neural Graphics Primitives with a Multiresolution Hash Encoding\|Instant-NGP 2022]] | 加速转折：**多分辨率哈希编码 + 小 MLP + 全融合 CUDA**，训练 hours → 秒 / 分钟；概念见 [[Multiresolution Hash Encoding]] |
 | [[Gaussian Splatting]]（概念页） | 显式化：把场采样成图元，用光栅化替代查询 |
 | [[2026-10-29-Choi — L3G-World Real-Time Infinite World Generation with Latent 3D Gaussian Memory\|L3G-World 2026]] | 接口化：场里存的不再是颜色，而是下游模型要的 latent |
 | [[Zwicker — Surface Splatting (2001)\|Surface Splatting 2001]] | 史前史：屏幕空间 EWA 核，splat 的数学源头 |
@@ -133,6 +136,7 @@ $$\hat C=\sum_i T_i\big(1-e^{-\sigma_i\delta_i}\big)L_i,\qquad \alpha_i=1-e^{-\s
 ## Related Concepts
 
 - [[Gaussian Splatting]]：**同一接口的显式实现**。两页的分工是"成本结构"而不是"数学"；
+- [[Multiresolution Hash Encoding]]：辐射场的**输入编码**一侧 —— $L$ 层可训哈希特征表 + 小 MLP；「哈希网格」这个第三种存储形态的专页（2026-12-22 新建，第 101 个概念）；
 - [[Neural Rendering]]：辐射场是它的核心表示；
 - [[Participating Media]]：吸收-发射模型与体积积分，是辐射场的渲染底座；
 - [[Global Illumination]]：辐射场可以被当作 GI 的一种"表示层"选择（存场）；
@@ -158,6 +162,8 @@ $$\hat C=\sum_i T_i\big(1-e^{-\sigma_i\delta_i}\big)L_i,\qquad \alpha_i=1-e^{-\s
 
 **边界**：能说清"场 vs 图元"的成本差别、能说清体渲染公式与 $\alpha_i$ 的来源；**不能说清**的是位置编码的谱分析、哈希网格的冲突分析、以及重光照方向的全部工作。
 
+> **2026-12-22 补记（不改读者状态）**：一手已入库 —— [[Müller 2022 — Instant Neural Graphics Primitives with a Multiresolution Hash Encoding|Instant-NGP 2022]]（冲突分析见其 §3、§6 与 Fig. 7；「梯度平均 + MLP 消歧 + SDF 颗粒」）；概念抽象见 [[Multiresolution Hash Encoding]]。等读者读完把「不能说清」改成「能说清」，再把这一格划掉。
+
 ## Learning Gap
 
 - **重光照**：辐射场把光照烤进颜色里，这是它进游戏最大的障碍。库内这块几乎是空的（只有 PRT / DDGI 那条"存算子"的线）；
@@ -169,3 +175,4 @@ $$\hat C=\sum_i T_i\big(1-e^{-\sigma_i\delta_i}\big)L_i,\qquad \alpha_i=1-e^{-\s
 1. 若要补重光照：**NeRF → NeRV / Tensor4D → GS + 延迟着色**，三步走；库内先补"GS 重光照"一篇即可（这是本库目前最明显的空白）；
 2. 若要补动态：从 4DGS 那几篇往回读（[[2026-10-26-Yachil — GaussianSpline Adaptive Bezier Splines for 4D Gaussian Splatting|GaussianSpline]] 是现成入口）；
 3. 若要接引擎：读"GS 与光栅化管线混合"的实现（本库有 Hexels / 3DGS 变体，但**没有一篇讲"GS 怎么和 GBuffer 共存"**）。
+4. **（2026-12-22 新增）** 读 [[Müller 2022 — Instant Neural Graphics Primitives with a Multiresolution Hash Encoding|Instant-NGP 2022]] 的 §3 + §6 + Fig 7 与 [[Multiresolution Hash Encoding]]：把「哈希网格的冲突分析」这一格从「不能说清」往「能说清」推 —— 冲突 = 梯度平均 + MLP 消歧；残留 = SDF 颗粒；$T$ 的 L2 悬崖。
