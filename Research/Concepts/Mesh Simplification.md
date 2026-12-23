@@ -248,6 +248,7 @@ $$F_{\min}\asymp\max\Big(c_1A_{\text{curv}}/\varepsilon_{\text{abs}},\ c_2A_{\te
 | [[2026-11-09-Tang — T2-Splat Adaptive Topology Mesh Splatting with Texture Residuals\|T2-Splat 2026]] | **不补属性，改搬走**：属性住到每面纹理上，拓扑只按几何走 |
 | [[2026-11-18-Wang — RemeshingAgent Iterative Agent for Repair-Based Decimation\|RemeshingAgent 2026]] | **下界**：$F_{\min}$ 的四项分解 + 分量悬崖定理。**第一次回答"最多能删到多少"**，并证明低于 $4n_{\text{sig}}$ 无解 |
 | [[2026-11-25-Oh — DiffSimp Differentiable Mesh Simplification\|DiffSimp 2026]] | **代价的归属**：QEM 不变，但把简化接进梯度图（固定塌陷历史 $\sigma$，只对映射求导）。**第一次量化"后处理的代价"**：交付口径差 34% |
+| [[Nooruddin 2003 — Simplification and Repair of Polygonal Models Using Volumetric Techniques\|Nooruddin & Turk 2003]] | **体素 / 形态学路线（第四条路，且是唯一带显式尺寸容差的）**：体素化（奇偶 / stabbing）→ 3D 开 / 闭（"删掉小于 $d$ 的特征"，$d$ 是体素距离）→ MC → QEM；最后一步仍然落到 QEM，但**拓扑已在体域改完**（只允许边塌缩、不保体积） |
 
 ## Related Concepts
 
@@ -259,6 +260,7 @@ $$F_{\min}\asymp\max\Big(c_1A_{\text{curv}}/\varepsilon_{\text{abs}},\ c_2A_{\te
 - **[[Subdivision Surfaces]]** —— 反方向：简化是"降分辨率"，细分是"升分辨率"，两者共用同一套多分辨率表示的语言。
 - **[[Automatic Rigging]]** —— 另一条"用代理体表示形状"的路：本页用更少的面，那边用一串内切球/骨架。
 - **[[Subset Selection]]** —— 母题页。本页是它在"网格"上的特化；那一页讲三轴（**可替代性 / 代价空间 / 提交时机**），并解释为什么"逐个打分取最小"这个范本页用了三十年的范式，在高压缩比下会失效。
+- **[[Voxelization]]** ★ 2026-12-23 —— 本页的**第四条路线**（体域形态学）的专页：开 / 闭把「消掉多大特征」变成一个**体素距离**（分辨率 ≈ 10× 距离）；与本页的 Schröder / Garland 两条路线并列，判据是「**要不要能指定要删的特征尺寸**」。
 
 ## Technologies
 
@@ -313,3 +315,4 @@ $$F_{\min}\asymp\max\Big(c_1A_{\text{curv}}/\varepsilon_{\text{abs}},\ c_2A_{\te
 - 2026-11-08 建页，同日由 [[Garland 1997 — Surface Simplification Using Quadric Error Metrics|Garland & Heckbert 1997]]（代价模型）与 [[2026-11-05-Li — DC-SQEM Medial Mesh Extraction by Dual Contouring with Spherical Quadric Error Metric|DC-SQEM]]（同一机器的换维用法）两个方向支撑。
 - **2026-11-09 修订**：属性那一节重写。原版只有一句"两条处理思路"（塞进误差 / 当约束）——**这两条其实是"罚"与"声明"的分类，而 1999 年 Hoppe 已经把三种失败方式逐条说清了**（联合空间错、求和导致用几何换属性、不连续处必须多值）。同日补上第三条路（搬走，T2-Splat）与时间线两个节点。**Learning Gap 第 1 条从"缺答案"降级为"目标可疑"——四类属性住在不同空间，合成一个标量可能本来就是错的。**
 - **2026-11-30 补一手**：路线 ① 的起点入库（[[Schroeder 1992 — Decimation of Triangle Meshes|Schroeder, Zarge & Lorensen 1992]]，5 页）。此前本页时间线第一格、路线表第一行、以及 [[Garland 1997 — Surface Simplification Using Quadric Error Metrics|Garland 1997]] 谱系的第一格**全部是转述**（`grep -ril schroeder` 只命中两处纯文本）。补完后新增四节内容：分类为了选尺子 / 判据布尔 ⇒ 不能按预算停 / 顶点删除需要三角化器而边塌陷不需要 / 阈值 0 的共面红利。**一处需要说明的立场修正**：本页此前把"边界"写成"1997 年的补丁"，**其实 1992 年就已经用"换判据"处理了边界**——1997 年是"加约束平面"，是另一条路，不是从零开始。
+- **2026-12-23 补第四条路**：[[Nooruddin 2003 — Simplification and Repair of Polygonal Models Using Volumetric Techniques|Nooruddin & Turk 2003]] 入库 —— **体素化 + 3D 形态学**：开 / 闭 = 带**体素距离**的拓扑手术（100 个小洞的盒子、椅条熔成单件），最后仍接 QEM 但只许边塌缩；**这是本页四条路线里唯一能说「删掉小于 $d$ 的特征」的那条**。同建 [[Voxelization]]。

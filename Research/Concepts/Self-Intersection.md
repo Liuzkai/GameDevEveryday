@@ -149,6 +149,8 @@ $$d=\min(p,q)$$
 | Grigorev 等, ContourCraft | 2024 | 罚交线 + 排斥 | 未入库 |
 | Minarčík 等, Untangling via Shape and Mesh Repulsion | 2026 | Minkowski 罚用于静态修复 | 未入库（EPIC 的公式出处） |
 | **Wang 等, EPIC** | **2026** | **onset 窗口 + iBPTT；放弃保证换"不长大"** | ✅ [[2026-12-12-Wang — EPIC Early Prevention of Self-Intersection in Neural Cloth Simulation]] |
+| Nooruddin & Turk, Simplification and Repair … Volumetric Techniques | 2003 | **静态全局修复（体域）**：stabbing 并掉互穿 / 奇偶抹掉穿插；不检测交对、几何被分辨率锁死 | ✅ 2026-12-23 入库（[[Nooruddin 2003 — Simplification and Repair of Polygonal Models Using Volumetric Techniques\|Nooruddin 2003]]） |
+| **Xiong 等, Watertightization via Single-Cross Consistency** | **2026** | **静态全局修复（胞嵌入 + 优化）**：$k\ne1$（0 次 / 多次）当缺陷证据；不读朝向；Thm 3.1 保证输出无自交 | ✅ [[2026-12-23-Xiong — Watertightization of Defective Mesh via Single-Cross Consistency\|Xiong 2026]] |
 
 > 库内目前**两个节点**（2002 / 2026），两端之间全是二手。**这对本页是够的**——因为两端恰好代表了"保证"与"统计"两种极端，中间那些（Untangling / IPC / SENC / NeDO）都是在这条轴上的插值。
 
@@ -157,6 +159,7 @@ $$d=\min(p,q)$$
 - [[Cloth Simulation]] — 父页。它把"接触"当一格（不穿透 + 粘/滑）；本页把"不穿透"这一格里最难的一块拆出来。
 - [[Contact Dynamics]] — 只管**法向力怎么近似**（精确 / 松弛 / 正则）；**不管"已经穿过去了怎么办"**。两者是同一层的两个正交问题：一个是"力算得准不准"，一个是"拓扑错没错"。
 - [[Skinning]] — **自穿透的另一支**：蒙皮变形（尤其是自动绑骨 + 大角度扭转）会让皮肤自己穿过自己（腋下、腹股沟、手指）。检测手段相同，成因完全不同——那一支的修法是**改权重 / 加碰撞体 / 加辅助骨**，不是解算器。见 [[2026-11-10-Zhu — Real-Time Self-Penetration Repair for Skinned Characters]]。
+- [[Voxelization]] ★ 2026-12-23 — **静态修复端的两种「数穿越」读法**：互穿区被射线穿 4 次 ⇒ 奇偶判外（抹掉）/ stabbing 并掉；而 2026 的单次穿越把「穿 ≥2 次」直接写进缺陷能量。**本页 §二「深是分水岭」那节在这三个例子里各有一个样本**（2003：一笔抹掉；2026：能量项；EPIC：onset 窗口）。
 - [[Position Based Dynamics]] — 游戏里自碰撞的实际宿主：空间哈希 + 厚度 $h$ + 限速迭代。**它的"保证"是靠子步把穿透概率压小，不是靠检测。**
 - [[Substepping]] — "多切几刀"这条线的形式化；与"路径级检测"是**用时间分辨率换空间保证** vs **用空间保证换时间分辨率**的对偶。
 - [[Neural Physics Simulation]] — 自交在神经解算器里变成一个**损失设计**问题；本页的"重叠度量不是拓扑不变量"是这个设计的天花板。
@@ -208,3 +211,4 @@ $$d=\min(p,q)$$
 - **建立于 2026-12-12**，由当日经典（Bridson 2002）与前沿（EPIC 2026）双向开域。此前库内"自交 / 穿模"散落在 [[Cloth Simulation]]（四种失败模式）、[[Contact Dynamics]]（转写光谱）、[[Skinning]]（自穿透）、[[Motion Retargeting]]（形变诱发的穿插）四处，**没有一处是"自交"本身**。
 - **本页与 [[Cloth Simulation]] 的分工**：父页讲"布料这一个应用场怎么解"（本构 / 积分 / 接触三层）；本页讲"**薄壳穿模这一件事**"——检测、度量、修复位置、验收。**穿戴/蒙皮/道具的自穿也算在本页**，因为它们共用同一套检测与度量，只是修法不同。
 - **术语**：文献里 `self-collision` 偏动力学（SENC / HOOD），`self-intersection` 偏几何（EPIC / GIA），`self-penetration` 偏"已经穿进去了"（Zhu 2026 的蒙皮修复）。**三者在本页视为同一件事的三个时态**，不另建页。
+- **2026-12-23 补**：静态修复端的两个节点入库 —— [[Nooruddin 2003 — Simplification and Repair of Polygonal Models Using Volumetric Techniques|Nooruddin & Turk 2003]]（体域：奇偶 / stabbing，**不检测交对**、无保证）与 [[2026-12-23-Xiong — Watertightization of Defective Mesh via Single-Cross Consistency|Xiong 2026]]（体胞嵌入 + 单次穿越能量，**输出无自交**由 Thm 3.1 保证；但把"深交叉"交给能量，能量只保证局部极小）。**本页 §四「静态去缠 ≠ 动态预防」现在有了 2003 / 2026 两个静态样本**。

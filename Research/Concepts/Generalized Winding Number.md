@@ -112,7 +112,7 @@ $$w(p)=\frac{1}{4\pi}\sum_{f}\Omega_f(p)$$
 1983  van Oosterom & Strackee：三角形立体角闭式
   ↓
 1997  Murali–Funkhouser：实体投票（不要求封闭，但重叠区误判）
-2003  Nooruddin–Turk：射线奇偶体素化（快，但有离散选择噪声）
+2003  Nooruddin–Turk：射线奇偶体素化（奇偶 = XOR、stabbing = OR；不读朝向，但洞 / 互穿 / 内腔三难全）
 2003–2011 均值坐标：同样的投影积分，【缺跳变】⇒ 不能分割
   ↓
 2013 ★ 广义绕数（Jacobson / Kavan / Sorkine-Hornung）
@@ -129,6 +129,8 @@ $$w(p)=\frac{1}{4\pi}\sum_{f}\Omega_f(p)$$
   ↓
 2026  Zhu：拿"扇面封口 + 绕数 > 0.5"当度量基准，推翻自己的主指标
 2026  EPIC：Limitations 把"深交叉"的出路指向绕数
+  ↓
+2026 ★ Xiong：单次穿越一致性（又回到"数穿越次数"，但问的是"恰好一次"；**不读朝向** ⇒ 翻面 10–50% 下 IoU 恒 0.954 / 0.958，而 GWN 阈值版 0.699→0.123）
 ```
 
 **这条线上的不变量**：**判据必须是全局的，才能与时间无关。** 1769 到 2013 之间所有方法都在"打一条射线"或"局部投票"，答案依赖你从哪儿看；2013 之后，答案只依赖曲面本身。
@@ -140,13 +142,13 @@ $$w(p)=\frac{1}{4\pi}\sum_{f}\Omega_f(p)$$
 | Meister, *Generalia de genesi figurarum* | 1769 | 绕数的定义 | 未入库（原始文献） |
 | van Oosterom & Strackee, *The Solid Angle of a Plane Triangle* | 1983 | 立体角闭式（实现必读） | 未入库 |
 | Murali & Funkhouser, *Consistent Solid and Boundary Representations* | 1997 | 投票式内外判定 | 未入库 |
-| Nooruddin & Turk, *Simplification and Repair of Polygonal Models Using Volumetric Techniques* | 2003 | 射线奇偶体素化 | 未入库 |
+| [[Nooruddin 2003 — Simplification and Repair of Polygonal Models Using Volumetric Techniques\|Nooruddin & Turk, *Simplification and Repair of Polygonal Models Using Volumetric Techniques*]] | 2003 | 射线奇偶体素化（XOR）+ ray stabbing（OR） | ✅ 2026-12-23 入库 |
 | **Jacobson / Kavan / Sorkine-Hornung, Robust Inside-Outside Segmentation** | **2013** | **定义 + 调和性 + 精确层次 + 图割** | ✅ [[Jacobson 2013 — Robust Inside-Outside Segmentation using Generalized Winding Numbers]] |
 | Jacobson, *CubbyCup / Boolean on meshes with holes* | 2016 | 用绕数场做布尔 | 未入库 |
 | **Barill / Dickson / Schmidt / Levin / Jacobson, Fast Winding Numbers** | **2018** | **点云定义 + $O(\log m)$ 树近似** | ✅ [[Barill 2018 — Fast Winding Numbers for Soups and Clouds]] |
 | Dionne 等, *Fast Polygon Mesh Voxelization* | 2014 | 射线穿刺 + 绕数回退 | 未入库 |
 
-> 库内目前 **两个节点**（2013 / 2018），恰好是"精确 + 结构化"与"近似 + 无结构"两极。中间那些（投票、射线奇偶）是这两极之间的插值，**不影响判据**。
+> 库内目前 **三个节点**（2003 奇偶/穿刺、2013 精确绕数、2018 快速绕数；2026-12-23 起另有 2026 单次穿越作对照），2003 是两极之前的"数穿越次数"起源，2013 / 2018 是"精确 + 结构化"与"近似 + 无结构"两极。中间那些（投票、射线奇偶）是这两极之间的插值，**不影响判据**。
 
 ## Related Concepts
 
@@ -160,6 +162,8 @@ $$w(p)=\frac{1}{4\pi}\sum_{f}\Omega_f(p)$$
 - [[Normal Orientation]] ★ 2026-12-14 —— **本页唯一的硬前置**。而且两页的关系是"要求不对等"的：SDF 只需相对一致，本页需绝对朝外（阈值 $0.5$ 不具翻面对称性）。
 - [[Kazhdan 2006 — Poisson Surface Reconstruction|Kazhdan 2006]] ★ 2026-12-15 —— **同一「隐式场 + 等值面」路线的对照**：Poisson 用椭圆方程解指示函数、等值面取均值（整体符号是规范，阈值翻面对称）；本页用体积分算绕数、阈值 $0.5$（翻面不对称，要绝对朝外）。**两条路线对「朝向的要求」为什么不同，在这里可以看到根。**
 - [[Surface Reconstruction]] ★ 2026-12-15 —— 两条路线（Poisson / 绕数 / SDF / 神经）的共同主题页。
+- [[Voxelization]] ★ 2026-12-23 —— 本页是「体素化里第四种内」（绕数）；那一页的表把**奇偶（XOR）/ stabbing（OR）/ 绕数 / 单次穿越**四种读法并排——**「读不读 $\hat n$」是那页表里的一列**，本页的翻面脆弱性在那里被明确写成一条判据。
+- [[2026-12-23-Xiong — Watertightization of Defective Mesh via Single-Cross Consistency|Xiong 2026]] ★ 2026-12-23 —— **同代对照物**：不读朝向、只数穿越次数的「单次穿越」能量；引用本文为 [29]，并明说「GWN 累计的是带符号立体角，朝向不一致会扭曲这个累积」——**本页的翻面脆弱性第一次被当作正面靶子**。
 
 ## Technologies
 
@@ -216,4 +220,5 @@ $$w(p)=\frac{1}{4\pi}\sum_{f}\Omega_f(p)$$
 
 ## Notes
 
+- **2026-12-23 补记**：同日入库 **[[Nooruddin 2003 — Simplification and Repair of Polygonal Models Using Volumetric Techniques|Nooruddin & Turk 2003]]**（Important Papers 表里那行「未入库」结清）与 **[[2026-12-23-Xiong — Watertightization of Defective Mesh via Single-Cross Consistency|Xiong 2026]]**（本页的正面靶子：不读朝向的单次穿越）；**同时新建 [[Voxelization]]（第 102 个概念）**，把「奇偶 XOR / stabbing OR / 绕数 / 单次穿越」四种内并排 —— 本页在其中是「读 $\hat n$ 的那一格」。另：Xiong 2026 的 baseline 用 GWN 阈值 0.5 **不带原版图割**（作者说明），它的翻面崩坏数字（0.699→0.123）里有多少来自缺图割、多少来自带符号积分，原文未拆——**引用时须注明**。
 - **2026-12-15 补记**：[[Kazhdan 2006 — Poisson Surface Reconstruction|Kazhdan 2006]] 入库，本页在 Related Concepts 加了一条与 Poisson 的定向对照（翻面对称性）；**同时新建 [[Surface Reconstruction]]（第 95 个概念）** 作为「场 + 等值面」路线的主题页 —— 本页在那一页的「场的方程决定一切」表里是「体积分 / 阈值 0.5 / 绝对朝外」一行。

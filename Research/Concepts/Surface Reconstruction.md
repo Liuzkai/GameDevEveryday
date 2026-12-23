@@ -158,6 +158,8 @@ Poisson 的目标（§4.3 的 $\Delta\tilde\chi=\nabla\cdot\vec V$）是**一次
 | Amenta–Bern Cocone（SGP 1998） | 1998 | **唯一的「保证」来源**（组合 / 插值路线，采样条件）。⚠️ 本库无原文，记名 |
 | Curless–Levoy VRIP（SIGGRAPH 1996） | 1996 | **采集模态路线。** 深度图融合 + 视线 space carving；Poisson 的对照面。⚠️ 本库无原文，记名 |
 | [[Kazhdan 2013 — Screened Poisson Surface Reconstruction\|Kazhdan & Hoppe 2013]] | 2013 | **工业默认版。** 把点当值用：$\alpha\langle\chi,\chi\rangle_{(w,\mathcal P)}$ + 对偶 screening $(\Delta-\alpha\tilde I)\chi=\nabla\cdot\vec V$；$L+\alpha m$ 同稀疏；$2^d$；Neumann；$O(\lvert P\rvert)$。**2013 仍要定向点** |
+| [[Nooruddin 2003 — Simplification and Repair of Polygonal Models Using Volumetric Techniques\|Nooruddin & Turk 2003]] | 2003 | **体素 / 体域路线（修复 + 简化）。** 修复 = 转体素再转回来；内外 = 奇偶计数（XOR）/ ray stabbing（OR）+ 多方向投票；**不读朝向**；3D 形态学（开 / 闭）改拓扑；分辨率锁死几何 |
+| [[2026-12-23-Xiong — Watertightization of Defective Mesh via Single-Cross Consistency\|Xiong 2026]] | 2026 | **补上「⓿ 朝向」这条前提。** 体胞嵌入 + 单次穿越一致性（$k=1$ 且短）+ 缺陷证据能量；**不读输入也不恢复朝向**；图割提议 + 整组翻转 + 流形细化定理（Thm 3.1）。翻面 10–50% 下 IoU 恒 0.954 / 0.958（GWN 0.699→0.123） |
 
 ## Related Concepts
 
@@ -172,6 +174,8 @@ Poisson 的目标（§4.3 的 $\Delta\tilde\chi=\nabla\cdot\vec V$）是**一次
 - [[Mesh Simplification]] —— 重建的下游：减面 / 重拓扑；两条线共享「自由度分配」的语言。
 - [[Level of Detail]] —— 八叉树深度 $D$ 是一条天然的 LOD 链（Table 1 的 ×4 律就是预算表）。
 - [[Radiance Fields]] / [[Gaussian Splatting]] —— **另一种「重建」**：从多视图图像重建辐射场/高斯；与本页的几何重建在「输入输出」上分道。
+- [[Voxelization]] ★ 2026-12-23 —— 本页的「输入 → 体素 / 八叉树」那一步的专页：薄壳 vs 实体、奇偶（XOR）/ stabbing（OR）/ 绕数 / 单次穿越四种「内」的对照；**本页 §五「整体朝向是规范、局部一致性是硬约束」在那一页有第三种答案：不要朝向、只优化标注**（Xiong 2026）。
+- [[2026-12-23-Xiong — Watertightization of Defective Mesh via Single-Cross Consistency|Xiong 2026]] ★ 2026-12-23 —— 把 ⓿ 朝向 与 ① 场 **合并**成一个离散标注问题；与「Poisson / 绕数 / SDF / 神经」四行表并列成第五行：**体胞嵌入 + 标注能量**。
 
 ## Technologies
 

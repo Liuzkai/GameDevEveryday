@@ -163,6 +163,7 @@ $$\text{MC：三角形数}\;\propto\;\text{表面积}\qquad\text{vs}\qquad\text{
 | [[2026-11-27-Or-El — MEMO A Mesh for Every Moment\|MEMO]] | 2026 | **不是新提取器，是把③搬到了表示层**。pivots 在哪，场就采在哪；空腔本身变成"vacancy field"被提取填上。**代价：没有输出敏感的自由（要粗只能减少 pivots）** |
 | Dual Contouring（Ju et al.） | 2002 | **位置那一半的自由度**。QEF 让顶点离开棱。⚠️ 本库只有一篇变体（DC-SQEM），**无原文** |
 | MC33（Chernyaev） | 1995 | **歧义的解**。⚠️ 本库无原文 |
+| [[Nooruddin 2003 — Simplification and Repair of Polygonal Models Using Volumetric Techniques\|Nooruddin & Turk 2003]] | 2003 | **「提取端」在修复管线里的位置**：修改版 MC（按 van Gelder & Wilhelms 1994 修拓扑歧义）⇒ 处处流形；**面数几乎只由体素分辨率决定**（Table 3：Al 13K 面 → 体素 107×256×276 → 等值面 489,552 面）；没做形态学（连续体素值）⇒ 等值面**光滑**，做了形态学（二值体）⇒ 台阶 + Taubin；之后接 QEM |
 
 ## Related Concepts
 
@@ -175,6 +176,7 @@ $$\text{MC：三角形数}\;\propto\;\text{表面积}\qquad\text{vs}\qquad\text{
 - [[Microgeometry]]：同一个"编译边界"问题在另一种尺度上的版本——能编译的是局部的，不能编译的是非局部的。
 - [[Subdivision Surfaces]]：与它互补的"离散 → 连续 → 更细的离散"路径。
 - [[Gaussian Splatting]]：★ 2026-11-27 补——**这条边是"提取的上游"**：高斯/点云先给出"元素在哪里"，等值面提取才能问"表面在哪里"。MEMO 让两者之间多了一层（pivots + 轨迹），于是**提取第一次可以每帧做而不需要融合窗口**。
+- [[Voxelization]] ★ 2026-12-23 —— 本页的输入端（体素里的内外怎么定）的专页；它记了另一条**不跑 MC 的界面路线**：[[2026-12-23-Xiong — Watertightization of Defective Mesh via Single-Cross Consistency|Xiong 2026]] 的体胞嵌入里，界面就是「异标相邻的胞面」$\Gamma(x)$ —— **不需要提取器，闭合 / 无自交由嵌入 + 标注直接给出**。
 
 ## Technologies
 
