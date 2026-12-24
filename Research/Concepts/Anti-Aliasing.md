@@ -58,6 +58,8 @@ Catmull 把三种方案分成两类：
 
 **推论：用 PSNR 验收抗锯齿，会系统性地偏向"更多样本"而不是"更对的模型"。**
 
+**这条判断在随机采样域已经有了工具（★ 2026-12-24 补）**：[[Blue Noise]] 用能量函数直接规定"样本之间该有多像"，把误差的功率谱按进高频（低频暗、高频亮），[[Wolfe 2022 — Spatiotemporal Blue Noise Masks|STBN 2022]] 把它从 2D 推到时空（$64^3$ 掩码，时间维也蓝）；[[2026-12-24-Jin — Joint Sampling and Grouping Optimization for Blue-Noise Ambient Occlusion with Occlusion-Point Reuse|Jin 2026]] 又补了一刀：**"输入是蓝的"不等于"输出是蓝的"**——遮挡点复用会把误差重新绑成 $2\times4$ 的块，降噪器把块当成结构保留下来，固定组 STBN 复用（M1）降噪后 MSE 是不复用（M0）的 **8.96×**，而联合优化采样与分组（M4）是 0.79×。**判据升级：滤波器的输入与输出要用同一套频谱语言验收，而不是只看输入前的峰值信噪比。**
+
 ## Prerequisites
 
 - [[Texture Filtering]]：**同一个"像素足迹"问题在纹理域的版本**。mipmap 是"预滤波"这一路的教科书实现；读懂 minification 与 $LOD=\log_2(\rho)$，就懂了"足迹"这个概念。
@@ -72,13 +74,16 @@ Catmull 把三种方案分成两类：
 1978  ★ Catmull        面积采样 + 每像素隐藏面 + 面积权重递归（库内）
 1978  Catmull & Clark  细分曲面（同年另一条线，常被混淆）
 1984  Carpenter        A-buffer：子像素位掩码近似"每像素精确面积"
+1985  Dippé & Wold     随机采样：用白噪声把结构性伪影换成宽带误差（"误差形状"这条线的源头）
 1987  Reyes            反方向：把几何细分到像素尺度，让"每像素一个多边形"成立（库内）
 1989  Duff             精确卷积：面积 → 任意多项式滤波器
 1990s 硬件覆盖掩码      MSAA/CSAA：用 4~8 个子样本近似那个积分
 2010s TAA / 时域复用    跨帧摊薄样本；代价是鬼影与历史依赖
 2021  Mip-NeRF         把"像素是锥体"写进神经场编码
+2022  STBN             时空蓝噪声掩码：功率谱上直接规定"样本间该有多像"（库内 ★ 2026-12-24）
 2024  Mip-Splatting / Analytic-Splatting / Multi-scale 3DGS   三种高斯侧解法
 2026  ★ ATS            三角形 splat 窗口的闭式积分 + 可证剔除（库内）
+2026  Jin             联合优化采样与分组：复用把误差重新绑成块，"蓝输入≠蓝输出"（库内 ★ 2026-12-24）
 ```
 
 **这条线有一个反复出现的分岔**：**"把积分算出来" vs "用样本逼近积分"**。四十八年里，工业界绝大多数时候选后者（因为硬件擅长重复采样），学术界每次选前者都会带回一个新判据——Catmull 带回"定性/定量"，ATS 带回"精确性使误差可归因"。
@@ -90,6 +95,8 @@ Catmull 把三种方案分成两类：
 | [[Catmull 1978 — A Hidden-Surface Algorithm with Anti-Aliasing\|Catmull 1978]] | 1978 | **定义者**：像素 = 面积，面积 × 常数色，代价约 3× |
 | [[Reyes — The Reyes Image Rendering Architecture (1987)\|Reyes 1987]] | 1987 | **架构解法**：细分几何到像素尺度，使"每像素一个原语"成立 |
 | [[2026-11-19-Zoomers — ATS Anti-Aliased Triangle Splatting with Exact Per-Primitive Integrals\|Zoomers 2026（ATS）]] | 2026 | **推广者**：原语内部非常数时的精确积分；精确性用于误差归因 |
+| [[Wolfe 2022 — Spatiotemporal Blue Noise Masks\|Wolfe 2022]] | 2022 | **换轴者**：把"误差形状"从 2D 空间推到时空（能量函数 + $64^3$ 掩码），TAA 的输入在时间维也蓝 |
+| [[2026-12-24-Jin — Joint Sampling and Grouping Optimization for Blue-Noise Ambient Occlusion with Occlusion-Point Reuse\|Jin 2026]] | 2026 | **反例**：复用把蓝样本重新绑成块 ⇒ 降噪后比不复用差 8.96×；误差形状由"采样 + 分组"共同决定 |
 
 *（Duff 1989、Carpenter 1984、Mip-Splatting 等尚未入库，列为待补。）*
 
@@ -101,6 +108,7 @@ Catmull 把三种方案分成两类：
 - [[Bidirectional Texture Function]]：BTF 说"一个 texel 是一个函数"；抗锯齿说"一个像素是一个积分域"。**两者都在拒绝"常数"这个假设**，只是拒绝的位置不同。
 - [[Level of Detail]]：LOD 是"预滤波"在几何域的版本——换更粗的模型，等价于换更窄的带限。
 - [[Resampled Importance Sampling]]：多采样路线的现代形态（把样本花在重要的地方）。
+- [[Blue Noise]]：随机采样域里"误差形状"的现代工具——能量函数定义样本间相似度，频谱验收输入与输出；2022 STBN 换到时空轴、2026 Jin 把它接到复用上（本页 ④ 的下半页在此展开）。
 
 ## Technologies
 
@@ -125,7 +133,7 @@ Catmull 把三种方案分成两类：
 
 ## Learning Gap
 
-1. **缺"误差形状"的定量语言**：知道结构化伪影比噪声难看的，但说不出"多结构化"——缺的是频谱描述（Dippé & Wold 1985 那一套）。**这是本页最大的空洞。**
+1. **"误差形状"的定量语言：已从"缺口"降为"半通"（★ 2026-12-24）**——频谱侧已有 [[Blue Noise]] 承载（PSD 读法、径向平均功率谱、低频/中频/高频各降多少：Jin 2026 的 M4 对 M3 低频 −33%、中频 −80%；MSE 与 FLIP 反序的两次实测）。**仍缺的是源头原文 Dippé & Wold 1985**（"结构化 vs 宽带"的第一份对照实验），以及本页自己的"几何走样频谱"——目前频谱读数全部来自采样噪声域，边缘走样的频谱还没人量。
 2. **缺后处理 AA 的边界**：FXAA/SMAA 为什么"定性上错"却好用？需要一个可检验的说法，而不是"它快"。
 3. **缺硬件覆盖率的历史**：MSAA 的子样本布局（rotated grid / 可编程位置）如何影响实际效果，本库零覆盖。
 
@@ -134,9 +142,10 @@ Catmull 把三种方案分成两类：
 1. **补 Dippé & Wold 1985**（*Antialiasing through Stochastic Sampling*）：它是"误差形状"这条线的源头，也是把"随机采样"从妥协变成策略的那篇。**已确认 ACM 侧无开放全文，需要另找镜像**。
 2. **补 Duff 1989**（*Polygon Scan Conversion by Exact Convolution*）：把"面积"推广成"任意多项式滤波器的精确卷积"，是 ATS 的直接祖先。**同样只有 ACM 入口**。
 3. **写一页对照**：把"纹理足迹"（[[Texture Filtering]]）与"几何足迹"（本页）并排放，明确哪些结论可以互搬、哪些不能——目前两页各自为政，是知识图谱里一处明显的断边。
+4. **接上频谱线（★ 2026-12-24 已入库）**：读 [[Wolfe 2022 — Spatiotemporal Blue Noise Masks|Wolfe 2022]] 的 §3（能量函数、swap、STBN 标量/矢量式）与 [[2026-12-24-Jin — Joint Sampling and Grouping Optimization for Blue-Noise Ambient Occlusion with Occlusion-Point Reuse|Jin 2026]] 的 Table 2 / Fig. 13–14（降噪后 MSE 反序、残差频谱）——两篇都已在库，[[Blue Noise]] 是入口页。**读的时候盯住一个问题：为什么"输入误差更小"会输给"输出误差更小"。**
 
 ## Notes
 
-- **术语边界**：本页只覆盖"图像空间采样不足"造成的伪影。**纹理域**的同类问题归 [[Texture Filtering]]；**几何域**的简化问题归 [[Level of Detail]]；**时间域**的抖动（TAA）在本页只作为"多采样路线的一种"提及，未展开。
+- **术语边界**：本页只覆盖"图像空间采样不足"造成的伪影。**纹理域**的同类问题归 [[Texture Filtering]]；**几何域**的简化问题归 [[Level of Detail]]；**时间域**的抖动（TAA）在本页只作为"多采样路线的一种"提及，未展开——时间维的蓝噪声（STBN）、环形渐进与"运动像素只保空间蓝"见 [[Blue Noise]]（2026-12-24 建页）。
 - **一个常见误解**：把"抗锯齿"等同于"边缘变模糊"。按本页的定义，模糊只是"预滤波"路线的副作用；解析积分路线**不模糊边缘**——它算的是精确覆盖率，边缘该锐还是锐。ATS 图 1 的自行车轮辐就是证据。
 - **建页依据**：全库 228 篇论文、69 个概念里，**没有一页承载 "Anti-Aliasing"**（`grep -i "anti-alias"` 只命中 2 个文件，且都是顺带提及）。而它是渲染里唯一一个"每个像素都要过一遍"的决策——这个空洞比任何单篇论文都更值得补。

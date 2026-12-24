@@ -1,7 +1,7 @@
 ---
 type: personal-knowledge-model
 created: 2026-09-07
-updated: 2026-12-23
+updated: 2026-12-24
 status: calibrated-from-reading
 reading_checkpoint: 2026-09-18
 read_paper_count: 46
@@ -353,6 +353,20 @@ read_paper_count: 46
 > **Hard 两处**：① 附录 A 的 $(\Phi_l/4\pi)^N$——为什么"每次散射把通量除以 $4\pi$"给出的是**指数**衰减而不是几何级数（要看清它是对球谐 $l$ 阶项逐项乘一个 $<1$ 的因子，$N$ 次散射后取 $N$ 次幂）；② JADE 的"反向同矩阵再解"为什么免费——$K\phi=q$ 的转置解一次就是伴随变量，**代价等于一次前向求解，不是一次自动微分的记录**。
 
 > **已读账本维持 46 篇**（今日无读者新 `read`，`fetch origin main` 与本地 `HEAD` 相同；读者侧最后一次动作仍是 **11-29 23:44** 的 `Learning/Canvas/LightOpt.canvas`，今日为**产物后第 3 天**）。
+
+> **2026-12-24 更新（资料侧；阅读状态无变化）**：**「输入是蓝的」不等于「输出是蓝的」—— 蓝噪声的单位从样本升到「共享集 + 分组」**——今日为**非空窗日**（`cs.GR/recent` 顶部 `Wed, 23 Dec 2026 (showing 9 of 9 entries)`：3 条 cs.GR 正刊 + 6 条 cross-list（cs.CV 3 / cs.AI 1 / cs.RO 1 / cs.HC 1）；上一批 `Tue, 22 Dec 2026`（16 条）已在 12-23 用完）。今日两篇是**直系**：Wolfe 2022 把蓝噪声从 2D 推到时空（STBN），Jin 2026 的 M1 配置就是「STBN + 固定 4×2 组」，引用 Wolfe 为 [20]。
+>
+> **前沿：[[2026-12-24-Jin — Joint Sampling and Grouping Optimization for Blue-Noise Ambient Occlusion with Occlusion-Point Reuse|Jin et al. 2026（Joint Sampling and Grouping Optimization for Blue-Noise Ambient Occlusion with Occlusion-Point Reuse）]]**（A·历史重要性 3，**北京大学** Haojie Jin、Jierui Ren、Yanchen Zhang、Sheng Li\*；arXiv:2612.36645v1 [cs.GR]，22 Dec 2026，17 页 16 图 6 表，无代码；Falcor 8.0 + Vulkan inline ray query，i7-12700F + RTX 3080，1920×1080，8 场景 54 视角 1 spp，OptiX 9.0 仅颜色降噪）：遮挡点复用让同组 8 像素共享遮挡点 ⇒ 误差相关、被 $2\times4$ 块集中，STBN 只约束单样本分布；把共享集 $S_{p,t}$ 与分组映射当优化对象——集合核 $K(A,B)=\exp(-D(A,B)/\sigma_S^2)$、同帧空间权重 $w_s$ / 同像素时间权重 $w_t$、AO 采样域圆盘映射 $\phi(u)=\sqrt{u_x}(\cos2\pi u_y,\sin2\pi u_y)$ + 双向最近邻集距离（式 13，不强制一一对应）、价值交换（同帧两组 8 对样本）与分组交换（同块两像素换组成员 + 样本值）交替、$\Delta E<0$ 必收否则 $a_i=0.1\cdot0.001^{(i-1)/Q}$。数字：未降噪 MSE 0.18 / 0.25 / **0.15** / 0.22×、FLIP 0.87 / 0.78 / 0.78 / **0.67×**；**降噪后 MSE 8.96 / 1.25 / 6.41 / 0.79×**（FLIP 1.89 / 1.18 / 1.65 / 0.91×）；Sibenik 300 帧 TAA on MSE 0.75 vs 1.19、FLIP 2.83 vs 3.71；消融 M1 0.873 → M5 0.761 → M4 **0.674**；低频 −33% / 中频 −80%；GPU 0.244 → 0.271 ms（1.11×）；离线 628.51 → 7.16 s（87.83×，逐比特一致）；64×128×128 资源 12 MiB、离线 ~96 分钟。冷水：分组只看采样域不看几何（Airport 4 spp MSE 1.44× vs 固定组 0.35×）、组大小固定 8、未降噪 MSE 不是最好、仍有偏估计量、降噪只测 OptiX。
+>
+> **经典：[[Wolfe 2022 — Spatiotemporal Blue Noise Masks|Wolfe et al. 2022（Spatiotemporal Blue Noise Masks）]]**（A 经典·历史重要性 4，**EGSR 2022 DL-only track，pp. 117–126，DOI 10.2312/sr.20221161**；NVIDIA / Utah / UCSD；NVIDIA 开源 `SpatiotemporalBlueNoiseSDK`（`STBN.zip`））：只改能量支撑——标量 V&C 式 4（同帧 $p_{xy}=q_{xy}$ 或同像素跨帧 $p_z=q_z$ 才非零；初始密度 10%、$\sigma=1.9$、$64^3$）、矢量 swap 式 5（$d/2\to d/3$、$\sigma_i=1.9,\sigma_s=1.0$、非均匀白噪声初始化 = 重要性采样）；**环形渐进**（任意帧起点等价，"STBN 1/3" 从帧 11 起与从 0 重合）；体渲染 EMA 64 帧 RMSE 0.25→0.16 / 1-SSIM 0.21→0.12 / FLIP 0.10→0.07；局限：运动像素只保空间蓝、1 spp 静止才赢白噪、8-bit 量化、swap Vec1 差于 V&C。
+>
+> **今日最值钱的一条（已写进 Daily 与 5 页）**：**「降噪器与 TAA 都是低通，夹在『输入的误差形状』与『输出的误差形状』之间」** —— 写 $e=e_{low}+e_{high}$，低通对高频增益趋 0、对低频趋 1 ⇒ **降噪后 MSE ≈ 输入误差的低频能量**，不是输入 MSE。于是 M1（固定组 STBN 复用）未降噪 0.18× 却在降噪后 **8.96×**；M3 输入 7.25 比 M4 10.58 好，降噪后 4.30 vs 0.71（Fig. 9）。**验收三件套：未降噪大小 → 降噪后 / TAA 后 → 频谱（低频 / 中频 / 高频）**；MSE 与 FLIP 今日反序两次。
+>
+> **新建 1 页 / 回填 5 页 / 29 图 + 2 PDF**：新建 [[Blue Noise]]（第 **103** 个；建页依据：建页前 `grep -rilE "blue noise|blue-noise|蓝噪声|蓝噪"` 只命中 2 文件（SteadySplats 2026 / Tabula Rasa 2026，均顺带提及），`ls Concepts` 无蓝噪声页、AO 仅 Sloan PRT 提及）；回填 [[Anti-Aliasing]]（④ 频谱验收 + 时间线 1985 / 2022 / 2026 + Important Papers 两行 + Learning Gap #1「半通」）、[[Temporal Stability and Artistic Intent]]（采样域答案）、[[ReSTIR]]（复用谱系第四站）、[[Real-Time Rendering]]（领域地图加采样输入与误差形状）、[[Perceptual Loss]]（MSE / FLIP 反序）。原图 29 张（Jin 16 + Wolfe 13）+ 2 份 PDF。
+>
+> **Hard 三处**：① 为何集距离用双向最近邻而不强制一一对应（比较的是集合对方向的覆盖，不是样本配对）；② 为何价值交换与分组交换必须都做（联合能量「共享集 × 分组」，只做价值 ⇒ 集合再蓝仍是 8 像素同值块）；③ 为何「同帧 ∪ 同像素」两条轴能定义时空蓝噪声而 3D 欧氏距离不行（3DBN 两者都不蓝，Fig. 3）。另：为何 $\phi(u)=\sqrt{u_x}(\cos,\sin)$ 是余弦加权的圆盘映射（半径 = 逆 CDF）。
+>
+> **已读账本维持 46 篇**（今日无读者新 `read`；`git fetch origin main` 后远程 `HEAD` 与本地相同 `2cd8803`，远程无新提交；读者最后一次动作仍为 11-29 23:44 的 `Learning/Canvas/LightOpt.canvas`，今日为**产物后第 24 天**）。
 
 > **2026-12-23 更新（资料侧；阅读状态无变化）**：**「内」是哪种布尔运算？—— 奇偶 = XOR、穿刺 = OR、单次穿越 = 恰好一次**——今日为**非空窗日**（`cs.GR/recent` 顶部 `Tue, 22 Dec 2026 (showing 16 of 16 entries)`：8 条 cs.GR 正刊 + 8 条 cross-list（eess.IV 1 / cs.AI 1 / cs.CV 6）；`/new` 同批；上一批 `Mon, 21 Dec 2026`（8 条）已在 12-22 用完）。今日两篇相隔 23 年、同属一条范式：**Xiong 2026 的参考文献 [43] 正是 Nooruddin & Turk 2003**。
 >

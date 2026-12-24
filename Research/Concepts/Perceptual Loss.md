@@ -141,7 +141,8 @@ $$\underbrace{\ell_{\text{feat}}(\hat y,y)}_{\text{优化器内：损失}}\qquad
 - [[Differentiable Rendering]]——**"目标不必住在像素里"的最早一档**（目标住在 VGG 的特征空间）；
 - [[Automated Content Evaluation]]——本页 ③ ⑤ 是它的第 ⑦ 类失效模式的机制层；
 - [[Gaussian Splatting]]、[[Texture Filtering]]——两条线上大量方法用 $\ell_{\text{feat}}$ / LPIPS 当训练目标（也继承了它的"偏软"）；
-- [[Generative Rendering]]——"好看"与"对"分离这件事，在这一族里的形态。
+- [[Generative Rendering]]——"好看"与"对"分离这件事，在这一族里的形态；
+- [[2026-12-24-Jin — Joint Sampling and Grouping Optimization for Blue-Noise Ambient Occlusion with Occlusion-Point Reuse|Jin 2026]]（★ 2026-12-24 入库）—— **像素度量与感知度量排名相反**的实时渲染实测：1 spp 未降噪 MSE 最好是 M3（0.15×）而 FLIP 最好是 M4（0.67×）；Fig. 9 同一视图 M3 vs M4：输入 MSE 7.25 < 10.58，FLIP 4.50 < 5.13 反过来，降噪后 4.30 vs 0.71。**与本页 ①「像素度量对位置过敏、对意义迟钝」同构**——误差的空间结构（低频块 vs 高频细粒）让 MSE 与 FLIP 给出相反的排名。
 
 ## Technologies
 

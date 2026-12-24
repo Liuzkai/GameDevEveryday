@@ -44,6 +44,7 @@ first_introduced: 1960s–1970s（光栅显示与可见面算法）;实时作为
   └─ 动态灯光现代化                       → MegaLights（UE 5.8 Production，PC only）· [[LightOpt — Lights Optimization for Real-Time Rendering]]
 
 重建与后处理
+  ├─ 采样输入与误差形状                    → [[Blue Noise]](N，2026-12-24 建页) · [[Anti-Aliasing]](N)
   ├─ 时域稳定性                          → [[Temporal Stability and Artistic Intent]](N)
   └─ 神经重建/生成                       → [[Neural Upscaling and Frame Generation]](T) · [[Generative Rendering]](H)
 
@@ -86,6 +87,7 @@ first_introduced: 1960s–1970s（光栅显示与可见面算法）;实时作为
 - [[Scalability and Quality Tiers]] —— 实时渲染的"社会契约"：**同一份内容在不同预算下都得成立**
 - [[Linear Transport Theory]] —— 所有光照的数学母语（表面 ↔ 体积）
 - [[Budget Units]] —— **本域的每一个时代都在换计价单位**（三角形 → 像素 → 微多边形 → 探针 → token）
+- [[Blue Noise]] —— 采样噪声的形状：误差推到高频才滤得掉；2022 STBN（时空掩码）→ 2026 Jin（复用后误差结构由采样 + 分组共同决定）
 
 ## Technologies
 
