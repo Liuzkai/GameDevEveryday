@@ -160,6 +160,7 @@ Poisson 的目标（§4.3 的 $\Delta\tilde\chi=\nabla\cdot\vec V$）是**一次
 | [[Kazhdan 2013 — Screened Poisson Surface Reconstruction\|Kazhdan & Hoppe 2013]] | 2013 | **工业默认版。** 把点当值用：$\alpha\langle\chi,\chi\rangle_{(w,\mathcal P)}$ + 对偶 screening $(\Delta-\alpha\tilde I)\chi=\nabla\cdot\vec V$；$L+\alpha m$ 同稀疏；$2^d$；Neumann；$O(\lvert P\rvert)$。**2013 仍要定向点** |
 | [[Nooruddin 2003 — Simplification and Repair of Polygonal Models Using Volumetric Techniques\|Nooruddin & Turk 2003]] | 2003 | **体素 / 体域路线（修复 + 简化）。** 修复 = 转体素再转回来；内外 = 奇偶计数（XOR）/ ray stabbing（OR）+ 多方向投票；**不读朝向**；3D 形态学（开 / 闭）改拓扑；分辨率锁死几何 |
 | [[2026-12-23-Xiong — Watertightization of Defective Mesh via Single-Cross Consistency\|Xiong 2026]] | 2026 | **补上「⓿ 朝向」这条前提。** 体胞嵌入 + 单次穿越一致性（$k=1$ 且短）+ 缺陷证据能量；**不读输入也不恢复朝向**；图割提议 + 整组翻转 + 流形细化定理（Thm 3.1）。翻面 10–50% 下 IoU 恒 0.954 / 0.958（GWN 0.699→0.123） |
+| [[Williams 2006 — Gaussian Process Implicit Surfaces\|Williams & Fitzgibbon 2006]] | 2006 | **概率隐式路线（对照面）。** 薄板样条 = GP 先验，零水平集 = 曲面 $S_0=\{f=0\}$；带符号数据（面上 0 / 内外 ±1）的后验，$P(x\in S_0)\equiv P(f(x)=0)$；与 Poisson 同年，不追求水密、不保证流形 |
 
 ## Related Concepts
 
@@ -176,6 +177,8 @@ Poisson 的目标（§4.3 的 $\Delta\tilde\chi=\nabla\cdot\vec V$）是**一次
 - [[Radiance Fields]] / [[Gaussian Splatting]] —— **另一种「重建」**：从多视图图像重建辐射场/高斯；与本页的几何重建在「输入输出」上分道。
 - [[Voxelization]] ★ 2026-12-23 —— 本页的「输入 → 体素 / 八叉树」那一步的专页：薄壳 vs 实体、奇偶（XOR）/ stabbing（OR）/ 绕数 / 单次穿越四种「内」的对照；**本页 §五「整体朝向是规范、局部一致性是硬约束」在那一页有第三种答案：不要朝向、只优化标注**（Xiong 2026）。
 - [[2026-12-23-Xiong — Watertightization of Defective Mesh via Single-Cross Consistency|Xiong 2026]] ★ 2026-12-23 —— 把 ⓿ 朝向 与 ① 场 **合并**成一个离散标注问题；与「Poisson / 绕数 / SDF / 神经」四行表并列成第五行：**体胞嵌入 + 标注能量**。
+
+- [[Gaussian Process Implicit Surfaces]] ★ 2026-12-25 —— **概率版的「先有场、再取等值面」**：场 $f(x)$ 是高斯随机场（薄板样条核），曲面 = 零水平集 $S_0=\{f=0\}$；不输出单个隐式函数，而是输出 $f(x)$ 的后验分布，于是「点在曲面哪一侧 / 离曲面多远」都带概率（Williams & Fitzgibbon 2006）。2026 年这条线被接到渲染（Cui 2026）与透射率无偏估计（Seyb 2026）。**本页的场方程路线（Poisson / 绕数）是它的确定性对照面**。
 
 ## Technologies
 

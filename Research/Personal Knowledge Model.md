@@ -1,7 +1,7 @@
 ---
 type: personal-knowledge-model
 created: 2026-09-07
-updated: 2026-12-24
+updated: 2026-12-25
 status: calibrated-from-reading
 reading_checkpoint: 2026-09-18
 read_paper_count: 46
@@ -367,6 +367,20 @@ read_paper_count: 46
 > **Hard 三处**：① 为何集距离用双向最近邻而不强制一一对应（比较的是集合对方向的覆盖，不是样本配对）；② 为何价值交换与分组交换必须都做（联合能量「共享集 × 分组」，只做价值 ⇒ 集合再蓝仍是 8 像素同值块）；③ 为何「同帧 ∪ 同像素」两条轴能定义时空蓝噪声而 3D 欧氏距离不行（3DBN 两者都不蓝，Fig. 3）。另：为何 $\phi(u)=\sqrt{u_x}(\cos,\sin)$ 是余弦加权的圆盘映射（半径 = 逆 CDF）。
 >
 > **已读账本维持 46 篇**（今日无读者新 `read`；`git fetch origin main` 后远程 `HEAD` 与本地相同 `2cd8803`，远程无新提交；读者最后一次动作仍为 11-29 23:44 的 `Learning/Canvas/LightOpt.canvas`，今日为**产物后第 24 天**）。
+
+> **2026-12-25 更新（资料侧；阅读状态无变化）**：**「闭式只到三个站点，剩下的用一个两值样本」—— 透射率是保正概率 $T=P(N=0)$，不是 $e^{-\sigma L}$** ——今日为**非空窗日**（`cs.GR/recent` 顶部 `Thu, 24 Dec 2026 (showing 11 of 11 entries)`：3 条 cs.GR 正刊（2612.39632 / 2612.38439 / 2612.38326）+ 8 条 cross-list（cs.CV 5 / stat.ML 1 / stat.ME 1 / math.MG 1）；上一批 `Wed, 23 Dec 2026`（9 条）已在 12-24 用完）。今日两篇是一对**源头 + 下游**：Williams & Fitzgibbon 2006 定义 GPIS（薄板样条 = GP 先验、零水平集 = 曲面），Seyb 2026 的参考文献第一条就是它。
+>
+> **前沿：[[2026-12-25-Seyb — Unbiased Direct Transmittance Estimation for Gaussian Process Implicit Surfaces|Seyb 2026（Unbiased Direct Transmittance Estimation for Gaussian Process Implicit Surfaces）]]**（A·历史重要性 4，单作者 **Dario Seyb**（Counterflow，dario.seyb@gmail.com）；arXiv:2612.37980v1 [stat.ME]（cross cs.CG / cs.GR），22 Dec 2026 21:58:40 UTC，28 页 25 图 8 表，无代码 / 项目页；CPU 单核 Xeon 8573C 参考实现）：$T=P(N=0)$ 保正概率；$U_0=1-\frac{\theta(0,m)+\theta(m,L)+\theta(0,L)}{2\pi}$、$q_i=\frac{\theta(a_i,m_i)+\theta(m_i,b_i)-\theta(a_i,b_i)}{4\pi}$、$M=\sum q_i$、$B=M/p$、$Z=U_0-B\mathbf1_{A_I}$ ⇒ $E Z=T$、$\operatorname{Var}Z=d(B-d)\le B^2/4$；forced crossing（两值样本 $A_I\in\{0,1\}$）+ 奇偶界 $T_{lo}=1-\frac{Lv+\theta(L)}{2\pi}$；定量否定局部消光（同 $E N=0.914$：$T$ [0.401,0.405] vs [0.224,0.228]）与「步长趋 0 即收敛」（误差 $L^{9/2}$ / $L^6$；长段至少高估 $e^{0.026L}$ / $e^{0.056L}$，Lean 4 验证）；1536×864 forced 15.9 CPU s vs 自适应 6 spp 2.6 s（6.2×），等时 $Vt$ 54×、随机细化后 104×。
+>
+> **经典：[[Williams 2006 — Gaussian Process Implicit Surfaces|Williams & Fitzgibbon 2006（Gaussian Process Implicit Surfaces）]]**（A 经典·历史重要性 5，**Gaussian Processes in Practice workshop, Bletchley Park, 2006-06-13**；Microsoft Research Cambridge；4 页 3 图）：$S_0=\{x\mid f(x)=0\}$、能量 $E(f)=\int(\nabla^\top\nabla f)^2dx$、$C=(D^4)^{-1}$、$\partial_r^4c(r)=\delta(r)$；1D $c(r)=\frac{1}{12}(2\lvert r\rvert^3-3Rr^2+R^3)$、2D $2r^2\log\lvert r\rvert-(1+2\log R)r^2+R^2$、3D $2\lvert r\rvert^3+3Rr^2+R^3$；$\mu=C_{ux}^\top(C_{xx}+\sigma^2 I)^{-1}t$、$Q=C_{uu}-C_{ux}^\top(C_{xx}+\sigma^2 I)^{-1}C_{ux}$；$P(x\in S_0)\equiv P(f(x)=0)$；Fig. 2 SE 协方差 $\alpha=8$ 最佳；Fig. 3 blob / bunny（800 曲面 + 1 内 + 80 外球）；**为什么不用平方指数**：薄板样条是条件正定、$\alpha$ 控制「曲面外推的刚性」。
+>
+> **今日最值钱的一条（已写进 Daily 与 5 页）**：**均值不是充分统计量** —— 同 $E N=0.914$ 的两个混合场可以有完全不同的透射率（0.401 vs 0.224；端点相关 0.550 / −0.441，Table 4），$e^{-E N}=0.401$ 只是碰巧对上一次的启发式；**方差（$\operatorname{Var}Z\le B^2/4$）与偏差（奇偶界误差 $O(L^{9/2})$ / $O(L^6)$）是两回事** —— 步长细分救不了后者的偏差，forced crossing 才把前者压到 $B^2/4$。
+>
+> **新建 1 页 / 回填 5 页 / 28 图 + 2 PDF**：新建 [[Gaussian Process Implicit Surfaces]]（第 **104** 个；建页依据：建页前 `grep -rilE "gaussian process implicit|GPIS"` 命中 **23 个文件**（概念 3 + 论文 10+ + Daily / Index / PKM）、`ls Concepts` 无承载页（只有 Gaussian Splatting）、`fitzgibbon` 入库前 0 命中）；回填 [[2026-09-16-Gaussian Process Implicit Surfaces as Participating Media|Cui 2026]]（Followed By 的「待观察」→ Seyb 2026 与三条定量修正）、[[Participating Media]]（新小节「GPIS 的透射率不是指数」+ 时间线 + Important Papers 两行 + Related 加 GPIS）、[[Linear Transport Theory]]（Important Papers 加 Seyb 2026）、[[Microfacet Theory]]（Important Papers 两行 + Related 加 GPIS）、[[Surface Reconstruction]]（Important Papers 加 Williams 2006 + Related 加 GPIS）。原图 28 张（Seyb 25 + Williams 3）+ 2 份 PDF。
+>
+> **Hard 三处**：① 为什么三个站点的控制变量能把 $d=U_0-T$ 的无限求和化成 $\frac1p\sum_{i:q_i>0}q_iP(A_i\mid H_i)$（站点之间的间隙不独立，但穿越的「归属」是局部事件）；② 为什么 $B_n=O(n^{-2})$ 收敛而奇偶界的误差停在 $L^{9/2}$（控制变量收敛 ≠ 边界项可忽略）；③ 为什么 forced crossing 只需采一个比特 $A_I\in\{0,1\}$ 而不是整条路径（$E Z=T$ 的直接构造；$\operatorname{Var}Z=d(B-d)$）。另：为什么 Matérn 5/2 的相关函数是 $r(u)=(1+\lvert u\rvert+u^2/3)e^{-\lvert u\rvert}$、平方指数为什么不能用（Lean 4：无多项式系数的线性 ODE）。
+>
+> **已读账本维持 46 篇**（今日无读者新 `read`；`git fetch origin main` 后远程 `HEAD` 与本地相同 `a9b5c73`，远程无新提交；读者最后一次动作仍为 11-29 23:44 的 `Learning/Canvas/LightOpt.canvas`，今日为**产物后第 25 天**）。
 
 > **2026-12-23 更新（资料侧；阅读状态无变化）**：**「内」是哪种布尔运算？—— 奇偶 = XOR、穿刺 = OR、单次穿越 = 恰好一次**——今日为**非空窗日**（`cs.GR/recent` 顶部 `Tue, 22 Dec 2026 (showing 16 of 16 entries)`：8 条 cs.GR 正刊 + 8 条 cross-list（eess.IV 1 / cs.AI 1 / cs.CV 6）；`/new` 同批；上一批 `Mon, 21 Dec 2026`（8 条）已在 12-22 用完）。今日两篇相隔 23 年、同属一条范式：**Xiong 2026 的参考文献 [43] 正是 Nooruddin & Turk 2003**。
 >

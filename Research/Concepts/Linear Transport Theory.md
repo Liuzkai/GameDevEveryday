@@ -104,7 +104,7 @@ $$S_K=T^\top H_{bb}T-R^\top H_{ii}^{-1}R$$
 2016-22    ★★ d'Eon《A Hitchhiker's Guide to Multiple Scattering》
               —— 把三个学科的"已解问题"收进一套记号 + MC 交叉验证 + 基准值
               ↓
-2026       库内线（Kulla-Conty / Fdez-Agüera / Dupuy / GPIS）
+2026       库内线（Kulla-Conty / Fdez-Agüera / Dupuy / GPIS → Seyb 2026 透射率）
               = 本书所收模型问题的现代工程化与再推导
 ```
 
@@ -118,6 +118,8 @@ $$S_K=T^\top H_{bb}T-R^\top H_{ii}^{-1}R$$
 | [[Heitz — Multiple-Scattering Microfacet BSDFs with the Smith Model (2016)]] | 表面微面散射严格化的里程碑（σ(u) 随机游走） | ✅ 入库 |
 | [[2026-09-18-An Elementary Expression for Multiple Scattering in Homogeneous Microflake Media\|Dupuy 2026]] | 半无限微片介质随机游走逃逸分布的精确闭式 | ✅ 入库 |
 | [[2026-09-16-Gaussian Process Implicit Surfaces as Participating Media\|GPIS 2026]] | 从随机几何重推 GGX / Smith（"假设降级为极限"） | ✅ 入库 |
+
+| [[2026-12-25-Seyb — Unbiased Direct Transmittance Estimation for Gaussian Process Implicit Surfaces\|Seyb 2026]] | GPIS 透射率的无偏直接估计：三站点控制变量 + forced crossing 两值样本 + 奇偶界；把「透射率 = $P(N=0)$ 保正概率」与指数自由程的假设分开 | ✅ **2026-12-25 入库** |
 
 ## Related Concepts
 

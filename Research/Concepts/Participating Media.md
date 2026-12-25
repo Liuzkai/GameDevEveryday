@@ -169,6 +169,18 @@ $$q=T^D+T^S,\qquad T^S=\eta\left(1-e^{-\beta^f r}\right)\ \Longrightarrow\ q\ \g
 
 > **判据：如果介质是"无限大且只随高度变化"，它就是球壳问题，别用有界体积那套（froxel / 稀疏网格）；如果它有明确的进出面，它就是有界体积问题，别硬套大气公式。** 两者共用 RTE，但**预计算的结构、维度和更新代价完全不同**。
 
+### GPIS 的透射率不是指数（2026-12-25 补）
+
+纸面上 $T=e^{-\sigma_t L}$：透射率是「连续走 $L$ 没被挡住」的概率，前提是自由程服从指数分布。**对 Gaussian Process Implicit Surface（GPIS）不成立**——曲面是高斯随机场 $f(x)$ 的零水平集 $S_0=\{x\mid f(x)=0\}$，透射率是**保正概率** $T=P(N=0)$（沿射线一次穿越都没有的概率），不是任何局部消光的积分。库内一线：[[Williams 2006 — Gaussian Process Implicit Surfaces|Williams & Fitzgibbon 2006]]（定义）→ [[2026-09-16-Gaussian Process Implicit Surfaces as Participating Media|Cui et al. 2026]]（接进 RTE）→ [[2026-12-25-Seyb — Unbiased Direct Transmittance Estimation for Gaussian Process Implicit Surfaces|Seyb 2026]]（无偏直接估计）。
+
+[[2026-12-25-Seyb — Unbiased Direct Transmittance Estimation for Gaussian Process Implicit Surfaces|Seyb 2026]] 用反例钉死三条工程直觉：
+
+1. **「存在局部消光 $\sigma(\theta,m)$」不成立**：$\sigma$ 是区间长度、中点、场高三个站点的非线性函数，没有边际化。同 $E N=0.914$ 的两个混合场，端点相关 0.550 vs −0.441 ⇒ $T$ 从 $[0.401,0.405]$ 掉到 $[0.224,0.228]$（Table 4）；$e^{-E N}=0.401$ 只碰巧对上一个。**均值不是充分统计量。**
+2. **「步长趋 0 就收敛到真值」不成立**：控制变量里的 $B_n=\frac{Lv-n\theta(L/n)}{2\pi}=O(n^{-2})$ 确实收敛，但奇偶界（式 10：$T_{lo}=1-\frac{Lv+\theta(L)}{2\pi}$）的误差按 $L^{9/2}$（Matérn 5/2）/ $L^6$（平方指数）增长；长段上任何指数衰减至少高估 $e^{0.026L}$ / $e^{0.056L}$（Lean 4 验证）。**偏差是结构性的，不是分辨率问题。**
+3. **正解 = 三个站点控制变量 + 一个两值样本**：$U_0=1-\frac{\theta(0,m)+\theta(m,L)+\theta(0,L)}{2\pi}$、$q_i=\frac{\theta(a_i,m_i)+\theta(m_i,b_i)-\theta(a_i,b_i)}{4\pi}$；$B=M/p$、$Z=U_0-B\mathbf1_{A_I}$ ⇒ $E Z=T$、$\operatorname{Var}Z=d(B-d)\le B^2/4$。**forced crossing** 找到第一个穿越点后只采样 $A_I\in\{0,1\}$，把估计量的方差压到 $B^2/4$ 以内；1536×864 整帧 forced 1 spp 15.9 CPU s，自适应 6 spp 2.6 s（6.2×），等时 $Vt$ 54×（随机细化后 104×）。
+
+> **判据：看到「隐式表面 / 概率表面」被当介质渲染，先问它的透射率是不是 $P(N=0)$；是，就别套 $\exp(-\int\sigma)$——同 $E N$ 不同 $T$ 是常态，不是病态。** 本页「路径 0（闭式）」的前提是**指数自由程**，GPIS 不在此列。
+
 ## Prerequisites
 
 - [[Rendering Equation]]（表面版；RTE 是它的体积推广）
@@ -204,6 +216,7 @@ Wronski / Siggraph 2014-2019 —— UE4 体积雾、寒霜的 froxel volumetric�
         ↓
 ★ 2026 —— 随机几何统一：表面与介质不再是两套模型
          （Seyb et al. SIGGRAPH 2024 → [[2026-09-16-Gaussian Process Implicit Surfaces as Participating Media]]）
+              → [[2026-12-25-Seyb — Unbiased Direct Transmittance Estimation for Gaussian Process Implicit Surfaces]]：透射率无偏直接估计（$T=P(N=0)$ 保正概率；三站点控制变量 + forced crossing + 奇偶界）
               ↓
 ★ 2026 —— 无路径推断：把"估一个标量"换成"从特征推一个标量"
          （[[2026-11-13-Leonard — Real-Time Volumetric Light Transport Inference without a Path|HaloRT]]）—— 降噪的前提被取消
@@ -214,6 +227,8 @@ Wronski / Siggraph 2014-2019 —— UE4 体积雾、寒霜的 froxel volumetric�
 | 论文 | 角色 |
 |---|---|
 | [[2026-09-16-Gaussian Process Implicit Surfaces as Participating Media]] | 把表面与介质打通：从 GPIS 统计量解析出 RTE 参数，并把 GGX / SGGX / Beckmann 统一为特例 |
+| [[2026-12-25-Seyb — Unbiased Direct Transmittance Estimation for Gaussian Process Implicit Surfaces\|Seyb 2026]] | **透射率不是指数**：GPIS 的 $T=P(N=0)$（保正概率）的第一份无偏直接估计——三个站点控制变量 + forced crossing 两值样本（$\operatorname{Var}Z\le B^2/4$）+ 奇偶界；定量反驳局部消光（同 $E N=0.914$ 不同 $T$：0.401 vs 0.224）与「步长趋 0 即收敛」（误差 $L^{9/2}$ / $L^6$） |
+| [[Williams 2006 — Gaussian Process Implicit Surfaces\|Williams & Fitzgibbon 2006]] | **GPIS 定义者**：薄板样条 = GP 先验，零水平集 = 高斯场；Cui 2026 与 Seyb 2026 的源头 |
 | Seyb, d'Eon, Bitterli, Jarosz — SIGGRAPH 2024 | 统一理论的起点（微面 ↔ 介质连续体） |
 | [[2026-11-13-Leonard — Real-Time Volumetric Light Transport Inference without a Path\|HaloRT 2026]] | **"取消估计量"路线**：1 spp 特征 → 直接回归积分值；把降噪的前提（噪声不变性）换成特征充分性 |
 | [[2026-09-15-Grid-Free Monte Carlo for Time-Dependent Diffusion]] | 求解器侧：把时间依赖热方程也纳入无网格 MC |
@@ -232,6 +247,7 @@ Wronski / Siggraph 2014-2019 —— UE4 体积雾、寒霜的 froxel volumetric�
 - [[Subsurface Scattering]]（★ **同一条方程，一个有边界一个没有**——那是本页与它的全部差别；2026-11-14 建页）
 - [[Single Scattering]]（**本页所有路径的"第 0 阶"**：判据是 $\omega\tau$ 而不是"厚不厚"；2026-11-22 建页）
 - [[Microfacet Theory]]（**对偶关系**：微面 = 随机表面的统计；参与介质 = 随机体积的统计；2026 的工作证明它们是同一套随机几何的两端）
+- [[Gaussian Process Implicit Surfaces]]（**表面统计 ↔ 介质统计的桥**：GPIS 的透射率是保正概率 $P(N=0)$，不是 $e^{-\sigma L}$；2026-12-25 建页）
 - [[Neural Rendering]]（神经体积表示是当下主流路线）
 - [[Gaussian Splatting]]（同属体积/半透明渲染，同样受排序与 OverDraw 支配）
 

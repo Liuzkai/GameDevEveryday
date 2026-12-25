@@ -180,7 +180,8 @@ GP 统计量 → 解析 RTE 参数 → 一次体积渲染（平均已包含在�
 
 ### Followed By
 
-- （待观察）是否进 SIGGRAPH / TOG；实时化是否有后续工作
+- [[2026-12-25-Seyb — Unbiased Direct Transmittance Estimation for Gaussian Process Implicit Surfaces|Seyb 2026]]（2026-12-22，arXiv:2612.37980）—— **直接后续**：把本文的 $T=P(N=0)$ 从「怎么理解」推进到「怎么无偏估计」：三个站点控制变量（式 3–4）+ forced crossing 两值样本（$Z=U_0-B\mathbf1_{A_I}$，$E Z=T$、$\operatorname{Var}Z=d(B-d)\le B^2/4$）+ 奇偶界（式 10）。同时给出三个定量修正：① **局部消光不成立**——同 $E N=0.914$ 的两个混合场 $T$ 为 0.401 vs 0.224（Table 4）；② **长段上指数模型必高估**——至少 $e^{0.026L}$（Matérn 5/2）/ $e^{0.056L}$（sech，Lean 4 验证）；③ **步长趋 0 也收不到真值**——奇偶界误差停在 $L^{9/2}$ / $L^6$。
+- 是否进 SIGGRAPH / TOG；实时化是否有后续工作（Seyb 2026 仍是 CPU 参考实现，forced 1 spp 整帧 15.9 s，自适应 6 spp 2.6 s）
 
 ## Personal Knowledge State
 

@@ -97,6 +97,8 @@ Substrate（UE 5.2+）—— 多 lobe 可组合化，微面仍是底层积木
 | **[[Kelemen — Coupled Specular-Matte BRDF Model with Importance Sampling (2001)]]** ★ 2026-10-19 | **G 项的简化路线 + 可采样化**：$\frac{G}{4(N\cdot L)(N\cdot V)}\to\frac{1}{4(1+\vec L\cdot\vec V)}$（分母消失、"密度×一维表"分解）；**附录含 CT 模型的完整概率推导**（含半程向量 Jacobian）——学 D/G/F 物理来源的对读件；"Kelemen 近似"是实时引擎（移动端/IBL）真实在用的第二套 Vis |
 | Heitz 2014《Understanding the Masking-Shadowing Function in Microfacet-Based BRDFs》 | 把 G 与可见法线分布讲透（推荐作为 G 项的深入读物） |
 | [[2026-09-16-Gaussian Process Implicit Surfaces as Participating Media]] | 2026：D 与 G 被从随机几何反推，Smith 成为 height-field 极限 |
+| [[Williams 2006 — Gaussian Process Implicit Surfaces\|Williams & Fitzgibbon 2006]] | **同一条随机几何线的源头**：薄板样条 = GP 先验、零水平集 = 高斯场（GPIS）；2026 的 D/G 反推与 GPIS 透射率都从这里出发 |
+| [[2026-12-25-Seyb — Unbiased Direct Transmittance Estimation for Gaussian Process Implicit Surfaces\|Seyb 2026]] | 随机几何线的 2026-12-25 后续：GPIS 的透射率无偏估计（不碰 D/G，但同一套 GP 随机表面语言） |
 | **[[Kulla-Conty — Revisiting Physically Based Shading at Imageworks (2017)]]** ★ 2026-09-19 | **单次散射丢失的能量怎么补回来**（工程解：4KB 表 + 5 行证明）；附带 Furnace Test 这个可执行的自测方法 |
 | **[[2026-09-18-An Elementary Expression for Multiple Scattering in Homogeneous Microflake Media]]** ★ 2026-09-19 | 2026：**所有散射阶的精确初等闭式**（理论天花板；代价是无 roughness 参数） |
 
@@ -109,6 +111,7 @@ Substrate（UE 5.2+）—— 多 lobe 可组合化，微面仍是底层积木
 - [[Multiple Scattering and Energy Compensation]] ★ 2026-09-19（**本理论的必然副产品**：有互遮挡就必然有互反射，有互反射就必然有"忽略互反射"的误差）
 - [[Participating Media]]（对偶：微面是"随机表面"，介质是"随机体积"；2026 的工作把两者打通）
 - [[Inverse Rendering]]（微面参数是逆渲染要反解的目标）
+- [[Gaussian Process Implicit Surfaces]] —— 随机几何的桥：微面 ↔ 介质；Williams 2006 定义，Cui 2026 / Seyb 2026 接到渲染（2026-12-25 建页）
 
 ## Technologies
 
