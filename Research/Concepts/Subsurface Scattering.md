@@ -62,7 +62,7 @@ $$\text{扩散长度}=\frac{1}{\sigma_{tr}}=\frac{1}{\sqrt{3\sigma_a\sigma'_t}}\
 |---|---|---|
 | 特征尺寸 $\gg$ 自由程 | 大块不透明物体、金属 | **BRDF 够用** |
 | 特征尺寸 $\approx$ 自由程 | 皮肤、蜡、大理石、牛奶、玉石 | **必须 BSSRDF** |
-| 特征尺寸 $\ll$ 自由程 | 叶片、薄纸、泡沫、纱 | 扩散失效 ⇒ **换"透射"模型**（`Two-sided Foliage`） |
+| 特征尺寸 $\ll$ 自由程 | 叶片、薄纸、泡沫、纱 | 扩散失效 ⇒ **换"透射"模型**（`Two-sided Foliage`）；厚度到几个 mfp 以上时薄板仍有扩散解（§七 多极子） |
 | 曲率半径 $\approx$ 自由程 | 手指、耳廓、鼻翼 | **偶极子失效** ⇒ 误差全在这里 |
 
 **用"材质类别"判断一定出错**：
@@ -93,6 +93,8 @@ $$\text{扩散长度}=\frac{1}{\sigma_{tr}}=\frac{1}{\sqrt{3\sigma_a\sigma'_t}}\
 | **解析扩散** | **[[Jensen 2001 — A Practical Model for Subsurface Light Transport\|Jensen 2001]]** | 偶极子 + 精确单次散射 | **250×**，参数可测，物理正确 | 曲率（钳距离）、多层、薄物体 |
 | 预积分 | d'Eon 2007 / UE `Preintegrated Skin` | 把 $R_d(r)$ 按 $N\cdot L$ 与曲率离线积成 LUT | 实时，逐像素 | 只保"整体软硬"；各向异性与厚度丢失 |
 | 屏幕空间模糊 | 各类 "SSS blur" | 深度感知的可分模糊 | 几乎免费 | **没有输运机制**，厚度不可知 |
+
+> **2005 年的补丁（2026-12-26 回填）**：上表第二行「解析扩散」在 2005 年长出了另一支 —— [[Donner 2005 — Light Diffusion in Multi-Layered Translucent Materials|Donner & Jensen 2005]] 把偶极子推广成**多极子**（薄板）+ **频率空间 Kubelka-Munk 卷积**（多层）+ 折射率失配 + 粗糙表面。它不算「第五代」：仍然是解析扩散，只是把这一代默认冻结的「半无限 + 单层 + 光滑」解冻成「有限厚 + 多层 + 粗糙」。详见下文 §七。
 
 **三代不是"先进程度"，是"冻结了什么"**：
 
@@ -130,6 +132,21 @@ $$\text{扩散长度}=\frac{1}{\sigma_{tr}}=\frac{1}{\sqrt{3\sigma_a\sigma'_t}}\
 
 > **给工程的一条**：判断一个 SSS 实现属不属于"介质型"，只需要做一个实验——**把它的散射参数改一倍，让物体逆光，看那一面是否按物理变亮**。如果不变或反向，那这个参数不是材质，是外观拟合的旋钮。（完整判据见 [[2026-12-02-Figueroa-Araneda — JADE Translucency Needs a Medium|JADE 2026]]）
 
+### 七、多层与薄板：偶极子只是 $n=0$ 的特例（2026-12-26 补，随 Donner & Jensen 2005 回填）
+
+**上一版这一页只讲到偶极子（2001）就跳到预积分（2007）；中间 2005 年的一步是：把「半无限 + 单层 + 光滑」三个假设拆开。** [[Donner 2005 — Light Diffusion in Multi-Layered Translucent Materials|Donner & Jensen 2005]] 的三件事：
+
+| 假设（Jensen 2001） | 破在哪 | 2005 的补法 |
+|---|---|---|
+| 半无限 | 薄板会透光；偶极子不知道板厚：2 mfp 时报 **90.2%** 反射（MC 51.6%）、透射 **26.5%**（MC 49.8%） | **多极子**：上下边界条件各镜一次 ⇒ 无穷列 $2n+1$ 对偶极子（式 11–13），**$n=0$ 退回偶极子** |
+| 单层 | 皮肤 / 叶片 / 纸是层，且**每层折射率不同** | 折射率失配 ⇒ 两个外推距离（式 16）；多层 ⇒ 每层剖面**在频域按 Kubelka-Munk 卷积**（式 21–22，界面往返 = 几何级数），可递归到任意层 |
+| 光滑表面 | 粗糙度决定多少光能进入介质 | Torrance-Sparrow 的漫反射平均 $\rho_d$ 替 $F_{dr}$（式 24）、$\rho_{dt}$ 替 Fresnel 透射（式 25–26）⇒ **越粗糙越去饱和**（Fig. 7 大理石 0.1 / 0.5 / 1.0） |
+
+- **数字**：Table 1 三种板厚（2 / 10 / 20 mfp）多极子反射 **49.8 / 83.8 / 89.0%** vs MC 51.6 / 83.4 / 89.0%；透射 **48.1 / 13.8 / 5.9%** vs 49.8 / 13.8 / 6.0%。羊皮纸（~1 mm ≈ 4 mfp）透射：偶极子 **3.3%**、多极子 **22.6%**、MC **21.5%**（Fig. 4）。两层合成若不加频率空间修正（no-KM），反射会被低估（Fig. 3 左：65.6% vs MC 85.1%；加 KM 81.4%，Table 2）。
+- **三层皮肤（Table 3，参数取自 Tuchin 2000）**：表皮 **0.03 mm**（$\sigma_a$ 2.1 / 2.1 / 5.0、$\sigma_s$ 48 / 60 / 65、$\eta$ 1.4、$g$ 0.0）、上真皮 **0.05 mm**（0.16 / 0.19 / 0.30、32 / 40 / 46、$\eta$ 1.34、$g$ 0.25）、血真皮 **∞**（0.085 / 1.0 / 25.0、4.5 / 4.7 / 4.8、$\eta$ 1.4、$g$ 0.8）—— **薄的高散射顶层 + 厚的强吸收底层**。Fig. 8 用它渲 XYZRGB 头模：偶极子参数（Jensen 2001）高估散射、脸呈蜡感；多层更清晰且保留背光耳朵的透光。**「脸像蜡」是模型少了两层，不是滑杆没调好。**
+- **参数即物理**：2005 结论里写「每层的属性（**如血浓度、黑色素**）可改」—— 20 年后 [[2026-12-26-Liu — Controllable Biophysical Human Faces|Liu et al. 2025]] 把同一族**黑色素 / 血红蛋白 / 含氧量 / 真黑色素比 / 表皮厚度**变成生成模型的 9 个连续条件（注意：Liu 2025 的渲染仍是均匀介质随机游走，不是层模型）。
+- **边界**：只对平面平板严格成立（任意几何靠式 27 按法线混合 $R/T$）；扩散要求每层至少几个 mfp（0.03 mm 的表皮其实与 $1/\sigma'$ 同量级）；粗糙表面的 $\rho_{dt}$ 是「未反射光全当漫射进入」的近似；2005 无代码，Pentium IV 2.8 GHz 每图 1–5 分钟。
+
 ## Historical Evolution
 
 ```text
@@ -150,9 +167,11 @@ $$\text{扩散长度}=\frac{1}{\sigma_{tr}}=\frac{1}{\sqrt{3\sigma_a\sigma'_t}}\
         · 三个参数（σa, σ's, η）成为工程约定
         · 大理石胸像 1250 min → 5 min（250×）
         ↓
-2007  d'Eon & Luebke —— 预积分皮肤：Rd(r) 离线积成 LUT ⇒ 实时
+2005  ★ Donner & Jensen —— 多极子（薄板）+ 折射率失配 + 频率空间 KM 卷积（多层）
+        · 三层皮肤（表皮 0.03 mm / 上真皮 0.05 mm / 血真皮 ∞）；偶极子「蜡感」被量化
+        · Jensen 2001 的 Future Work 第一条被兑现
         ↓
-2011  Donner et al. —— 多层皮肤（Jensen 的 Future Work 第一条被兑现）
+2007  d'Eon & Luebke —— 预积分皮肤：Rd(r) 离线积成 LUT ⇒ 实时（仍单层）
         ↓
 2015  Burley（Disney）—— 归一化 SSS：把"能量守恒"写进近似
         ↓
@@ -177,13 +196,15 @@ $$\text{扩散长度}=\frac{1}{\sigma_{tr}}=\frac{1}{\sqrt{3\sigma_a\sigma'_t}}\
 | Hanrahan & Krueger 1993 | 解析单次散射的前身（仍是 BRDF） |
 | Farrell et al. 1992（Med. Phys.） | 偶极子的真正出生地（医学物理） |
 | Dorsey et al. 1999 | 全模拟路线（光子图 + 风化石头） |
-| d'Eon & Luebke 2007 | 预积分皮肤：实时化的第一次 |
-| Donner et al. 2011 | 多层皮肤：单层限制的第一次突破（离线） |
+| d'Eon & Luebke 2007 | 预积分皮肤：实时化的第一次（仍单层） |
+| **[[Donner 2005 — Light Diffusion in Multi-Layered Translucent Materials\|Donner & Jensen 2005]]** | **多层与薄板**：多极子（偶极子 = $n=0$）+ 频率空间 KM 卷积 + 折射率失配 + 粗糙表面；三层皮肤（Table 3）—— 单层限制的第一次突破（离线） |
+| Donner & Jensen 2006 | 光谱 BSSRDF：两层皮肤（油 / 黑色素 / 血红蛋白）—— 后续「色素标签」的物理祖先（库内暂无笔记） |
 | Burley 2015（Disney） | 归一化 SSS：把能量守恒写进近似，游戏侧默认 |
 | [[2026-11-12-Marquez-Balduque — A Lightweight Differentiable Method for Real-Time Skin Rendering and Digitization\|皮肤反解 2026]] | 反解方向：从测量到参数，但反解的是"有效参数" |
 | [[Stam 1995 — Multiple Scattering as a Diffusion Process\|Stam 1995]] | **本页"扩散"这一支的出生地**：显式扩散方程 + Robin 边界；六年后才被搬到皮肤上 |
 | [[2026-12-02-Figueroa-Araneda — JADE Translucency Needs a Medium\|JADE 2026]] | **介质型**：内部不是公式/表/权重，是一组可编辑的光学常数（见 §六） |
 | [[2026-11-12-Silaghi — Deformable Texture Maps Compiling Dynamic Microgeometry into Neural Textures\|DTM 2026]] | 相邻问题：它把"背光透射"编进纹理，但效果其实是覆盖率——**不是 SSS** |
+| [[2026-12-26-Liu — Controllable Biophysical Human Faces\|Liu et al. 2025]] | **生成侧**：9 个连续生物物理条件（黑色素 / 血红蛋白 / 含氧量 / 黑色素比 / 表皮厚度）+ 两阶段潜扩散 Generator/Refiner；渲染仍是均匀介质随机游走（见 §七） |
 
 ## Related Concepts
 
@@ -195,12 +216,13 @@ $$\text{扩散长度}=\frac{1}{\sigma_{tr}}=\frac{1}{\sqrt{3\sigma_a\sigma'_t}}\
 - [[Hair Rendering]]（另一个细长散射体：纤维直径 $\ll$ 自由程 ⇒ 走的是"沿纤维的输运"，不是扩散）
 - [[Multiple Scattering and Energy Compensation]]（微面侧的同族问题：那边丢的是能量，这边丢的是方向）
 - [[Physically Based Rendering]]（SSS 是 PBR 从"表面"扩展到"表面以下"的那一步）
+- [[2026-12-26-Liu — Controllable Biophysical Human Faces|Liu et al. 2025]]（**生成侧的坐标**：同一族生物物理量——黑色素 / 血红蛋白 / 含氧量 / 黑色素比 / 表皮厚度——被当作潜扩散的 9 个连续条件；它生成的是 albedo 里的色素层，渲染仍是均匀介质随机游走）
 
 ## Technologies
 
 - **UE `Subsurface`**：固定半径的简化透射，最便宜。适合"只要软一点"的场合；
 - **UE `Preintegrated Skin`**：d'Eon 的曲率预积分，本质是 $R_d$ 的 LUT 化。**代价是各向异性丢失**；
-- **UE `Subsurface Profile`**：逐材质四参数，最接近本页的物理模型。**单层**——这是"脸像蜡"的结构原因；
+- **UE `Subsurface Profile`**：逐材质四参数，最接近本页的物理模型。**单层**——这是"脸像蜡"的结构原因（2005 年的三层皮肤对照见 [[Donner 2005 — Light Diffusion in Multi-Layered Translucent Materials|Donner & Jensen 2005]] Fig. 8）；
 - **UE `Two-sided Foliage`**：薄物体近似（特征尺寸 $\ll$ 自由程），走的是透射不是扩散；
 - **离线**：光子图 / 路径追踪里的 BSSRDF（Christensen-Burley 2018 是当前的参照实现）。
 
@@ -230,6 +252,7 @@ $$\text{扩散长度}=\frac{1}{\sigma_{tr}}=\frac{1}{\sqrt{3\sigma_a\sigma'_t}}\
 1. **$\sigma'_s$ 与"散射半径"的换算**：UE 的 Subsurface Profile 里给的是"Scatter Radius"（毫米），它与 $\sigma'_s$ 的换算关系在引擎文档里没有写清——**这是一个"参数对不上物理"的具体缺口**；
 2. **曲率误差的量化**：偶极子把距离钳到 $1/\sigma'_t$，但"钳掉多少"没有数字。手指、耳廓这类曲率半径 ≈ 1–3 mm 的地方错多少，没有人量过；
 3. **多层**：表皮 + 真皮的两层实时近似，库内零覆盖；
+   - **2026-12-26 状态：离线侧已回填，实时侧仍零。** [[Donner 2005 — Light Diffusion in Multi-Layered Translucent Materials|Donner & Jensen 2005]] 给出多层 / 薄板扩散（多极子 + 频率空间 KM 卷积 + 三层皮肤 Table 3）；但 UE `Subsurface Profile` 仍是单层，游戏里的多层皮肤着色仍没有干净解。
 4. **体内纹理**：玉的絮、冰的气泡——所有实时 SSS 都只做"表面参数的空间变化"，没有一个是"体内参数的空间变化"。
    - **2026-12-02 状态：只结清了一半。** [[2026-12-02-Figueroa-Araneda — JADE Translucency Needs a Medium\|JADE]] 能**在渲染时按格编辑内部**（Fig. S17：同一尊雕像改成玻璃/琥珀/红宝石/玛瑙，内芯按"深度超过包围盒对角线 0.03"的格子填），**但重建出来的介质仍是一个物体一组均匀 $\sigma_t$**。所以"体内参数的空间变化"现在是**能改、不能从图里解出来**。
    - 剩下的问题更具体了：**逐格介质为什么解不出来？** JADE 的 Table S4 给了一个数（−2.18 dB）没给机制。本库的判断是"自由度 > 独立观测数"，但**"要多少盏灯才够"没人量过**。

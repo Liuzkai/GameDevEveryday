@@ -1,7 +1,7 @@
 ---
 type: personal-knowledge-model
 created: 2026-09-07
-updated: 2026-12-25
+updated: 2026-12-26
 status: calibrated-from-reading
 reading_checkpoint: 2026-09-18
 read_paper_count: 46
@@ -381,6 +381,20 @@ read_paper_count: 46
 > **Hard 三处**：① 为什么三个站点的控制变量能把 $d=U_0-T$ 的无限求和化成 $\frac1p\sum_{i:q_i>0}q_iP(A_i\mid H_i)$（站点之间的间隙不独立，但穿越的「归属」是局部事件）；② 为什么 $B_n=O(n^{-2})$ 收敛而奇偶界的误差停在 $L^{9/2}$（控制变量收敛 ≠ 边界项可忽略）；③ 为什么 forced crossing 只需采一个比特 $A_I\in\{0,1\}$ 而不是整条路径（$E Z=T$ 的直接构造；$\operatorname{Var}Z=d(B-d)$）。另：为什么 Matérn 5/2 的相关函数是 $r(u)=(1+\lvert u\rvert+u^2/3)e^{-\lvert u\rvert}$、平方指数为什么不能用（Lean 4：无多项式系数的线性 ODE）。
 >
 > **已读账本维持 46 篇**（今日无读者新 `read`；`git fetch origin main` 后远程 `HEAD` 与本地相同 `a9b5c73`，远程无新提交；读者最后一次动作仍为 11-29 23:44 的 `Learning/Canvas/LightOpt.canvas`，今日为**产物后第 25 天**）。
+
+> **2026-12-26 更新（资料侧；阅读状态无变化）**：**「同一族物理量，两套坐标」—— 2005 把皮肤拆成层（输运），2025 把皮肤拆成色素（生成条件）** ——今日为**非空窗日**（`cs.GR/recent` 顶部 `Fri, 25 Dec 2026 (showing 8 of 8 entries)`：4 条 cs.GR 正刊（2612.41148 / 2612.40383 / 2612.40376 / 2612.40133）+ 4 条 cross-list（cs.CV 3 / cs.AR 1）；上一批 `Thu, 24 Dec 2026`（11 条）已在 12-25 用完）。今日两篇是同一族问题的两半，不是引用直系（Liu 2025 的参考文献 [16] 是 Donner & Jensen 2006 而非 2005）；**并修正库内长期误记「Donner et al. 2011 多层皮肤」→ Donner & Jensen 2005**（SSS 概念页两处、Jensen 2001 两处、11-14 Daily 一处）。
+
+> **前沿：[[2026-12-26-Liu — Controllable Biophysical Human Faces|Liu et al. 2025（Controllable Biophysical Human Faces）]]**（A-·历史重要性 3；**Meta Reality Labs + UCSC**：Minghao Liu（UCSC，Meta RL 实习）、Stephane Grabli、Sébastien Speierer、Nikolaos Sarafianos、Lukas Bode、Matt Chiang、Christophe Hery、James Davis、Carlos Aliaga；**EGSR 2025 / Computer Graphics Forum 44(4), e70170（DOI 10.1111/cgf.70170）**，arXiv:2612.40133v1 [cs.GR] 2026-12-24 补档，13 页 15 图，无代码）：$\Omega=\{z,c\}$、$z\in\mathbb R^{4\times96\times96}$；$c=\{a,g,m,h,o,r,e\}$ → $N=9$（$m,h$ 取 mode + std，$o,r,e$ 取 mode）；标签由 Aliaga 2023 从 albedo 反解（Leeds 验证）；表示 $M=[D,H,A]$（模板 $\bar G$ 379,289 顶点 / 4K UV）；Generator 768²（v-prediction、正弦嵌入 + 2×1280 MLP、文本提示 = 模态开关、双 CFG $5\pm3$）→ Refiner 2K（三图拼接 192²、4× 潜扩散、512²→2K）；sigmoid 归一化 $D$（$s=10$）；DDIM + Direct Inversion 编辑；DR 引导（式 9，$C_c$ 放最后，50 步 / 第 5 步 / $2.0/4.0/1.1$ / $N_v=10$）。数字：Table 1 纹理 21.84 → **19.25**（naive DR）→ 25.26 → **26.28 dB**；形状 18.16 → 19.45 → 18.63 → **23.19**；2001 张 Light Stage 扫描 + 54K 合成 albedo 预训练；Fig. 10 黑色素 +300% / −90%、血液 +150% / +300%；Fig. 11 老化 −20%（6%/十年 × 3）；渲染 = Mitsuba 3 均匀介质随机游走 SSS + 双 GGX + $S_r\approx H$ / $S_i\approx 3H$；冷水：静态无表情、无 specular 图、数据集不公开（无未成年人、南亚少、黑色素不平衡）、定量只有反演、无成本数字、无代码、「生物物理」只在标签空间。
+
+> **经典：[[Donner 2005 — Light Diffusion in Multi-Layered Translucent Materials|Donner & Jensen 2005（Light Diffusion in Multi-Layered Translucent Materials）]]**（A 经典·历史重要性 5；**SIGGRAPH 2005 / ACM TOG 24(3): 1032–1039，DOI 10.1145/1073204.1073308**，UCSD；8 页 8 图；PDF 取自 jbit.net）：多极子薄板（式 11–13，$n=0$ 即偶极子）、折射率失配（式 16）、频率空间 KM 卷积多层（式 21–22，$\mathbf T_{12}=\mathbf T_1\mathbf T_2/(1-\mathbf R_2\mathbf R_1)$）、粗糙表面（式 24–26，$\rho_d$ / $\rho_{dt}$）、法线混合（式 27）；Table 1（2 / 10 / 20 mfp）多极子反射 49.8 / 83.8 / 89.0% vs MC 51.6 / 83.4 / 89.0%，透射 48.1 / 13.8 / 5.9% vs 49.8 / 13.8 / 6.0%，偶极子反射恒 90.2%；Table 2 no-KM 反射 65.6 / 71.5 / 67.9% vs MC 85.1 / 94.8 / 82.1%；羊皮纸 4 mfp 透射 3.3% vs 22.6% vs 21.5%；Table 3 三层皮肤 0.03 / 0.05 / ∞ mm；Fig. 8 偶极子「蜡感」；1000 对偶极子、预处理 5 s → <1 s、1–5 min/帧（Pentium IV 2.8 GHz）。
+
+> **今日最值钱的一条（已写进 Daily 与 4 页）**：**可控性的物理试金石 = 控制量有没有进入观测方程** —— Liu 2025 的黑色素进了 albedo（标签按 Aliaga 反解），但渲染是均匀介质随机游走 + 双 GGX + 启发式高光，**没进输运** ⇒ 「半物理」；同日对照：Donner 2005 里血浓度 / 黑色素真的进 $\sigma_a$。**单层是结构问题不是参数问题**（UE `Subsurface Profile` 单层 vs Table 3 三层）；**先验 + DR 才有效**（naive DR 19.25 < init 21.84）。
+
+> **新建 2 页 / 回填 4 页 / 18 图 + 2 PDF**：新建 [[2026-12-26-Liu — Controllable Biophysical Human Faces|Liu 2025]]（前沿）与 [[Donner 2005 — Light Diffusion in Multi-Layered Translucent Materials|Donner 2005]]（经典）；回填 [[Subsurface Scattering]]（新增 §七「多层与薄板」+ 四代表注 + 时间线补 2005 + 重要论文三行 + Learning Gap #3「离线已回填、实时仍零」+ Related 加 Liu 2025）、[[Jensen 2001 — A Practical Model for Subsurface Light Transport|Jensen 2001]]（时间线两处 + 冷水二 + Followed By + UE Relevance）、[[2026-11-12-Marquez-Balduque — A Lightweight Differentiable Method for Real-Time Skin Rendering and Digitization|皮肤反解 2026]]（Related 加 Liu 2025；Based On 补 Jensen 2001 链接）、[[2026-11-14]]（时间线后记）。原图 18 张（Liu 12 + Donner 6）+ 2 份 PDF。Concepts 104 不变。
+
+> **Hard 三处**：① 为什么 $n=0$ 是偶极子（Robin 边界 + 镜像法：两个边界各镜一次 ⇒ 无穷列，截到 0 对只剩正负源）；② 为什么多层在频域是几何级数（卷积定理 + 界面往返 $\mathbf R_2\mathbf R_1$）；③ 为什么 $C_c$ 放 CFG 最后（约束更强、避免单视图跑出生物物理流形）。另：为什么 naive DR 输给 init（albedo 与光照可互相甩锅，先验才把解约束回流形）。
+
+> **已读账本维持 46 篇**（今日无读者新 `read`；`git fetch origin main` 后远程 `HEAD` 与本地相同 `42022ae`，远程无新提交；读者最后一次动作仍为 11-29 23:44 的 `Learning/Canvas/LightOpt.canvas`，今日为**产物后第 26 天**）。
 
 > **2026-12-23 更新（资料侧；阅读状态无变化）**：**「内」是哪种布尔运算？—— 奇偶 = XOR、穿刺 = OR、单次穿越 = 恰好一次**——今日为**非空窗日**（`cs.GR/recent` 顶部 `Tue, 22 Dec 2026 (showing 16 of 16 entries)`：8 条 cs.GR 正刊 + 8 条 cross-list（eess.IV 1 / cs.AI 1 / cs.CV 6）；`/new` 同批；上一批 `Mon, 21 Dec 2026`（8 条）已在 12-22 用完）。今日两篇相隔 23 年、同属一条范式：**Xiong 2026 的参考文献 [43] 正是 Nooruddin & Turk 2003**。
 >

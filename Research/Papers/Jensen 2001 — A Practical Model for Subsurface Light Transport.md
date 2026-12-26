@@ -66,9 +66,9 @@ tags: [subsurface-scattering, bssrdf, diffusion, dipole, skin, marble, stanford]
         ↓
 2001  ★ 本篇 —— 偶极子进图形学：精确单次散射 + 解析多次散射 + 任意几何采样 + 测量法
         ↓
-2007  d'Eon & Luebke —— 预积分皮肤：把本篇的 $R_d(r)$ 离线积成一张纹理
+2005  Donner & Jensen —— 多极子（薄板）+ 频率空间 KM 卷积（多层）；本篇 Future Work 的第一条被兑现（[[Donner 2005 — Light Diffusion in Multi-Layered Translucent Materials|Donner 2005]]）
         ↓
-2011  Donner et al. —— 多层皮肤（本篇 Future Work 的第一条）
+2007  d'Eon & Luebke —— 预积分皮肤：把本篇的 $R_d(r)$ 离线积成一张纹理
         ↓
 2015  Burley（Disney）—— 归一化的实用 SSS，游戏引擎的默认
 ```
@@ -219,6 +219,8 @@ $$R_d=\frac{\alpha'}{2}\left(1+e^{-\frac{4}{3}A\sqrt{3(1-\alpha')}}\right)e^{-\s
 
 > **这是游戏里"脸总像蜡"的结构性原因**：UE 的 Subsurface Profile 是单层的，而真实的红是被上面那层半透明角质层滤过的。**这不是参数没调好，是模型少了一层。**
 
+**→ 2005 年的兑现**：[[Donner 2005 — Light Diffusion in Multi-Layered Translucent Materials|Donner & Jensen 2005]] 用多极子（薄板）+ 频率空间 Kubelka-Munk 卷积（多层）+ 三层皮肤（**表皮 0.03 mm / 上真皮 0.05 mm / 血真皮 ∞**，Table 3）给出离线的多层解；Fig. 8 直接把本篇偶极子参数与三层模型放在同一头扫描上对比：**偶极子高估散射、脸呈蜡感；多层更清晰且保留背光耳朵的透光**。**但实时侧至今仍是单层（UE `Subsurface Profile`）。**
+
 **冷水三：测量是病态的，靠外部约束救回来。**
 
 见上文。**这条对"复现"极其重要**：如果你照论文的式 4 去拟合自己的测量数据而没有总反射率约束，你会得到一组"能拟合曲线但渲染出来不对"的参数。**论文把这一点写在正文里，很多人抄公式时漏掉了。**
@@ -271,7 +273,7 @@ $$R_d=\frac{\alpha'}{2}\left(1+e^{-\frac{4}{3}A\sqrt{3(1-\alpha')}}\right)e^{-\s
 - **三个 shading model 是同一物理的三档**：`Subsurface`（固定半径的简化透射，最便宜）、`Preintegrated Skin`（d'Eon 的曲率预积分，本质是本篇 $R_d$ 的 LUT 化）、`Subsurface Profile`（逐材质四参数，最接近本篇）。**它们不是"新旧关系"，是"冻结程度不同"。**
 - **落点判断**：换 profile 的收益集中在**薄处与阴影边界**，不在正面。所以验证要拍**手指边缘 / 耳廓 / 鼻翼下方阴影**三处特写——拍正脸看不出差别。
 - **`Two-sided Foliage` 是薄物体近似**：叶片厚度 ≪ 平均自由程，扩散模型退化，这时"透射"比"散射"更贴切。**这也是为什么树叶不该用 Subsurface Profile。**
-- **不能照搬的**：多层。UE 的 profile 是单层——这就是"脸像蜡"的结构原因（见冷水二）。想改善只能叠两个材质层或用自定义 shader 近似表皮。
+- **不能照搬的**：多层。UE 的 profile 是单层——这就是"脸像蜡"的结构原因（见冷水二）。想改善只能叠两个材质层或用自定义 shader 近似表皮。2005 年 [[Donner 2005 — Light Diffusion in Multi-Layered Translucent Materials|Donner & Jensen 2005]] 给了离线的三层解（见冷水二）。
 
 ## Technology Evolution
 
@@ -284,8 +286,8 @@ $$R_d=\frac{\alpha'}{2}\left(1+e^{-\frac{4}{3}A\sqrt{3(1-\alpha')}}\right)e^{-\s
 2001  ★ 本篇 —— 偶极子 + 精确单次散射 + 任意几何采样 + 测量法
         · 大理石胸像 1250 min → 5 min（250×）
         · 参数 = σa, σ's, η 三个数（+ 可选相位）
+2005  Donner & Jensen —— 多极子（薄板）+ 多层 + 折射率失配 + 粗糙表面（本篇 Future Work 第一条被兑现）
 2007  d'Eon & Luebke —— 预积分皮肤：Rd(r) 离线积成 LUT ⇒ 实时
-2011  Donner et al. —— 多层皮肤（本篇 Future Work 第一条被兑现）
 2015  Burley（Disney）—— 归一化 SSS：把"能量守恒"写进近似里
 2018  Christensen & Burley —— 路径追踪里的近似（对标离线正确性）
 2026  ★ 皮肤反解（Marquez-Balduque）—— 把 shader 的 d 当未知量反解
@@ -328,7 +330,7 @@ $$R_d=\frac{\alpha'}{2}\left(1+e^{-\frac{4}{3}A\sqrt{3(1-\alpha')}}\right)e^{-\s
 ### Followed By
 
 - **d'Eon 2007 预积分**（实时化）→ **Burley 2015 归一化**（能量守恒）→ **2026 反解**（从测量到参数）。
-- **待观察**：多层实时化（本篇 Future Work 第一条至今在实时侧没有干净解）、以及"体内纹理"（冷水四）。
+- **多层（Future Work 第一条）已兑现（离线）**：[[Donner 2005 — Light Diffusion in Multi-Layered Translucent Materials|Donner & Jensen 2005]] —— 多极子薄板 + 折射率失配 + 频率空间 KM 卷积 + 三层皮肤；**待观察**：多层实时化（至今在实时侧没有干净解）、以及"体内纹理"（冷水四）。
 
 ## Personal Knowledge State
 

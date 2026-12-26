@@ -258,7 +258,7 @@ $$\mathcal L=\big\lVert I_{\text{render}}-I_{\text{photo}}\big\rVert^2\cdot M_{\
 ### Based On
 
 - Burley 2015（Disney BSSRDF）—— 参数化基础，$d$ 的定义来源。
-- Jensen 2001（dipole）—— BSSRDF 的祖先（库内暂无笔记，属 [[Participating Media]] 这条线的上游）。
+- [[Jensen 2001 — A Practical Model for Subsurface Light Transport|Jensen 2001（dipole）]] —— BSSRDF 的祖先（属 [[Participating Media]] 这条线的上游）；多层版本见 [[Donner 2005 — Light Diffusion in Multi-Layered Translucent Materials|Donner & Jensen 2005]]。
 - 同组 [37] 的可微光栅化框架 —— 优化器的骨架。
 
 ### Extends
@@ -271,6 +271,7 @@ $$\mathcal L=\big\lVert I_{\text{render}}-I_{\text{photo}}\big\rVert^2\cdot M_{\
 - [[Participating Media]] —— 皮肤是"有界、分层、强前向散射"的参与介质；SSSS 是它在屏幕空间里的降维近似。
 - [[2026-11-12-Silaghi — Deformable Texture Maps Compiling Dynamic Microgeometry into Neural Textures|DTM 2026]] —— 同一天、同一批作者的另一个方向：**一个把几何编译成图（正向），一个把散射编译成一个标量（反向）**。两者的落点相同——**一张运行时 shader 吃得下的贴图**；两者的代价也相同——**参数失去物理意义**。
 - [[Texture Filtering]] —— 区域标签通道的过滤问题（见 Limitations 最后一条）。
+- [[2026-12-26-Liu — Controllable Biophysical Human Faces|Liu et al. 2025]] —— 同一年的另一条皮肤反演路线：11-12 从照片反解**一个部署参数**（$d$，5 个标量 + 混合规则），Liu 2025 从单视图反解**整张图的潜变量**（$z_0$，DDIM + Direct Inversion）再编辑；共同点 = 可微渲染 + 先验，差别 = 部署导向 vs 生成 / 编辑导向。
 
 ### Contrasts
 
